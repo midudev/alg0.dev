@@ -19,18 +19,18 @@
     "*": "bun fmt --ignore-unknown"
   },
   "dependencies": {
-    "@astrojs/sitemap": "3.7.4",
-    "@tailwindcss/vite": "4.3.3",
-    "astro": "7.4.0",
-    "tailwindcss": "4.3.3"
+    "@astrojs/sitemap": "3.7.7",
+    "@tailwindcss/vite": "4.3.5",
+    "astro": "7.4.14",
+    "tailwindcss": "4.3.5"
   },
   "devDependencies": {
-    "@resvg/resvg-js": "^2.6.2",
+    "@resvg/resvg-js": "2.6.2",
     "husky": "9.1.7",
-    "lint-staged": "17.6.0",
+    "lint-staged": "17.6.3",
     "oxlint": "1.96.0",
-    "shiki": "4.5.0",
-    "subset-font": "^2.9.0",
-    "wrangler": "^4.156.2"
+    "shiki": "4.6.0",
+    "subset-font": "2.10.0",
+    "wrangler": "4.171.0"
   }
 }
