@@ -1,0 +1,338 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": [],
+  "categories": {
+    "correctness": "off"
+  },
+  "env": {
+    "builtin": true
+  },
+  "ignorePatterns": ["dist/**"],
+  "overrides": [
+    {
+      "files": ["**/*.{js,mjs,cjs}"],
+      "rules": {
+        "no-var": ["warn"],
+        "object-shorthand": ["warn", "properties"],
+        "accessor-pairs": [
+          "error",
+          {
+            "enforceForTSTypes": false,
+            "enforceForClassMembers": true,
+            "getWithoutSet": false,
+            "setWithoutGet": true
+          }
+        ],
+        "array-callback-return": [
+          "error",
+          {
+            "allowImplicit": false,
+            "checkForEach": false,
+            "allowVoid": false
+          }
+        ],
+        "constructor-super": ["error"],
+        "curly": ["error", "multi-line"],
+        "default-case-last": ["error"],
+        "eqeqeq": [
+          "error",
+          "always",
+          {
+            "null": "ignore"
+          }
+        ],
+        "new-cap": [
+          "error",
+          {
+            "capIsNew": false,
+            "capIsNewExceptions": [
+              "Array",
+              "Boolean",
+              "Date",
+              "Error",
+              "Function",
+              "Number",
+              "Object",
+              "RegExp",
+              "String",
+              "Symbol",
+              "BigInt"
+            ],
+            "newIsCap": true,
+            "newIsCapExceptions": [],
+            "properties": true
+          }
+        ],
+        "no-array-constructor": ["error"],
+        "no-async-promise-executor": ["error"],
+        "no-caller": ["error"],
+        "no-case-declarations": ["error"],
+        "no-class-assign": ["error"],
+        "no-compare-neg-zero": ["error"],
+        "no-cond-assign": ["error", "except-parens"],
+        "no-const-assign": ["error"],
+        "no-constant-condition": [
+          "error",
+          {
+            "checkLoops": false
+          }
+        ],
+        "no-control-regex": ["error"],
+        "no-debugger": ["error"],
+        "no-delete-var": ["error"],
+        "no-dupe-class-members": ["error"],
+        "no-dupe-keys": ["error"],
+        "no-duplicate-case": ["error"],
+        "no-useless-backreference": ["error"],
+        "no-empty": [
+          "error",
+          {
+            "allowEmptyCatch": true
+          }
+        ],
+        "no-empty-character-class": ["error"],
+        "no-empty-pattern": [
+          "error",
+          {
+            "allowObjectPatternsAsParameters": false
+          }
+        ],
+        "no-eval": [
+          "error",
+          {
+            "allowIndirect": false
+          }
+        ],
+        "no-ex-assign": ["error"],
+        "no-extend-native": [
+          "error",
+          {
+            "exceptions": []
+          }
+        ],
+        "no-extra-bind": ["error"],
+        "no-extra-boolean-cast": ["error", {}],
+        "no-fallthrough": [
+          "error",
+          {
+            "allowEmptyCase": false,
+            "reportUnusedFallthroughComment": false
+          }
+        ],
+        "no-func-assign": ["error"],
+        "no-global-assign": [
+          "error",
+          {
+            "exceptions": []
+          }
+        ],
+        "no-implied-eval": ["error"],
+        "no-import-assign": ["error"],
+        "no-invalid-regexp": ["error", {}],
+        "no-irregular-whitespace": [
+          "error",
+          {
+            "skipComments": false,
+            "skipJSXText": false,
+            "skipRegExps": false,
+            "skipStrings": true,
+            "skipTemplates": false
+          }
+        ],
+        "no-iterator": ["error"],
+        "no-labels": [
+          "error",
+          {
+            "allowLoop": false,
+            "allowSwitch": false
+          }
+        ],
+        "no-lone-blocks": ["error"],
+        "no-loss-of-precision": ["error"],
+        "no-misleading-character-class": [
+          "error",
+          {
+            "allowEscape": false
+          }
+        ],
+        "no-prototype-builtins": ["error"],
+        "no-useless-catch": ["error"],
+        "no-multi-str": ["error"],
+        "no-new": ["error"],
+        "no-new-func": ["error"],
+        "no-object-constructor": ["error"],
+        "no-new-native-nonconstructor": ["error"],
+        "no-new-wrappers": ["error"],
+        "no-obj-calls": ["error"],
+        "no-proto": ["error"],
+        "no-redeclare": [
+          "error",
+          {
+            "builtinGlobals": false
+          }
+        ],
+        "no-regex-spaces": ["error"],
+        "no-return-assign": ["error", "except-parens"],
+        "no-self-assign": [
+          "error",
+          {
+            "props": true
+          }
+        ],
+        "no-self-compare": ["error"],
+        "no-sequences": [
+          "error",
+          {
+            "allowInParentheses": true
+          }
+        ],
+        "no-shadow-restricted-names": [
+          "error",
+          {
+            "reportGlobalThis": false
+          }
+        ],
+        "no-sparse-arrays": ["error"],
+        "no-template-curly-in-string": ["error"],
+        "no-this-before-super": ["error"],
+        "no-throw-literal": ["error"],
+        "no-unexpected-multiline": ["error"],
+        "no-unmodified-loop-condition": ["error"],
+        "no-unneeded-ternary": [
+          "error",
+          {
+            "defaultAssignment": false
+          }
+        ],
+        "no-unreachable": ["error"],
+        "no-unsafe-finally": ["error"],
+        "no-unsafe-negation": [
+          "error",
+          {
+            "enforceForOrderingRelations": false
+          }
+        ],
+        "no-unused-expressions": [
+          "error",
+          {
+            "allowShortCircuit": true,
+            "allowTernary": true,
+            "allowTaggedTemplates": true,
+            "enforceForJSX": false,
+            "ignoreDirectives": false
+          }
+        ],
+        "no-unused-vars": [
+          "error",
+          {
+            "args": "none",
+            "caughtErrors": "none",
+            "ignoreRestSiblings": true,
+            "vars": "all"
+          }
+        ],
+        "no-use-before-define": [
+          "error",
+          {
+            "classes": false,
+            "functions": false,
+            "variables": false,
+            "allowNamedExports": false,
+            "enums": true,
+            "typedefs": true,
+            "ignoreTypeReferences": true
+          }
+        ],
+        "no-useless-call": ["error"],
+        "no-useless-computed-key": [
+          "error",
+          {
+            "enforceForClassMembers": true
+          }
+        ],
+        "no-useless-constructor": ["error"],
+        "no-useless-escape": [
+          "error",
+          {
+            "allowRegexCharacters": []
+          }
+        ],
+        "no-useless-rename": [
+          "error",
+          {
+            "ignoreDestructuring": false,
+            "ignoreImport": false,
+            "ignoreExport": false
+          }
+        ],
+        "no-useless-return": ["error"],
+        "no-void": [
+          "error",
+          {
+            "allowAsStatement": false
+          }
+        ],
+        "no-with": ["error"],
+        "one-var": [
+          "error",
+          {
+            "initialized": "never"
+          }
+        ],
+        "prefer-const": [
+          "error",
+          {
+            "destructuring": "all",
+            "ignoreReadBeforeAssign": false
+          }
+        ],
+        "prefer-promise-reject-errors": [
+          "error",
+          {
+            "allowEmptyReject": false
+          }
+        ],
+        "prefer-regex-literals": [
+          "error",
+          {
+            "disallowRedundantWrapping": true
+          }
+        ],
+        "symbol-description": ["error"],
+        "unicode-bom": ["error", "never"],
+        "use-isnan": [
+          "error",
+          {
+            "enforceForIndexOf": true,
+            "enforceForSwitchCase": true
+          }
+        ],
+        "valid-typeof": [
+          "error",
+          {
+            "requireStringLiterals": true
+          }
+        ],
+        "yoda": [
+          "error",
+          "never",
+          {
+            "exceptRange": false,
+            "onlyEquality": false
+          }
+        ],
+        "promise/param-names": ["error"],
+        "node/handle-callback-err": ["error", "^(err|error)$"],
+        "node/no-exports-assign": ["error"],
+        "node/no-new-require": ["error"],
+        "node/no-path-concat": ["error"]
+      },
+      "env": {
+        "browser": true,
+        "es2024": true,
+        "node": true
+      },
+      "plugins": ["node", "promise"]
+    }
+  ]
+}
