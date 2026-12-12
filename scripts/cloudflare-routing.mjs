@@ -16,20 +16,28 @@ function attrs(tag) {
 }
 
 /**
- * `Link` value for the shared client module, stylesheet and fonts, read from the
- * built home page (every page shares the same Layout assets).
- *
- * @param {URL} dir
+ * Preload static module imports with the entry, without warming dynamic imports.
+ * The renderer and fonts differ by route, so only shared hints go into _headers.
+ * @param {URL} file
+ * @param {Map<string, string[]>} imports
  */
-async function getPreloadLinks(dir) {
-  const html = await readFile(new URL('index.html', dir), 'utf8')
+async function preparePage(file, imports) {
+  const html = await readFile(file, 'utf8')
   const links = []
-  // Client bootstrap: Cloudflare only replays preload/preconnect in the 103, so this
-  // one rides on the 200 headers (fetched before the parser reaches the <script>).
+  const modules = new Set()
+  /** @param {string} url */
+  function include(url) {
+    if (modules.has(url)) return
+    modules.add(url)
+    for (const dependency of imports.get(url) ?? []) include(dependency)
+  }
   for (const [tag] of html.matchAll(/<script\b[^>]*>/g)) {
     const a = attrs(tag)
-    if (a.type === 'module' && a.src?.startsWith('/')) links.push(`<${a.src}>; rel=modulepreload`)
+    if (a.type === 'module' && a.src?.startsWith('/')) include(a.src)
   }
+  const hints = [...modules].map((src) => `<link rel="modulepreload" href="${src}">`).join('')
+  await writeFile(file, html.replace('</head>', `${hints}</head>`))
+  for (const src of modules) links.push(`<${src}>; rel=modulepreload`)
   for (const [tag] of html.matchAll(/<link\b[^>]*>/g)) {
     const a = attrs(tag)
     if (a.rel === 'stylesheet' && a.href?.startsWith('/')) {
@@ -71,11 +79,40 @@ async function getPagePaths(dir) {
  * @returns {import('astro').AstroIntegration}
  */
 export function cloudflareRouting() {
+  /** @type {Map<string, string[]>} */
+  const imports = new Map()
   return {
     name: 'alg0:cloudflare-routing',
     hooks: {
+      'astro:config:setup': ({ updateConfig }) => {
+        updateConfig({
+          vite: {
+            plugins: [
+              {
+                name: 'alg0:static-imports',
+                generateBundle(_, bundle) {
+                  for (const chunk of Object.values(bundle)) {
+                    if (chunk.type === 'chunk') {
+                      imports.set(
+                        `/${chunk.fileName}`,
+                        chunk.imports.map((path) => `/${path}`),
+                      )
+                    }
+                  }
+                },
+              },
+            ],
+          },
+        })
+      },
       'astro:build:done': async ({ dir, logger }) => {
-        const links = await getPreloadLinks(dir)
+        const pages = await getPagePaths(dir)
+        const [home, ...others] = await Promise.all(
+          ['', ...pages].map((path) =>
+            preparePage(new URL(`${path}/index.html`.slice(1), dir), imports),
+          ),
+        )
+        const links = home.filter((link) => others.every((page) => page.includes(link)))
         if (links.length > 0) {
           const value = links.join(', ')
           const block = HTML_ROUTES.map((route) => `${route}\n  Link: ${value}`).join('\n\n')
@@ -85,7 +122,6 @@ export function cloudflareRouting() {
           logger.warn('No stylesheet or font preloads found in index.html; skipping Link headers')
         }
 
-        const pages = await getPagePaths(dir)
         const redirects = pages.map((path) => `${path} ${path}/ 301`).join('\n')
         await writeFile(
           new URL('_redirects', dir),

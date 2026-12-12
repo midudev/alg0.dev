@@ -45,32 +45,31 @@ export function extractComplexityBlurb(description: string, locale: Locale): str
   const timeLabel = isEs ? 'Complejidad Temporal' : 'Time Complexity'
   const spaceLabel = isEs ? 'Complejidad Espacial' : 'Space Complexity'
 
-  const timeIdx = description.indexOf(timeLabel)
-  const spaceIdx = description.indexOf(spaceLabel)
-
-  let timePart = ''
-  if (timeIdx >= 0) {
-    const after = description.slice(timeIdx + timeLabel.length)
-    const end = after.search(
-      /\n\n|Properties|Propiedades|Mainly|Se usa|Complejidad Espacial|Space Complexity/,
-    )
-    const block = (end >= 0 ? after.slice(0, end) : after).trim()
-    const avg =
-      block.match(/Average:\s*([^\n]+)/i)?.[1]?.trim() ||
-      block.match(/Promedio:\s*([^\n]+)/i)?.[1]?.trim() ||
-      block.match(/O\([^)]+\)/)?.[0]
-    if (avg) timePart = isEs ? `Tiempo (promedio): ${avg}` : `Time (average): ${avg}`
+  // Keep the author's qualifiers and nested bounds, including worst cases and
+  // separate costs for preprocessing and queries.
+  const lines = description.split('\n')
+  function section(label: string) {
+    const start = lines.findIndex((line) => line.startsWith(`${label}:`))
+    if (start < 0) return ''
+    const inline = lines[start].slice(label.length + 1).trim()
+    if (inline) return inline
+    const details: string[] = []
+    for (let i = start + 1; i < lines.length && /^\s+\S/.test(lines[i]); i++) {
+      details.push(lines[i].trim().replace(/\s+/g, ' '))
+    }
+    return details.join(' · ')
   }
 
-  let spacePart = ''
-  if (spaceIdx >= 0) {
-    const line = description.slice(spaceIdx).split('\n')[0] ?? ''
-    const match = line.match(/O\([^)]+\)/)
-    if (match) spacePart = isEs ? `Espacio: ${match[0]}` : `Space: ${match[0]}`
-  }
-
-  if (!timePart && !spacePart) return null
-  return [timePart, spacePart].filter(Boolean).join(' · ')
+  const time = section(timeLabel)
+  const space = section(spaceLabel)
+  return (
+    [
+      time && `${isEs ? 'Tiempo' : 'Time'}: ${time}`,
+      space && `${isEs ? 'Espacio' : 'Space'}: ${space}`,
+    ]
+      .filter(Boolean)
+      .join(' · ') || null
+  )
 }
 
 function difficultyLabel(locale: Locale, difficulty: Difficulty): string {
@@ -102,12 +101,9 @@ export function buildAlgorithmFaqs(
         question: `¿Qué es ${name}?`,
         answer: intro,
       },
-      {
-        question: `¿Cuál es la complejidad de ${name}?`,
-        answer:
-          complexity ??
-          `${name} se explica con visualización paso a paso, incluyendo su complejidad temporal y espacial cuando aplica.`,
-      },
+      ...(complexity
+        ? [{ question: `¿Cuál es la complejidad de ${name}?`, answer: complexity }]
+        : []),
       {
         question: `¿Para quién es este visualizador de ${name}?`,
         answer: `La visualización de ${name} está pensada para nivel ${level}, dentro de la categoría ${category}. Ideal para estudiantes, entrevistas técnicas y repaso práctico.`,
@@ -128,12 +124,7 @@ export function buildAlgorithmFaqs(
       question: `What is ${name}?`,
       answer: intro,
     },
-    {
-      question: `What is the complexity of ${name}?`,
-      answer:
-        complexity ??
-        `${name} is explained with a step-by-step visualization, including time and space complexity where applicable.`,
-    },
+    ...(complexity ? [{ question: `What is the complexity of ${name}?`, answer: complexity }] : []),
     {
       question: `Who is this ${name} visualizer for?`,
       answer: `The ${name} visualization targets ${level}-level learners in the ${category} category. Useful for students, interview prep, and hands-on review.`,

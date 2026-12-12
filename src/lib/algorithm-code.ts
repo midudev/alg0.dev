@@ -65,9 +65,6 @@ function codeViewerTransformer(
       node.properties['data-code-language-block'] = source.language
       node.properties.tabindex = 0
       node.properties.ariaLabel = `${source.label} source code`
-      // All languages start hidden. Client reveals the preferred language after
-      // reading localStorage (falls back to JavaScript when nothing is stored).
-      node.properties.hidden = true
     },
     code(node) {
       addClasses(node, ['block', 'min-w-max', 'py-3'])
@@ -87,20 +84,7 @@ function codeViewerTransformer(
           type: 'element',
           tagName: 'span',
           properties: { className: ['code-viewer__gutter'], ariaHidden: 'true' },
-          children: [
-            {
-              type: 'element',
-              tagName: 'span',
-              properties: { className: ['code-viewer__marker'] },
-              children: [],
-            },
-            {
-              type: 'element',
-              tagName: 'span',
-              properties: {},
-              children: [{ type: 'text', value: String(lineNumber) }],
-            },
-          ],
+          children: [{ type: 'text', value: String(lineNumber) }],
         },
         {
           type: 'element',
@@ -167,7 +151,7 @@ async function renderSource(
 /**
  * Build highlighted code HTML for one algorithm.
  * Pass `languages: ['javascript']` on algorithm pages to keep SSR HTML light;
- * the full multi-language pack is served from `/algorithm-code/[id]`.
+ * each language is served separately from `/algorithm-code/[id]/[language]/`.
  */
 export async function renderAlgorithmCodeHtml(
   algorithmId: string,

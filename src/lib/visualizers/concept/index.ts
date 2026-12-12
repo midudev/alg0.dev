@@ -81,7 +81,11 @@ const loaders: Record<ConceptType, () => Promise<ConceptRenderer>> = {
 }
 
 const cache = new Map<ConceptType, ConceptRenderer>()
-let paintGeneration = 0
+const pending = new WeakMap<HTMLElement, Step>()
+
+export function cancelConceptPaint(root: HTMLElement): void {
+  pending.delete(root)
+}
 
 async function loadRenderer(type: ConceptType): Promise<ConceptRenderer> {
   const cached = cache.get(type)
@@ -96,7 +100,7 @@ async function loadRenderer(type: ConceptType): Promise<ConceptRenderer> {
  * Safe under rapid step changes (stale loads are discarded).
  */
 export async function renderConceptVisualizer(root: HTMLElement, step: Step): Promise<void> {
-  const generation = ++paintGeneration
+  pending.set(root, step)
   const concept = step.concept
 
   if (!concept) {
@@ -112,11 +116,13 @@ export async function renderConceptVisualizer(root: HTMLElement, step: Step): Pr
 
   try {
     const render = await loadRenderer(type)
-    if (generation !== paintGeneration) return
-    root.replaceChildren()
-    root.append(render(concept as never))
+    if (pending.get(root) !== step) return
+    root.className = 'flex-1 flex min-h-0 w-full'
+    root.removeAttribute('role')
+    root.removeAttribute('aria-label')
+    root.replaceChildren(render(concept as never))
   } catch (error) {
-    if (generation !== paintGeneration) return
+    if (pending.get(root) !== step) return
     console.error(`Failed to load concept visualizer "${type}"`, error)
     root.replaceChildren()
   }

@@ -1,0 +1,17 @@
+---
+import { algorithmCatalog } from "@lib/algorithms/catalog"
+import { codeLanguageIds } from "@lib/code-languages"
+import { renderAlgorithmCodeHtml } from "@lib/algorithm-code"
+import type { CodeLanguage } from "@lib/types"
+import type { GetStaticPaths } from "astro"
+
+export const getStaticPaths: GetStaticPaths = () =>
+  algorithmCatalog.flatMap(({ id }) =>
+    codeLanguageIds.map((language) => ({ params: { algorithm: id, language } })),
+  )
+
+const { algorithm, language } = Astro.params as { algorithm: string; language: CodeLanguage }
+const html = await renderAlgorithmCodeHtml(algorithm, { languages: [language] })
+---
+
+<Fragment set:html={html} />

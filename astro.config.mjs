@@ -46,5 +46,15 @@ export default defineConfig({
   },
   vite: {
     plugins: [tailwindcss(), splitAlgorithmChunks()],
+    build: {
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            // Keep the shared DOM helpers with the sidebar on every page.
+            groups: [{ name: 'shell', test: /\/src\/lib\/sidebar\.ts$/ }],
+          },
+        },
+      },
+    },
   },
 })

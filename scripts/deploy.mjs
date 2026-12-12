@@ -1,9 +1,9 @@
 // @ts-check
 /**
- * Production deploy: `wrangler deploy` + IndexNow ping for pages whose content changed.
+ * Production deploy: `cf deploy dist` + IndexNow ping for pages whose content changed.
  *
  * 1. Before deploying, compare every sitemap URL in `dist/` with the live page.
- * 2. Run `wrangler deploy`.
+ * 2. Run `cf deploy dist`.
  * 3. Submit the changed URLs to IndexNow (Bing, Yandex, Seznam, Naver…), so they
  *    recrawl them soon instead of guessing. Failures here never fail the deploy.
  *
@@ -106,8 +106,8 @@ if (dryRun) {
   process.exit(0)
 }
 
-const wrangler = join(root, 'node_modules', '.bin', 'wrangler')
-const deploy = spawnSync(wrangler, ['deploy'], { cwd: root, stdio: 'inherit' })
+const cf = join(root, 'node_modules', '.bin', 'cf')
+const deploy = spawnSync(cf, ['deploy', 'dist'], { cwd: root, stdio: 'inherit' })
 if (deploy.status !== 0) process.exit(deploy.status ?? 1)
 
 if (changed.length > 0) {

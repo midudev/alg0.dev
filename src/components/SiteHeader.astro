@@ -1,6 +1,7 @@
 ---
 import type { Locale } from "@i18n/translations"
 import { translations, getCategoryName, locales, localeNames } from "@i18n/translations"
+import { getCategorySlug } from "@lib/categories"
 import { getHomeUrl, getLocaleUrl } from "@lib/locale-url"
 import type { AlgorithmSummary } from "@lib/types"
 import HeaderControls from "@components/HeaderControls.astro"
@@ -8,9 +9,10 @@ import HeaderControls from "@components/HeaderControls.astro"
 interface Props {
   locale: Locale
   algorithm?: AlgorithmSummary | null
+  categorySlug?: string
 }
 
-const { locale, algorithm = null } = Astro.props
+const { locale, algorithm = null, categorySlug } = Astro.props
 const t = translations[locale]
 const homeUrl = getHomeUrl(locale)
 const hasAlgorithm = algorithm != null
@@ -78,17 +80,18 @@ const hasAlgorithm = algorithm != null
 
     <nav
       data-header-breadcrumb
-      aria-label="Breadcrumb"
+      aria-label={locale === "es" ? "Ruta de navegación" : "Breadcrumb"}
       class="flex items-center gap-1.5 min-w-0 overflow-hidden"
       hidden={!hasAlgorithm}
     >
       <span class="header-crumb-sep shrink-0" aria-hidden="true">/</span>
-      <span
+      <a
+        href={algorithm ? getLocaleUrl(locale, getCategorySlug(algorithm.category)) : undefined}
         data-header-crumb-category
         class="header-crumb-muted text-xs hidden md:inline shrink-0"
       >
         {algorithm ? getCategoryName(locale, algorithm.category) : ""}
-      </span>
+      </a>
       <span class="header-crumb-sep hidden md:inline shrink-0" aria-hidden="true">/</span>
       <span
         data-header-crumb-name
@@ -173,7 +176,7 @@ const hasAlgorithm = algorithm != null
             <a
               data-lang-link
               data-lang={l}
-              href={getLocaleUrl(l, algorithm?.id)}
+              href={getLocaleUrl(l, algorithm?.id ?? categorySlug)}
               class:list={["header-lang-link", { "is-active": l === locale }]}
               aria-label={`${l.toUpperCase()} (${localeNames[l]})`}
               aria-current={l === locale ? "page" : undefined}

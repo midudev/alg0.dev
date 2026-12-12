@@ -29,7 +29,6 @@ export interface Translations {
   // Code panel
   tabCode: string
   tabAbout: string
-  selectAlgorithmCode: string
   expandCodePanel: string
   collapseCodePanel: string
   variables: string
@@ -89,6 +88,53 @@ export interface Translations {
   categories: Record<string, string>
 }
 
+// Shared by the visualizers. The rest of the copy stays in the server build.
+export const playbackLabels: Record<
+  Locale,
+  Pick<Translations, 'step' | 'queue' | 'stack' | 'empty' | 'distances' | 'categories'>
+> = {
+  en: {
+    step: 'Step {n}:',
+    queue: 'Queue',
+    stack: 'Stack',
+    empty: 'empty',
+    distances: 'Distances',
+
+    categories: {
+      Concepts: 'Concepts',
+      'Data Structures': 'Data Structures',
+      Sorting: 'Sorting',
+      Searching: 'Searching',
+      Graphs: 'Graphs',
+      'Dynamic Programming': 'Dynamic Programming',
+      Backtracking: 'Backtracking',
+      'Divide and Conquer': 'Divide and Conquer',
+      Math: 'Math',
+      Compression: 'Compression',
+    },
+  },
+  es: {
+    step: 'Paso {n}:',
+    queue: 'Cola',
+    stack: 'Pila',
+    empty: 'vacía',
+    distances: 'Distancias',
+
+    categories: {
+      Concepts: 'Conceptos',
+      'Data Structures': 'Estructuras de Datos',
+      Sorting: 'Ordenamiento',
+      Searching: 'Búsqueda',
+      Graphs: 'Grafos',
+      'Dynamic Programming': 'Programación Dinámica',
+      Backtracking: 'Backtracking',
+      'Divide and Conquer': 'Divide y Vencerás',
+      Math: 'Matemáticas',
+      Compression: 'Compresión',
+    },
+  },
+}
+
 export const translations: Record<Locale, Translations> = {
   en: {
     siteTitle: 'Algorithm Visualizer — Sorting, Graphs, DP & More',
@@ -109,7 +155,6 @@ export const translations: Record<Locale, Translations> = {
 
     tabCode: 'Code',
     tabAbout: 'Explanation',
-    selectAlgorithmCode: 'Select an algorithm to view its code',
     expandCodePanel: 'Expand code panel',
     collapseCodePanel: 'Collapse code panel',
     variables: 'Variables',
@@ -121,7 +166,6 @@ export const translations: Record<Locale, Translations> = {
     playPause: 'Play/Pause (Space)',
     stepForward: 'Step forward (→)',
     skipToEnd: 'Skip to end',
-    step: 'Step {n}:',
     controlsLabel: 'Playback controls',
     progressStep: 'Step {current} of {total}',
     speedLevel: 'Speed level {n} of 5',
@@ -156,29 +200,13 @@ export const translations: Record<Locale, Translations> = {
     notFoundNoResults: 'No algorithms match that search.',
     notFoundViewAll: 'View all algorithms',
 
-    queue: 'Queue',
-    stack: 'Stack',
-    empty: 'empty',
-    distances: 'Distances',
-
-    categories: {
-      Concepts: 'Concepts',
-      'Data Structures': 'Data Structures',
-      Sorting: 'Sorting',
-      Searching: 'Searching',
-      Graphs: 'Graphs',
-      'Dynamic Programming': 'Dynamic Programming',
-      Backtracking: 'Backtracking',
-      'Divide and Conquer': 'Divide and Conquer',
-      Math: 'Math',
-      Compression: 'Compression',
-    },
+    ...playbackLabels.en,
   },
 
   es: {
     siteTitle: 'Visualizador de algoritmos — Ordenamiento, Grafos, DP y más',
     siteDescription:
-      'Visualizador de algoritmos interactivo y gratis. Aprende ordenamiento, búsqueda, grafos, programación dinámica y estructuras de datos con animaciones paso a paso.',
+      'Visualizador de algoritmos gratuito. Aprende ordenamiento, búsqueda, grafos, programación dinámica y estructuras de datos con animaciones paso a paso.',
 
     welcomeTitle: 'Visualizador de algoritmos',
     welcomeDescription:
@@ -194,7 +222,6 @@ export const translations: Record<Locale, Translations> = {
 
     tabCode: 'Código',
     tabAbout: 'Explicación',
-    selectAlgorithmCode: 'Selecciona un algoritmo para ver su código',
     expandCodePanel: 'Expandir panel de código',
     collapseCodePanel: 'Contraer panel de código',
     variables: 'Variables',
@@ -206,7 +233,6 @@ export const translations: Record<Locale, Translations> = {
     playPause: 'Reproducir/Pausar (Espacio)',
     stepForward: 'Paso siguiente (→)',
     skipToEnd: 'Ir al final',
-    step: 'Paso {n}:',
     controlsLabel: 'Controles de reproducción',
     progressStep: 'Paso {current} de {total}',
     speedLevel: 'Nivel de velocidad {n} de 5',
@@ -241,23 +267,7 @@ export const translations: Record<Locale, Translations> = {
     notFoundNoResults: 'Ningún algoritmo coincide con esa búsqueda.',
     notFoundViewAll: 'Ver todos los algoritmos',
 
-    queue: 'Cola',
-    stack: 'Pila',
-    empty: 'vacía',
-    distances: 'Distancias',
-
-    categories: {
-      Concepts: 'Conceptos',
-      'Data Structures': 'Estructuras de Datos',
-      Sorting: 'Ordenamiento',
-      Searching: 'Búsqueda',
-      Graphs: 'Grafos',
-      'Dynamic Programming': 'Programación Dinámica',
-      Backtracking: 'Backtracking',
-      'Divide and Conquer': 'Divide y Vencerás',
-      Math: 'Matemáticas',
-      Compression: 'Compresión',
-    },
+    ...playbackLabels.es,
   },
 }
 
@@ -266,5 +276,5 @@ export function t(locale: Locale, key: keyof Translations): string {
 }
 
 export function getCategoryName(locale: Locale, categoryKey: string): string {
-  return translations[locale].categories[categoryKey] || categoryKey
+  return playbackLabels[locale].categories[categoryKey] || categoryKey
 }

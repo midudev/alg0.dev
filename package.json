@@ -2,35 +2,29 @@
   "name": "alg0.dev",
   "type": "module",
   "version": "0.0.2",
-  "packageManager": "pnpm@12.16.1",
+  "packageManager": "pnpm@12.29.0",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro build && wrangler dev",
+    "preview": "astro build && astro preview",
     "deploy": "astro build && node scripts/deploy.mjs",
     "astro": "astro",
-    "prepare": "husky",
     "og:generate": "node scripts/generate-og.mjs",
     "fonts:subset": "node scripts/subset-fonts.mjs",
     "format": "bun fmt",
     "lint": "oxlint --fix"
   },
-  "lint-staged": {
-    "*": "bun fmt --ignore-unknown"
-  },
   "dependencies": {
-    "@astrojs/sitemap": "3.7.7",
+    "@astrojs/sitemap": "3.7.8",
     "@tailwindcss/vite": "4.3.5",
-    "astro": "7.4.14",
+    "astro": "7.5.1",
     "tailwindcss": "4.3.5"
   },
   "devDependencies": {
     "@resvg/resvg-js": "2.6.2",
-    "husky": "9.1.7",
-    "lint-staged": "17.6.3",
-    "oxlint": "1.96.0",
-    "shiki": "4.6.0",
-    "subset-font": "2.10.0",
-    "wrangler": "4.171.0"
+    "cf": "1.1.0",
+    "oxlint": "1.97.0",
+    "shiki": "4.6.1",
+    "subset-font": "2.10.0"
   }
 }

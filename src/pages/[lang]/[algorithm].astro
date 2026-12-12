@@ -63,14 +63,14 @@ if (isCategory) {
   description = getCategoryMetaDescription(lang, category.name)
   canonicalURL = new URL(`/${lang}/${props.categorySlug}/`, Astro.site).href
   ogImage = getCategoryOgImagePath(props.categorySlug)
-  structuredData = getCategoryStructuredData(lang, category, props.categorySlug, canonicalURL)
+  structuredData = getCategoryStructuredData(lang, category, canonicalURL)
 } else {
   algo = getCatalogEntry(props.algorithmId)!
   const full = await loadAlgorithm(algo.id)
   initialSteps = full.generateSteps(lang)
   algorithmDescription = await loadAlgorithmDescription(lang, algo.id)
   title = getAlgorithmMetaTitle(lang, algo.name, algorithmDescription)
-  description = getAlgorithmMetaDescription(lang, algorithmDescription)
+  description = getAlgorithmMetaDescription(lang, algo)
   canonicalURL = new URL(`/${lang}/${algo.id}/`, Astro.site).href
   ogImage = getOgImagePath(algo.id)
   structuredData = getAlgorithmStructuredData(lang, algo, canonicalURL, algorithmDescription)
@@ -79,6 +79,7 @@ if (isCategory) {
 
 <Layout
   locale={lang}
+  compactMono={isCategory}
   title={title}
   description={description}
   canonicalURL={canonicalURL}
@@ -86,7 +87,7 @@ if (isCategory) {
   structuredData={structuredData}
 >
   <div class="h-screen flex flex-col overflow-hidden">
-    <SiteHeader locale={lang} algorithm={algo ?? undefined} />
+    <SiteHeader locale={lang} algorithm={algo} categorySlug={props.kind === "category" ? props.categorySlug : undefined} />
     {/* data-spa-shell: sidebar links swap content client-side (see speculation rules in Layout) */}
     <div
       class="flex-1 flex overflow-hidden min-h-0 relative"
@@ -108,12 +109,9 @@ if (isCategory) {
         ) : null
       }
       {
-        isCategory ? (
-          <CodePanelShell locale={lang} initialCollapsed={true} />
-        ) : algo ? (
+        algo ? (
           <CodePanelShell
             locale={lang}
-            initialCollapsed={false}
             initialAlgorithmId={algo.id}
             initialStep={initialSteps[0]}
           />

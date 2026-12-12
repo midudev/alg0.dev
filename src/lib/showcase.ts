@@ -1,149 +1,108 @@
-/**
- * Home algorithm showcase — plain JS (no React).
- * Markup shell: WelcomeScreen structure from Astro; this drives the cycling demo.
- */
 import { $ } from '@lib/dom'
-import { loadAlgorithm } from '@lib/algorithms/loaders'
-import { getLocaleUrl } from '@lib/locale-url'
-import type { Algorithm, Step } from '@lib/types'
 import type { Locale } from '@i18n/translations'
-import { renderStepVisualizer, type VisualizationKind } from '@lib/visualizers/render-step'
+import type { Step } from '@lib/types'
+import { sampleSteps } from '@lib/showcase-steps'
+import { renderArrayVisualizer } from '@lib/visualizers/array'
 
-const SHOWCASE_IDS = [
-  'bubble-sort',
-  'dijkstra',
-  'n-queens',
-  'binary-search-tree',
-  'linked-list',
-  'sliding-window',
-]
-
-const MAX_STEPS = 14
+const NEXT_DEMOS = ['dijkstra', 'n-queens', 'binary-search-tree', 'linked-list', 'sliding-window']
 const STEP_MS = 600
 const END_PAUSE_MS = 1200
 const FADE_MS = 400
 
-interface ShowcaseItem {
-  algorithm: Algorithm
-  steps: Step[]
-}
-
-function sampleSteps(allSteps: Step[], max: number): Step[] {
-  if (allSteps.length <= max) return allSteps
-  const result: Step[] = []
-  for (let i = 0; i < max; i++) {
-    result.push(allSteps[Math.round((i / (max - 1)) * (allSteps.length - 1))])
-  }
-  return result
-}
-
 export function initShowcase(root: HTMLElement, locale: Locale): void {
   const stage = $('[data-showcase-stage]', root)
-  const categoryEl = $('[data-showcase-category]', root)
-  const nameEl = $('[data-showcase-name]', root)
-  const vizHost = $('[data-showcase-viz]', root)
-  const openBtn = $<HTMLAnchorElement>('[data-showcase-open]', root)
-  const progressFill = $<HTMLElement>('[data-showcase-progress]', root)
-  const fadeLayer = $('[data-showcase-fade]', root)
+  const category = $('[data-showcase-category]', root)
+  const name = $('[data-showcase-name]', root)
+  const host = $<HTMLElement>('[data-showcase-viz]', root)
+  const link = $<HTMLAnchorElement>('[data-showcase-open]', root)
+  const progress = $<HTMLElement>('[data-showcase-progress]', root)
+  const layer = $<HTMLElement>('[data-showcase-fade]', root)
+  if (!stage || !host || !link || !category || !name || !root.dataset.preview) return
 
-  if (!stage || !vizHost) return
-
-  let items: ShowcaseItem[] = []
-  let algoIdx = 0
-  let stepIdx = 0
-  let pausing = false
-  let intervalId: ReturnType<typeof setInterval> | null = null
-  const timers: ReturnType<typeof setTimeout>[] = []
-
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-  const schedule = (fn: () => void, ms: number) => {
-    const id = setTimeout(fn, ms)
-    timers.push(id)
-    return id
+  // The first demo is already sampled at build time. Keep all other generators off
+  // the critical path and fetch just the next demo during the end pause.
+  const first = {
+    title: name.textContent,
+    label: category.textContent,
+    href: link.href,
+    steps: JSON.parse(root.dataset.preview) as Step[],
+    render: (step: Step) => renderArrayVisualizer(host, step),
+  }
+  const loadDemo = async (index: number) => {
+    if (index === 0) return first
+    const { loadShowcaseDemo } = await import('@lib/showcase-demo')
+    return loadShowcaseDemo(NEXT_DEMOS[index - 1], locale, host)
   }
 
-  const clearTimers = () => {
-    for (const id of timers) clearTimeout(id)
-    timers.length = 0
-  }
+  let demo = first
+  let index = 0
+  let step = 0
+  let timer: number | undefined
+  let visible = false
+  let generation = 0
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
 
-  const paint = () => {
-    const item = items[algoIdx]
-    if (!item) return
-    const step = item.steps[stepIdx] ?? item.steps[0]
-    const kind = item.algorithm.visualization as VisualizationKind
-
-    if (categoryEl) categoryEl.textContent = item.algorithm.category
-    if (nameEl) nameEl.textContent = item.algorithm.name
-    if (openBtn) openBtn.href = getLocaleUrl(locale, item.algorithm.id)
-
-    void renderStepVisualizer(vizHost, step, kind, locale)
-
-    const progress = item.steps.length > 1 ? stepIdx / (item.steps.length - 1) : 1
-    if (progressFill) {
-      progressFill.style.width = `${progress * 100}%`
-      progressFill.style.transitionDuration = `${STEP_MS}ms`
+  function paint() {
+    void demo.render(demo.steps[step])
+    if (progress) {
+      progress.style.transform = `scaleX(${step / Math.max(1, demo.steps.length - 1)})`
+      progress.style.transitionDuration = `${STEP_MS}ms`
     }
   }
 
-  const setFading = (fading: boolean) => {
-    if (!fadeLayer) return
-    fadeLayer.style.opacity = fading ? '0' : '1'
-    fadeLayer.style.transitionDuration = `${FADE_MS}ms`
-    if (progressFill?.parentElement) {
-      progressFill.parentElement.style.opacity = fading ? '0' : '1'
-      progressFill.parentElement.style.transitionDuration = `${FADE_MS}ms`
+  function fade(hidden: boolean) {
+    for (const el of [layer, progress?.parentElement]) {
+      if (!el) continue
+      el.style.opacity = hidden ? '0' : '1'
+      el.style.transitionDuration = `${FADE_MS}ms`
     }
   }
 
   const advance = () => {
-    if (pausing || items.length === 0) return
-    const item = items[algoIdx]
-    if (!item) return
-
-    if (stepIdx < item.steps.length - 1) {
-      stepIdx += 1
+    if (step < demo.steps.length - 1) {
+      step++
       paint()
+      timer = window.setTimeout(advance, STEP_MS)
       return
     }
 
-    pausing = true
-    schedule(() => {
-      setFading(true)
-      schedule(() => {
-        algoIdx = (algoIdx + 1) % items.length
-        stepIdx = 0
+    const current = generation
+    const next = (index + 1) % (NEXT_DEMOS.length + 1)
+    const pending = loadDemo(next).catch(() => first)
+    timer = window.setTimeout(async () => {
+      const item = await pending
+      if (current !== generation) return
+      fade(true)
+      timer = window.setTimeout(() => {
+        demo = item
+        index = next
+        step = 0
+        category.textContent = item.label
+        name.textContent = item.title
+        link.href = item.href
         paint()
-        setFading(false)
-        pausing = false
+        fade(false)
+        timer = window.setTimeout(advance, STEP_MS)
       }, FADE_MS)
     }, END_PAUSE_MS)
   }
 
-  void Promise.all(SHOWCASE_IDS.map((id) => loadAlgorithm(id)))
-    .then((algos) => {
-      items = algos.map((algo) => ({
-        algorithm: algo,
-        steps: sampleSteps(algo.generateSteps(locale), MAX_STEPS),
-      }))
-      stage.classList.remove('is-loading')
-      paint()
-      if (!reducedMotion && items.length > 0) {
-        intervalId = setInterval(advance, STEP_MS)
-      }
-    })
-    .catch((error) => {
-      console.error('Failed to load showcase algorithms', error)
-    })
-
-  // Cleanup if root is removed (navigating away)
-  const observer = new MutationObserver(() => {
-    if (!document.contains(root)) {
-      if (intervalId) clearInterval(intervalId)
-      clearTimers()
-      observer.disconnect()
+  function sync() {
+    generation++
+    window.clearTimeout(timer)
+    fade(false)
+    if (visible && !document.hidden && !motion.matches) {
+      timer = window.setTimeout(advance, STEP_MS)
     }
+  }
+
+  paint()
+  stage.classList.remove('is-loading')
+  const observer = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting
+    sync()
   })
-  observer.observe(document.body, { childList: true, subtree: true })
+  observer.observe(stage)
+  document.addEventListener('visibilitychange', sync)
+  motion.addEventListener('change', sync)
 }

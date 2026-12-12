@@ -7,7 +7,7 @@ import type { Locale } from '@i18n/translations'
 import { renderArrayVisualizer } from '@lib/visualizers/array'
 import { renderMatrixVisualizer } from '@lib/visualizers/matrix'
 import { renderGraphVisualizer } from '@lib/visualizers/graph'
-import { renderConceptVisualizer } from '@lib/visualizers/concept'
+import { cancelConceptPaint, renderConceptVisualizer } from '@lib/visualizers/concept'
 
 export type VisualizationKind = 'array' | 'graph' | 'matrix' | 'concept'
 
@@ -20,6 +20,7 @@ export async function renderStepVisualizer(
   kind: VisualizationKind,
   locale: Locale = 'en',
 ): Promise<void> {
+  if (kind !== 'concept') cancelConceptPaint(root)
   switch (kind) {
     case 'array':
       renderArrayVisualizer(root, step)

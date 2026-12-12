@@ -8,7 +8,7 @@ import type { Step } from "@lib/types"
 
 interface Props {
   locale: Locale
-  initialAlgorithmId?: string
+  initialAlgorithmId: string
   initialStep?: Step
 }
 
@@ -17,19 +17,16 @@ const t = translations[locale]
 const initialVariables = Object.entries(initialStep?.variables ?? {})
 const initialConsole = initialStep?.consoleOutput ?? []
 // SSR only JavaScript to keep HTML light; other languages load on demand.
-const algorithmCodeHtml = initialAlgorithmId
-  ? await renderAlgorithmCodeHtml(initialAlgorithmId, {
-      activeJsLine: initialStep?.codeLine,
-      variables: initialStep?.variables,
-      languages: ["javascript"],
-    })
-  : ""
+const algorithmCodeHtml = await renderAlgorithmCodeHtml(initialAlgorithmId, {
+  activeJsLine: initialStep?.codeLine,
+  variables: initialStep?.variables,
+  languages: ["javascript"],
+})
 ---
 
 <div
   data-code-panel-content
   data-locale={locale}
-  data-initial-algorithm-id={initialAlgorithmId}
   class="flex flex-col h-full min-h-0"
 >
   <div class="flex flex-1 flex-col overflow-hidden min-h-0">
@@ -60,7 +57,7 @@ const algorithmCodeHtml = initialAlgorithmId
     <div class="relative flex-1 overflow-hidden min-h-0">
       <div
         data-code-loading
-        class="absolute inset-0 z-10 flex items-center justify-center pointer-events-none"
+        class="absolute inset-0 z-10 hidden items-center justify-center pointer-events-none"
         aria-hidden="true"
       >
         <div class="flex items-center gap-2 text-[11px] text-neutral-600 font-mono">

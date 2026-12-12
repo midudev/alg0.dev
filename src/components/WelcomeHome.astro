@@ -3,7 +3,10 @@
  * Home: centered hero (copy + showcase + shortcuts) + compact SEO catalog strip.
  */
 import type { Locale } from "@i18n/translations"
-import { translations } from "@i18n/translations"
+import { loadAlgorithm } from "@lib/algorithms/loaders"
+import { sampleSteps } from "@lib/showcase-steps"
+import { getLocaleUrl } from "@lib/locale-url"
+import { translations, getCategoryName } from "@i18n/translations"
 import WelcomeChrome from "@components/WelcomeChrome.astro"
 import HomeCatalog from "@components/HomeCatalog.astro"
 
@@ -13,6 +16,10 @@ interface Props {
 
 const { locale } = Astro.props
 const t = translations[locale]
+const firstDemo = await loadAlgorithm("bubble-sort")
+const preview = sampleSteps(firstDemo.generateSteps(locale)).map(({ array, highlights, sorted }) =>
+  ({ array, highlights, sorted })
+)
 ---
 
 <div
@@ -30,6 +37,7 @@ const t = translations[locale]
       class="w-full flex justify-center shrink-0"
       data-showcase
       data-showcase-locale={locale}
+      data-preview={JSON.stringify(preview)}
     >
       <div
         data-showcase-stage
@@ -45,12 +53,11 @@ const t = translations[locale]
             <span
               data-showcase-category
               class="text-[11px] font-medium text-neutral-500 uppercase tracking-wider"
-            ></span>
+            >{getCategoryName(locale, firstDemo.category)}</span>
             <p
               data-showcase-name
               class="text-sm font-semibold text-white font-heading mt-0.5"
-            >
-            </p>
+            >{firstDemo.name}</p>
           </div>
           <div
             data-showcase-viz
@@ -64,7 +71,7 @@ const t = translations[locale]
         >
           <a
             data-showcase-open
-            href="#"
+            href={getLocaleUrl(locale, firstDemo.id)}
             class="pointer-events-auto px-3 py-1.5 text-[11px] font-medium rounded-md bg-white text-black hover:bg-neutral-200 transition-colors active:scale-[0.97]"
           >
             {locale === "es" ? "Abrir" : "Open"}
@@ -77,8 +84,8 @@ const t = translations[locale]
         >
           <div
             data-showcase-progress
-            class="h-full bg-white/20 rounded-full transition-all ease-linear"
-            style="width: 0%"
+            class="h-full bg-white/20 rounded-full origin-left transition-transform ease-linear"
+            style="transform: scaleX(0)"
           >
           </div>
         </div>
@@ -162,3 +169,11 @@ const t = translations[locale]
     <HomeCatalog locale={locale} />
   </div>
 </div>
+
+<script>
+  import { $ } from '@lib/dom'
+  import { initShowcase } from '@lib/showcase'
+
+  const root = $<HTMLElement>('[data-showcase]')
+  if (root) initShowcase(root, root.dataset.showcaseLocale === 'es' ? 'es' : 'en')
+</script>

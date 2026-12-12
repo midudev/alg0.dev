@@ -59,19 +59,14 @@ if (isCategory) {
   description = getCategoryMetaDescription(defaultLocale, category.name)
   canonicalURL = new URL(`/${props.categorySlug}/`, Astro.site).href
   ogImage = getCategoryOgImagePath(props.categorySlug)
-  structuredData = getCategoryStructuredData(
-    defaultLocale,
-    category,
-    props.categorySlug,
-    canonicalURL,
-  )
+  structuredData = getCategoryStructuredData(defaultLocale, category, canonicalURL)
 } else {
   algo = getCatalogEntry(props.algorithmId)!
   const full = await loadAlgorithm(algo.id)
   initialSteps = full.generateSteps(defaultLocale)
   algorithmDescription = await loadAlgorithmDescription(defaultLocale, algo.id)
   title = getAlgorithmMetaTitle(defaultLocale, algo.name, algorithmDescription)
-  description = getAlgorithmMetaDescription(defaultLocale, algorithmDescription)
+  description = getAlgorithmMetaDescription(defaultLocale, algo)
   canonicalURL = new URL(`/${algo.id}/`, Astro.site).href
   ogImage = getOgImagePath(algo.id)
   structuredData = getAlgorithmStructuredData(
@@ -85,6 +80,7 @@ if (isCategory) {
 
 <Layout
   locale={defaultLocale}
+  compactMono={isCategory}
   title={title}
   description={description}
   canonicalURL={canonicalURL}
@@ -92,7 +88,7 @@ if (isCategory) {
   structuredData={structuredData}
 >
   <div class="h-screen flex flex-col overflow-hidden">
-    <SiteHeader locale={defaultLocale} algorithm={algo ?? undefined} />
+    <SiteHeader locale={defaultLocale} algorithm={algo} categorySlug={props.kind === "category" ? props.categorySlug : undefined} />
     {/* data-spa-shell: sidebar links swap content client-side (see speculation rules in Layout) */}
     <div
       class="flex-1 flex overflow-hidden min-h-0 relative"
@@ -114,12 +110,9 @@ if (isCategory) {
         ) : null
       }
       {
-        isCategory ? (
-          <CodePanelShell locale={defaultLocale} initialCollapsed={true} />
-        ) : algo ? (
+        algo ? (
           <CodePanelShell
             locale={defaultLocale}
-            initialCollapsed={false}
             initialAlgorithmId={algo.id}
             initialStep={initialSteps[0]}
           />

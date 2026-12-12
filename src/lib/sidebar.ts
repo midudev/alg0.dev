@@ -159,7 +159,7 @@ function applyViewportLayout({ animate = true }: { animate?: boolean } = {}): vo
 function applySearchFilter(root: Element, query: string): void {
   const q = query.trim().toLowerCase()
   const clearBtn = $<HTMLButtonElement>('[data-sidebar-search-clear]', root)
-  const kbd = $('[data-sidebar-search-kbd]', root)
+  const kbd = $<HTMLElement>('[data-sidebar-search-kbd]', root)
   const input = $<HTMLInputElement>('[data-sidebar-search]', root)
   const focused = document.activeElement === input
 
@@ -167,12 +167,11 @@ function applySearchFilter(root: Element, query: string): void {
   if (kbd) kbd.hidden = Boolean(q) || focused
 
   for (const category of $$<HTMLDetailsElement>('[data-sidebar-category]', root)) {
+    const matchCategory = !q || category.dataset.categoryName?.includes(q)
     let visibleCount = 0
     for (const link of $$<HTMLAnchorElement>('a[data-algo-id]', category)) {
-      const name = link.dataset.algoName ?? ''
-      const catName = link.dataset.categoryName ?? ''
-      const match = !q || name.includes(q) || catName.includes(q)
-      link.hidden = !match
+      const match = matchCategory || link.textContent.toLowerCase().includes(q)
+      if (link.hidden === match) link.hidden = !match
       if (match) visibleCount++
     }
     category.hidden = visibleCount === 0
@@ -194,7 +193,7 @@ export function syncSidebarSelection(selectedId: string | null): void {
 }
 
 function initResize(): void {
-  const handle = $('[data-sidebar-resize]')
+  const handle = $<HTMLElement>('[data-sidebar-resize]')
   const hit = $('[data-sidebar-resize-hit]')
   if (!handle) return
 
@@ -255,6 +254,7 @@ function initResize(): void {
 /** Register all sidebar interactions (call once from client.ts). */
 export function initSidebar(): void {
   applyViewportLayout({ animate: false })
+  document.documentElement.setAttribute('data-sidebar-ready', '')
   initResize()
   onSidePanelNeedsRoom('sidebar', () => {
     if (!isMobile()) collapseSidebar()
@@ -338,7 +338,7 @@ export function initSidebar(): void {
     const target = event.target
     if (!(target instanceof HTMLInputElement) || !target.matches('[data-sidebar-search]')) return
     const root = target.closest('[data-sidebar]')
-    const kbd = root ? $('[data-sidebar-search-kbd]', root) : null
+    const kbd = root ? $<HTMLElement>('[data-sidebar-search-kbd]', root) : null
     if (kbd && !target.value) kbd.hidden = true
   })
 
@@ -346,7 +346,7 @@ export function initSidebar(): void {
     const target = event.target
     if (!(target instanceof HTMLInputElement) || !target.matches('[data-sidebar-search]')) return
     const root = target.closest('[data-sidebar]')
-    const kbd = root ? $('[data-sidebar-search-kbd]', root) : null
+    const kbd = root ? $<HTMLElement>('[data-sidebar-search-kbd]', root) : null
     if (kbd && !target.value) kbd.hidden = false
   })
 

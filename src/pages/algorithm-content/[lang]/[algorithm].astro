@@ -1,4 +1,6 @@
 ---
+import { getAlgorithmStructuredData, serializeSchema } from "@lib/seo"
+import { getLocaleUrl } from "@lib/locale-url"
 import AlgorithmDescription from "@components/AlgorithmDescription.astro"
 import { algorithmCatalog, getCatalogEntry } from "@lib/algorithms/catalog"
 import {
@@ -23,9 +25,12 @@ const { algorithm: algorithmId, lang } = Astro.params as {
 const algorithm = getCatalogEntry(algorithmId)!
 const description = await loadAlgorithmDescription(lang, algorithm.id)
 const pageTitle = getAlgorithmMetaTitle(lang, algorithm.name, description)
-const metaDescription = getAlgorithmMetaDescription(lang, description)
+const metaDescription = getAlgorithmMetaDescription(lang, algorithm)
+const canonical = new URL(getLocaleUrl(lang, algorithm.id), Astro.site).href
+const schema = getAlgorithmStructuredData(lang, algorithm, canonical, description)
 ---
 
+<script type="application/ld+json" set:html={serializeSchema(schema)} />
 <AlgorithmDescription
   description={description}
   difficulty={algorithm.difficulty}

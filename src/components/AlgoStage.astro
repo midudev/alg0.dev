@@ -47,10 +47,7 @@ const bootstrapJson = JSON.stringify({ locale, algorithm, steps }).replace(/</g,
     class="flex-1 flex flex-col overflow-hidden min-h-0 min-w-0"
     aria-label={t.visualizationLabel}
   >
-      <h1 class="sr-only" data-algo-sr-title>
-        {algorithm.name} —{" "}
-        {locale === "es" ? "Visualizador de algoritmos" : "Algorithm Visualizer"}
-      </h1>
+      <h1 class="sr-only" data-algo-sr-title>{pageTitle ?? algorithm.name}</h1>
 
       <section
         class="shrink-0 flex flex-col h-[52%] min-h-[260px] max-h-[520px] overflow-hidden"
@@ -211,10 +208,10 @@ const bootstrapJson = JSON.stringify({ locale, algorithm, steps }).replace(/</g,
       }
   </main>
 
-  <!-- Mobile transport bar (shown by plain JS when md:max) -->
+  <!-- Reserve mobile controls before the playback script runs. -->
   <div
     data-mobile-transport
-    class="shrink-0 items-center justify-between px-3 py-2 border-t border-white/8 bg-black z-10 gap-2 hidden"
+    class="shrink-0 items-center justify-between px-3 py-2 border-t border-white/8 bg-black z-10 gap-2 flex md:hidden"
   >
     <button
       type="button"
@@ -360,3 +357,15 @@ const bootstrapJson = JSON.stringify({ locale, algorithm, steps }).replace(/</g,
     display: none;
   }
 </style>
+
+<script>
+  import { initControls } from '@lib/controls'
+  import { initCodePanelShell } from '@lib/code-panel-shell'
+  import { initKeyboardShortcuts } from '@lib/keyboard'
+  import { initAllAlgoPages } from '@lib/algo-page'
+
+  initControls()
+  initCodePanelShell()
+  initKeyboardShortcuts()
+  initAllAlgoPages()
+</script>

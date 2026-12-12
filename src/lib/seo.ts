@@ -7,12 +7,7 @@ import {
   schemaEducationalLevel,
 } from '@lib/algorithm-seo'
 import { algorithmCatalog } from '@lib/algorithms/catalog'
-import {
-  getCategoryIntro,
-  getCategoryMetaDescription,
-  getCategoryMetaTitle,
-  getCategorySlug,
-} from '@lib/categories'
+import { getCategoryMetaDescription, getCategoryMetaTitle, getCategorySlug } from '@lib/categories'
 import type { AlgorithmSummary, CategorySummary } from '@lib/types'
 import { getContentDates } from '../../scripts/content-dates.mjs'
 
@@ -28,8 +23,9 @@ const SITE = {
   name: 'Algorithm Visualizer',
 }
 
-/** Fallback when git history is unavailable; real dates come from `getContentDates()`. */
-const CONTENT_DATE_MODIFIED = '2026-07-21'
+export function serializeSchema(data: Record<string, unknown>): string {
+  return JSON.stringify(data).replace(/</g, '\\u003c')
+}
 
 export function getHomeStructuredData(locale: Locale, canonicalURL: string) {
   return {
@@ -46,6 +42,7 @@ export function getHomeStructuredData(locale: Locale, canonicalURL: string) {
       },
       {
         '@type': 'WebApplication',
+        image: new URL('/og/default.jpg', canonicalURL).href,
         '@id': `${canonicalURL}#application`,
         name: translations[locale].siteTitle,
         url: canonicalURL,
@@ -80,7 +77,6 @@ export function getHomeStructuredData(locale: Locale, canonicalURL: string) {
 export function getCategoryStructuredData(
   locale: Locale,
   category: CategorySummary,
-  categorySlug: string,
   canonicalURL: string,
 ) {
   const homeURL = new URL(locale === 'es' ? '/es/' : '/', canonicalURL).href
@@ -91,6 +87,7 @@ export function getCategoryStructuredData(
     '@graph': [
       {
         '@type': 'CollectionPage',
+        image: new URL(`/og/category-${getCategorySlug(category.name)}.jpg`, canonicalURL).href,
         '@id': `${canonicalURL}#collection`,
         name: getCategoryMetaTitle(locale, category.name),
         description: getCategoryMetaDescription(locale, category.name),
@@ -133,36 +130,6 @@ export function getCategoryStructuredData(
           },
         ],
       },
-      {
-        '@type': 'FAQPage',
-        mainEntity: [
-          {
-            '@type': 'Question',
-            name:
-              locale === 'es'
-                ? `¿Qué algoritmos de ${label} puedo visualizar?`
-                : `Which ${label} algorithms can I visualize?`,
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text: getCategoryIntro(locale, category.name),
-            },
-          },
-          {
-            '@type': 'Question',
-            name:
-              locale === 'es'
-                ? `¿Cuántos algoritmos hay en ${label}?`
-                : `How many algorithms are in ${label}?`,
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text:
-                locale === 'es'
-                  ? `Hay ${category.algorithms.length} visualizaciones en la categoría ${label}.`
-                  : `There are ${category.algorithms.length} visualizations in the ${label} category.`,
-            },
-          },
-        ],
-      },
     ],
   }
 }
@@ -191,14 +158,16 @@ export function getAlgorithmStructuredData(
         '@id': `${canonicalURL}#learning-resource`,
         name,
         headline: getAlgorithmMetaTitle(locale, algorithm.name, description),
-        description: getAlgorithmMetaDescription(locale, description),
+        description: getAlgorithmMetaDescription(locale, algorithm),
         url: canonicalURL,
         inLanguage: locale,
         learningResourceType:
           locale === 'es' ? 'Visualización interactiva' : 'Interactive visualization',
         educationalLevel: schemaEducationalLevel(algorithm.difficulty),
         isAccessibleForFree: true,
-        dateModified: getContentDates().get(algorithm.id) ?? CONTENT_DATE_MODIFIED,
+        dateModified: getContentDates().get(algorithm.id),
+        image: new URL(`/og/${algorithm.id}.jpg`, canonicalURL).href,
+        mainEntityOfPage: canonicalURL,
         about: {
           '@type': 'Thing',
           name: categoryLabel,

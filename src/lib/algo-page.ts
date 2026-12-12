@@ -3,8 +3,8 @@
  * Mounted on `[data-algo-page]` via client bootstrap.
  */
 import type { Locale } from '@i18n/translations'
-import { translations, getCategoryName, defaultLocale, locales } from '@i18n/translations'
-import { getCatalogEntry, isKnownAlgorithmId } from '@lib/algorithms/catalog'
+import { playbackLabels, locales } from '@i18n/translations'
+import { getLocaleUrl, getOgImagePath } from '@lib/locale-url'
 import { difficultyPresentation } from '@lib/difficulty'
 import { $, $$ } from '@lib/dom'
 import { syncHeaderChrome } from '@lib/header-chrome'
@@ -35,7 +35,8 @@ interface AlgoBootstrap {
 }
 
 interface AlgorithmPageContent {
-  html: string
+  article: HTMLElement
+  structuredData: string
   pageTitle: string
   metaDescription: string
 }
@@ -48,8 +49,8 @@ function hydrateAlgorithm(summary: AlgorithmSummary, steps: Step[]): Algorithm {
   }
 }
 
-function getAlgorithmUrl(locale: string, algoId: string): string {
-  return locale === defaultLocale ? `/${algoId}/` : `/${locale}/${algoId}/`
+function isKnownAlgorithmId(id: string): boolean {
+  return /^[a-z0-9-]+$/.test(id) && Boolean($(`[data-sidebar] a[data-algo-id="${id}"]`))
 }
 
 function getAlgorithmIdFromPath(pathname: string): string | null {
@@ -68,72 +69,69 @@ function getAlgorithmIdFromPath(pathname: string): string | null {
   return isKnownAlgorithmId(id) ? id : null
 }
 
-async function loadAlgorithmPageContent(
-  locale: Locale,
-  algorithmId: string,
-): Promise<AlgorithmPageContent | null> {
-  // Static builds serve `.../id/index.html` — trailing slash is the reliable URL.
-  const urls = [
-    `/algorithm-content/${locale}/${algorithmId}/`,
-    `/algorithm-content/${locale}/${algorithmId}`,
-  ]
+// Cache only the response text. A hover should not construct a second document
+// or retain a detached DOM for each algorithm in the catalog.
+const pageContentCache = new Map<string, Promise<string>>()
 
-  let html: string | null = null
-  let lastStatus = 0
-  for (const url of urls) {
-    const response = await fetch(url)
-    lastStatus = response.status
-    if (response.ok) {
-      html = await response.text()
-      break
-    }
-  }
-  if (html == null) {
-    throw new Error(`Description request failed with ${lastStatus}`)
-  }
-
-  const parsedDocument = new DOMParser().parseFromString(html, 'text/html')
-  const content =
-    $<HTMLElement>('[data-algorithm-description]', parsedDocument) ??
-    $<HTMLElement>('article', parsedDocument.body)
-
-  if (!content) {
-    console.error('Algorithm description markup not found in', urls[0])
-    return null
-  }
-
-  return {
-    html: content.outerHTML,
-    pageTitle: content.dataset.pageTitle ?? '',
-    metaDescription: content.dataset.metaDescription ?? '',
-  }
-}
-
-/** One request per fragment: hover warm-ups and the click that follows share it. */
-const pageContentCache = new Map<string, Promise<AlgorithmPageContent | null>>()
-
-function loadAlgorithmPageContentCached(
-  locale: Locale,
-  algorithmId: string,
-): Promise<AlgorithmPageContent | null> {
-  const key = `${locale}/${algorithmId}`
-  let pending = pageContentCache.get(key)
+function loadAlgorithmPageContentCached(locale: Locale, id: string): Promise<string> {
+  const url = `/algorithm-content/${locale}/${id}/`
+  let pending = pageContentCache.get(url)
   if (!pending) {
-    pending = loadAlgorithmPageContent(locale, algorithmId)
-    pageContentCache.set(key, pending)
-    pending.catch(() => pageContentCache.delete(key))
+    pending = fetch(url).then((response) => {
+      if (!response.ok) throw new Error(`Description request failed with ${response.status}`)
+      return response.text()
+    })
+    pageContentCache.set(url, pending)
+    pending.catch(() => pageContentCache.delete(url))
   }
   return pending
 }
 
+function parsePageContent(html: string): AlgorithmPageContent {
+  const doc = new DOMParser().parseFromString(html, 'text/html')
+  const article = $<HTMLElement>('[data-algorithm-description]', doc)
+  const structuredData = $('script[type="application/ld+json"]', doc)?.textContent
+  if (!article?.dataset.pageTitle || !article.dataset.metaDescription || !structuredData) {
+    throw new Error('Incomplete algorithm fragment')
+  }
+  return {
+    article,
+    structuredData,
+    pageTitle: article.dataset.pageTitle,
+    metaDescription: article.dataset.metaDescription,
+  }
+}
+
 async function loadAlgorithmOnDemand(id: string): Promise<Algorithm> {
-  const { loadAlgorithm } = await import('@lib/algorithms/loaders')
+  const { loadAlgorithm } = await import('@lib/algorithms/client-loader')
   return loadAlgorithm(id)
 }
 
-function updateMetaDescription(description: string): void {
-  const meta = $<HTMLMetaElement>('meta[name="description"]')
-  if (meta) meta.setAttribute('content', description)
+function syncPageMetadata(locale: Locale, id: string, page: AlgorithmPageContent): void {
+  const canonical = $<HTMLLinkElement>('link[rel="canonical"]')
+  const base = canonical?.href ?? location.href
+  const url = new URL(getLocaleUrl(locale, id), base).href
+  document.title = page.pageTitle
+  if (canonical) canonical.href = url
+  for (const link of $$<HTMLLinkElement>('link[hreflang]')) {
+    link.href = new URL(getLocaleUrl(link.hreflang === 'es' ? 'es' : 'en', id), base).href
+  }
+  $('meta[name="description"]')?.setAttribute('content', page.metaDescription)
+  const fields = {
+    title: page.pageTitle,
+    description: page.metaDescription,
+    url,
+    image: new URL(getOgImagePath(id), base).href,
+    'image:alt': page.pageTitle,
+  }
+  for (const [field, value] of Object.entries(fields)) {
+    for (const meta of $$<HTMLMetaElement>(
+      `meta[property="og:${field}"], meta[name="twitter:${field}"]`,
+    ))
+      meta.content = value
+  }
+  const schema = $('script[type="application/ld+json"]', document.head)
+  if (schema) schema.textContent = page.structuredData
 }
 
 function readBootstrap(root: HTMLElement): AlgoBootstrap | null {
@@ -153,7 +151,7 @@ function syncStepDescription(
   currentStep: number,
   description: string | undefined,
 ): void {
-  const t = translations[locale]
+  const t = playbackLabels[locale]
   const host = $('[data-step-description-host]', root)
   if (!host) return
 
@@ -183,21 +181,11 @@ function syncStepDescription(
   if (text) text.textContent = description
 }
 
-function syncSrTitle(root: HTMLElement, locale: Locale, algorithm: AlgorithmSummary | null): void {
-  const el = $('[data-algo-sr-title]', root)
-  if (!el) return
-  if (!algorithm) {
-    el.textContent = ''
-    return
-  }
-  el.textContent = `${algorithm.name} — ${getCategoryName(locale, algorithm.category)}`
-}
-
-function syncAlgorithmExplanation(root: HTMLElement, html: string): void {
+function syncAlgorithmExplanation(root: HTMLElement, article: HTMLElement): void {
   const content = $<HTMLElement>('[data-algorithm-explanation-content]', root)
   if (!content) return
 
-  content.innerHTML = html
+  content.replaceChildren(article)
   const scrollRegion = $<HTMLElement>('[data-algorithm-explanation-scroll]', root)
   if (scrollRegion) scrollRegion.scrollTop = 0
 }
@@ -249,12 +237,7 @@ function syncMobileTransport(
   const bar = $('[data-mobile-transport]', root)
   if (!bar) return
 
-  const mobile = window.matchMedia(MOBILE_MQ).matches
-  const show = mobile && hasAlgorithm
-  bar.classList.toggle('hidden', !show)
-  bar.classList.toggle('flex', show)
-
-  if (!show) return
+  if (!hasAlgorithm || !window.matchMedia(MOBILE_MQ).matches) return
 
   const snap = playback.getSnapshot()
   const back = $<HTMLButtonElement>('[data-mobile-step-back]', bar)
@@ -281,10 +264,8 @@ export function initAlgoPage(root: HTMLElement): () => void {
   }
 
   const { locale, algorithm: initialSummary, steps: initialSteps } = bootstrap
-  const t = translations[locale]
+  $('[data-algo-bootstrap]', root)?.remove()
   const hydrated = hydrateAlgorithm(initialSummary, initialSteps)
-
-  let headerAlgorithm: AlgorithmSummary | null = initialSummary
 
   const playback = createPlayback({
     locale,
@@ -298,91 +279,73 @@ export function initAlgoPage(root: HTMLElement): () => void {
     : () => {}
   const disposeZoom = initVizZoom(root)
 
+  let lastAlgorithm: Algorithm | null = null
+  let lastStep: Step | null = null
   const publishChrome = () => {
-    const snap = playback.getSnapshot()
-    syncHeaderChrome(locale, headerAlgorithm)
-    syncSidebarSelection(headerAlgorithm?.id ?? null)
-    syncCodePanelForAlgorithm(headerAlgorithm != null)
-    syncSrTitle(root, locale, headerAlgorithm)
-    syncExplanationHeader(root, locale, headerAlgorithm)
-    syncStepDescription(root, locale, snap.currentStep, snap.currentStepData?.description)
-    syncMobileTransport(root, playback, headerAlgorithm != null)
+    const { selectedAlgorithm, currentStep, currentStepData } = playback.getSnapshot()
+    syncMobileTransport(root, playback, selectedAlgorithm != null)
+    if (selectedAlgorithm !== lastAlgorithm) {
+      lastAlgorithm = selectedAlgorithm
+      syncHeaderChrome(locale, selectedAlgorithm)
+      syncSidebarSelection(selectedAlgorithm?.id ?? null)
+      syncCodePanelForAlgorithm(selectedAlgorithm != null)
+      syncExplanationHeader(root, locale, selectedAlgorithm)
+    }
+    if (currentStepData === lastStep) return
+    lastStep = currentStepData
+    syncStepDescription(root, locale, currentStep, currentStepData?.description)
     publishCodePanelState({
-      algorithm: snap.selectedAlgorithm,
-      currentLine: snap.currentStepData?.codeLine,
-      variables: snap.currentStepData?.variables,
-      consoleOutput: snap.currentStepData?.consoleOutput,
+      algorithm: selectedAlgorithm,
+      currentLine: currentStepData?.codeLine,
+      variables: currentStepData?.variables,
+      consoleOutput: currentStepData?.consoleOutput,
     })
   }
 
   const unsubPlayback = playback.subscribe(publishChrome)
-  // Initial sync (SSR description already painted; still need code panel + mobile)
   publishChrome()
 
-  const activateAlgorithm = (
-    algo: Algorithm,
-    { pushUrl, pageContent }: { pushUrl: boolean; pageContent: AlgorithmPageContent | null },
-  ) => {
-    headerAlgorithm = algo
-    playback.selectAlgorithm(algo)
-    if (pageContent?.html) syncAlgorithmExplanation(root, pageContent.html)
-    closeMobileSidebar()
-    expandCodePanel()
-    if (pushUrl) {
-      window.history.pushState({ algorithmId: algo.id }, '', getAlgorithmUrl(locale, algo.id))
-    }
-    document.title =
-      pageContent?.pageTitle ||
-      (locale === 'es'
-        ? `${algo.name} — Visualizador de algoritmos`
-        : `${algo.name} — Algorithm Visualizer`)
-    updateMetaDescription(pageContent?.metaDescription || t.siteDescription)
-    publishChrome()
-  }
-
-  const selectAlgorithmById = async (
-    id: string,
-    options: { pushUrl: boolean; summary?: AlgorithmSummary } = { pushUrl: true },
-  ) => {
-    if (options.summary) headerAlgorithm = options.summary
-    // Keep the current explanation visible until the new static fragment arrives.
-    publishChrome()
+  let navigation = 0
+  const selectAlgorithmById = async (id: string, pushUrl: boolean) => {
+    const current = ++navigation
+    const path = getLocaleUrl(locale, id)
     try {
-      const [algo, pageContent] = await Promise.all([
+      const [algo, html] = await Promise.all([
         loadAlgorithmOnDemand(id),
-        loadAlgorithmPageContentCached(locale, id).catch((error) => {
-          console.error(`Failed to load description for "${id}"`, error)
-          return null
-        }),
+        loadAlgorithmPageContentCached(locale, id),
       ])
-      activateAlgorithm(algo, { pushUrl: options.pushUrl, pageContent })
-    } catch (error) {
-      console.error(`Failed to load algorithm "${id}"`, error)
+      if (current !== navigation) return
+      const page = parsePageContent(html)
+      if (pushUrl && location.pathname !== path) {
+        window.history.pushState({ algorithmId: id }, '', path)
+      }
+      syncPageMetadata(locale, id, page)
+      const heading = $('[data-algo-sr-title]', root)
+      if (heading) heading.textContent = page.pageTitle
+      syncAlgorithmExplanation(root, page.article)
+      playback.selectAlgorithm(algo)
+      closeMobileSidebar()
+      if (!window.matchMedia(MOBILE_MQ).matches) expandCodePanel()
+    } catch {
+      // A stale chunk or missing fragment must never pair one URL with another lesson.
+      if (current !== navigation) return
+      if (pushUrl) location.assign(path)
+      else location.reload()
     }
   }
 
   const onSelect = (event: Event) => {
     const detail = (event as CustomEvent<SelectAlgorithmDetail>).detail
-    if (!detail?.id) return
-    // Claim SPA handling so sidebar cancels full navigation
+    if (!detail?.id || !isKnownAlgorithmId(detail.id)) return
     event.preventDefault()
-    const summary = getCatalogEntry(detail.id)
-    void selectAlgorithmById(detail.id, { pushUrl: true, summary })
+    void selectAlgorithmById(detail.id, true)
   }
   window.addEventListener(SELECT_ALGORITHM_EVENT, onSelect)
 
   const onPopState = () => {
-    const algoId = getAlgorithmIdFromPath(window.location.pathname)
-    if (algoId) {
-      void selectAlgorithmById(algoId, { pushUrl: false })
-      return
-    }
-    // Navigated to home via history — full page usually; clear if still mounted
-    playback.clearSelection()
-    headerAlgorithm = null
-    document.title = t.siteTitle
-    updateMetaDescription(t.siteDescription)
-    publishChrome()
+    const id = getAlgorithmIdFromPath(window.location.pathname)
+    if (id) void selectAlgorithmById(id, false)
+    else location.reload()
   }
   window.addEventListener('popstate', onPopState)
 
@@ -428,7 +391,7 @@ export function initAlgoPage(root: HTMLElement): () => void {
     if (!(target instanceof Element)) return
     const link = target.closest<HTMLAnchorElement>('[data-sidebar] a[data-algo-id]')
     const id = link?.dataset.algoId
-    if (!id || id === headerAlgorithm?.id || !isKnownAlgorithmId(id)) return
+    if (!id || id === lastAlgorithm?.id) return
     void loadAlgorithmOnDemand(id).catch(() => {})
     void loadAlgorithmPageContentCached(locale, id).catch(() => {})
   }
@@ -444,11 +407,12 @@ export function initAlgoPage(root: HTMLElement): () => void {
   document.addEventListener('pointerdown', onWarmNow)
   document.addEventListener('focusin', onWarmNow)
 
-  const onMq = () => syncMobileTransport(root, playback, headerAlgorithm != null)
+  const onMq = () => syncMobileTransport(root, playback, lastAlgorithm != null)
   const mq = window.matchMedia(MOBILE_MQ)
   mq.addEventListener('change', onMq)
 
   return () => {
+    navigation++
     unsubPlayback()
     unbindViz()
     disposeZoom()

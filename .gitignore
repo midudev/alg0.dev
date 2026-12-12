@@ -28,3 +28,7 @@ pnpm-debug.log*
 .idea/
 
 package-lock.json
+
+!.dev.vars.example
+!.env.example
+.cloudflare/

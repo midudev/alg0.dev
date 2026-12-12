@@ -29,13 +29,18 @@ function valueFontClass(maxDim: number): string {
   return 'text-[9px] md:text-[10px]'
 }
 
+const boards = new WeakMap<
+  HTMLElement,
+  { grid: HTMLElement; matrix: NonNullable<Step['matrix']> }
+>()
+
 export function renderMatrixVisualizer(root: HTMLElement, step: Step): void {
   const { matrix } = step
 
-  root.replaceChildren()
   root.className = 'flex-1 flex items-center justify-center min-h-0 w-full'
 
   if (!matrix) {
+    root.replaceChildren()
     root.removeAttribute('role')
     root.removeAttribute('aria-label')
     return
@@ -64,29 +69,44 @@ export function renderMatrixVisualizer(root: HTMLElement, step: Step): void {
     `${rows}×${cols} board.${specialCells.length > 0 ? ` ${specialCells.join('; ')}.` : ''}${highlightedCells.length > 0 ? ` Highlights: ${highlightedCells.join(', ')}.` : ''}`,
   )
 
-  const grid = document.createElement('div')
-  grid.className = `grid ${gapSize}`
-  grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`
-  grid.setAttribute('aria-hidden', 'true')
+  let board = boards.get(root)
+  if (board?.grid.parentNode !== root || board.matrix.rows !== rows || board.matrix.cols !== cols) {
+    const grid = document.createElement('div')
+    grid.className = `grid ${gapSize}`
+    grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`
+    grid.setAttribute('aria-hidden', 'true')
+    board = { grid, matrix }
+    boards.set(root, board)
+    root.replaceChildren(grid)
+  }
+  const { grid, matrix: previous } = board
 
   for (let row = 0; row < rows; row++) {
     for (let col = 0; col < cols; col++) {
       const key = `${row},${col}`
       const highlight = highlights[key]
       const value = values[row]?.[col]
+      const existing = grid.children[row * cols + col] as HTMLElement | undefined
+      if (
+        existing &&
+        previous.values[row]?.[col] === value &&
+        previous.highlights?.[key] === highlight
+      )
+        continue
       const isDark = (row + col) % 2 === 1
       const styles = highlight ? highlightStyles[highlight] : null
       const symbol = typeof value === 'string' ? VALUE_SYMBOLS[value] : undefined
 
-      const cell = document.createElement('div')
-      cell.className = `${cellSize} flex items-center justify-center rounded-lg transition-all duration-300 border`
+      const cell = existing ?? document.createElement('div')
+      cell.replaceChildren()
+      cell.className = `${cellSize} flex items-center justify-center rounded-lg border`
       cell.style.backgroundColor =
         styles?.bg || (isDark ? 'var(--viz-cell)' : 'var(--viz-cell-alt)')
       cell.style.borderColor = styles?.border || (isDark ? 'var(--viz-border)' : 'var(--subtle)')
 
       if (symbol) {
         const span = document.createElement('span')
-        span.className = 'leading-none transition-all duration-300'
+        span.className = 'leading-none'
         span.style.color = styles?.text || 'var(--viz-text)'
         span.style.filter =
           highlight === 'found' ? 'drop-shadow(0 0 6px rgba(74,222,128,0.5))' : 'none'
@@ -94,15 +114,15 @@ export function renderMatrixVisualizer(root: HTMLElement, step: Step): void {
         cell.append(span)
       } else if (value !== 0 && value !== '' && value != null) {
         const span = document.createElement('span')
-        span.className = `font-mono font-semibold leading-none transition-all duration-300 ${fontSize}`
+        span.className = `font-mono font-semibold leading-none ${fontSize}`
         span.style.color = styles?.text || 'var(--viz-text)'
         span.textContent = String(value)
         cell.append(span)
       }
 
-      grid.append(cell)
+      if (!existing) grid.append(cell)
     }
   }
 
-  root.append(grid)
+  board.matrix = matrix
 }

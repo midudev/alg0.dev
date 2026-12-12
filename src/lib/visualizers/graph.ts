@@ -1,9 +1,9 @@
 /**
  * Graph visualizer — plain DOM (SVG), no React.
  */
-import type { Step } from '@lib/types'
+import type { GraphState, Step } from '@lib/types'
 import type { Locale } from '@i18n/translations'
-import { translations } from '@i18n/translations'
+import { playbackLabels } from '@i18n/translations'
 
 const NODE_RADIUS = 22
 
@@ -35,14 +35,104 @@ function svgEl<K extends keyof SVGElementTagNameMap>(
   return node
 }
 
+function buildGraph({ nodes, edges }: GraphState) {
+  const svg = svgEl('svg', { viewBox: '0 0 500 340', class: 'w-full max-w-3xl' })
+  svg.style.maxHeight = 'min(55vh, 480px)'
+  svg.style.height = 'auto'
+  svg.setAttribute('aria-hidden', 'true')
+
+  const defs = svgEl('defs')
+  const filter = svgEl('filter', { id: 'glow' })
+  const blur = svgEl('feGaussianBlur', { stdDeviation: '3', result: 'coloredBlur' })
+  const merge = svgEl('feMerge')
+  merge.append(
+    svgEl('feMergeNode', { in: 'coloredBlur' }),
+    svgEl('feMergeNode', { in: 'SourceGraphic' }),
+  )
+  filter.append(blur, merge)
+  defs.append(filter)
+  svg.append(defs)
+
+  const byId = new Map(nodes.map((node) => [node.id, node]))
+  const lines = edges.map(({ from, to, weight }) => {
+    const start = byId.get(from)
+    const end = byId.get(to)
+    if (!start || !end) return
+    const line = svgEl('line', {
+      x1: start.x,
+      y1: start.y,
+      x2: end.x,
+      y2: end.y,
+      'stroke-linecap': 'round',
+    })
+    svg.append(line)
+    if (weight == null) return { line }
+    const x = (start.x + end.x) / 2
+    const y = (start.y + end.y) / 2
+    const badge = svgEl('circle', { cx: x, cy: y, r: 10, fill: colors.weightBg, 'stroke-width': 1 })
+    const text = svgEl('text', {
+      x,
+      y,
+      'text-anchor': 'middle',
+      'dominant-baseline': 'central',
+      'font-size': '9',
+      'font-weight': '600',
+      'font-family': 'Inter, system-ui, sans-serif',
+    })
+    text.textContent = String(weight)
+    svg.append(badge, text)
+    return { line, badge, text }
+  })
+
+  const pulse = svgEl('circle', {
+    r: NODE_RADIUS + 4,
+    fill: 'none',
+    stroke: colors.nodeCurrent,
+    'stroke-width': 2,
+    opacity: 0.25,
+  })
+  pulse.append(
+    svgEl('animate', {
+      attributeName: 'r',
+      values: `${NODE_RADIUS + 3};${NODE_RADIUS + 10};${NODE_RADIUS + 3}`,
+      dur: '1.5s',
+      repeatCount: 'indefinite',
+    }),
+    svgEl('animate', {
+      attributeName: 'opacity',
+      values: '0.3;0;0.3',
+      dur: '1.5s',
+      repeatCount: 'indefinite',
+    }),
+  )
+  const vertices = nodes.map(({ x, y, label }) => {
+    const circle = svgEl('circle', { cx: x, cy: y, r: NODE_RADIUS, 'stroke-width': 2 })
+    const text = svgEl('text', {
+      x,
+      y,
+      'text-anchor': 'middle',
+      'dominant-baseline': 'central',
+      'font-size': '13',
+      'font-weight': '600',
+      'font-family': 'Inter, system-ui, sans-serif',
+    })
+    text.textContent = label
+    svg.append(circle, text)
+    return { circle, text }
+  })
+  return { svg, lines, vertices, pulse }
+}
+
+const graphs = new WeakMap<HTMLElement, ReturnType<typeof buildGraph> & { key: string }>()
+
 export function renderGraphVisualizer(root: HTMLElement, step: Step, locale: Locale = 'en'): void {
-  const t = translations[locale]
+  const t = playbackLabels[locale]
   const { graph } = step
 
-  root.replaceChildren()
   root.className = 'flex-1 flex flex-col items-center justify-center gap-5 w-full min-h-0'
 
   if (!graph) {
+    root.replaceChildren()
     root.removeAttribute('role')
     root.removeAttribute('aria-label')
     return
@@ -66,7 +156,6 @@ export function renderGraphVisualizer(root: HTMLElement, step: Step, locale: Loc
     ((currentEdge[0] === from && currentEdge[1] === to) ||
       (currentEdge[0] === to && currentEdge[1] === from))
 
-  const hasWeights = edges.some((e) => e.weight != null)
   const currentNodeLabel =
     currentNode != null ? nodes.find((n) => n.id === currentNode)?.label : null
   const visitedLabels = visitedNodes
@@ -79,212 +168,79 @@ export function renderGraphVisualizer(root: HTMLElement, step: Step, locale: Loc
     `Graph visualization: ${nodes.length} nodes, ${edges.length} edges.${currentNodeLabel ? ` Current node: ${currentNodeLabel}.` : ''}${visitedLabels.length > 0 ? ` Visited: ${visitedLabels.join(', ')}.` : ''}`,
   )
 
-  const svg = svgEl('svg', { viewBox: '0 0 500 340', class: 'w-full max-w-3xl' })
-  svg.style.maxHeight = 'min(55vh, 480px)'
-  svg.style.height = 'auto'
-  svg.setAttribute('aria-hidden', 'true')
+  // Server-rendered steps contain independent copies of the same topology.
+  const key = JSON.stringify([nodes, edges])
+  let chart = graphs.get(root)
+  if (chart?.key !== key || chart.svg.parentNode !== root) {
+    chart = { key, ...buildGraph(graph) }
+    graphs.set(root, chart)
+    root.replaceChildren(chart.svg)
+  }
+  const { svg, lines, vertices, pulse } = chart
+  while (svg.nextSibling) svg.nextSibling.remove()
 
-  const defs = svgEl('defs')
-  const filter = svgEl('filter', { id: 'glow' })
-  const blur = svgEl('feGaussianBlur', { stdDeviation: '3', result: 'coloredBlur' })
-  const merge = svgEl('feMerge')
-  merge.append(
-    svgEl('feMergeNode', { in: 'coloredBlur' }),
-    svgEl('feMergeNode', { in: 'SourceGraphic' }),
-  )
-  filter.append(blur, merge)
-  defs.append(filter)
-  svg.append(defs)
-
-  for (let i = 0; i < edges.length; i++) {
-    const edge = edges[i]
-    const from = nodes.find((n) => n.id === edge.from)
-    const to = nodes.find((n) => n.id === edge.to)
-    if (!from || !to) continue
-
-    const isCurrent = isEdgeCurrent(edge.from, edge.to)
-    const isVisited = isEdgeVisited(edge.from, edge.to)
-    const color = isCurrent
-      ? colors.edgeCurrent
-      : isVisited
-        ? colors.edgeVisited
-        : colors.edgeDefault
-    const midX = (from.x + to.x) / 2
-    const midY = (from.y + to.y) / 2
-
-    const g = svgEl('g')
-    const line = svgEl('line', {
-      x1: from.x,
-      y1: from.y,
-      x2: to.x,
-      y2: to.y,
-      stroke: color,
-      'stroke-width': isCurrent ? 3 : 2,
-      'stroke-linecap': 'round',
-    })
-    line.style.transition = 'stroke 0.3s ease, stroke-width 0.3s ease'
-    if (isCurrent) line.setAttribute('filter', 'url(#glow)')
-    g.append(line)
-
-    if (hasWeights && edge.weight != null) {
-      g.append(
-        svgEl('circle', {
-          cx: midX,
-          cy: midY,
-          r: 10,
-          fill: colors.weightBg,
-          stroke: isVisited || isCurrent ? color : colors.strokeDefault,
-          'stroke-width': 1,
-        }),
-      )
-      const text = svgEl('text', {
-        x: midX,
-        y: midY,
-        'text-anchor': 'middle',
-        'dominant-baseline': 'central',
-        fill: isCurrent
-          ? colors.strokeCurrent
-          : isVisited
-            ? colors.strokeVisited
-            : colors.weightText,
-        'font-size': '9',
-        'font-weight': '600',
-        'font-family': 'Inter, system-ui, sans-serif',
-      })
-      text.textContent = String(edge.weight)
-      g.append(text)
-    }
-    svg.append(g)
+  for (const [i, edge] of edges.entries()) {
+    const parts = lines[i]
+    if (!parts) continue
+    const { line, badge, text } = parts
+    const current = isEdgeCurrent(edge.from, edge.to)
+    const visited = isEdgeVisited(edge.from, edge.to)
+    const color = current ? colors.edgeCurrent : visited ? colors.edgeVisited : colors.edgeDefault
+    if (line.getAttribute('stroke') === color) continue
+    line.setAttribute('stroke', color)
+    line.setAttribute('stroke-width', current ? '3' : '2')
+    if (current) line.setAttribute('filter', 'url(#glow)')
+    else line.removeAttribute('filter')
+    badge?.setAttribute('stroke', visited || current ? color : colors.strokeDefault)
+    text?.setAttribute(
+      'fill',
+      current ? colors.strokeCurrent : visited ? colors.strokeVisited : colors.weightText,
+    )
   }
 
-  for (const node of nodes) {
-    const isCurrent = currentNode === node.id
-    const isVisited = visitedNodes.includes(node.id)
-    const fill = isCurrent
-      ? colors.nodeCurrent
-      : isVisited
-        ? colors.nodeVisited
-        : colors.nodeDefault
-    const stroke = isCurrent
-      ? colors.strokeCurrent
-      : isVisited
-        ? colors.strokeVisited
-        : colors.strokeDefault
-
-    const g = svgEl('g')
-    if (isCurrent) {
-      const pulse = svgEl('circle', {
-        cx: node.x,
-        cy: node.y,
-        r: NODE_RADIUS + 4,
-        fill: 'none',
-        stroke: colors.nodeCurrent,
-        'stroke-width': 2,
-        opacity: 0.25,
-      })
-      const animR = svgEl('animate', {
-        attributeName: 'r',
-        values: `${NODE_RADIUS + 3};${NODE_RADIUS + 10};${NODE_RADIUS + 3}`,
-        dur: '1.5s',
-        repeatCount: 'indefinite',
-      })
-      const animO = svgEl('animate', {
-        attributeName: 'opacity',
-        values: '0.3;0;0.3',
-        dur: '1.5s',
-        repeatCount: 'indefinite',
-      })
-      pulse.append(animR, animO)
-      g.append(pulse)
-    }
-
-    const circle = svgEl('circle', {
-      cx: node.x,
-      cy: node.y,
-      r: NODE_RADIUS,
-      fill,
-      stroke,
-      'stroke-width': 2,
-    })
-    circle.style.transition = 'fill 0.3s ease, stroke 0.3s ease'
-    if (isCurrent) circle.setAttribute('filter', 'url(#glow)')
-    g.append(circle)
-
-    const text = svgEl('text', {
-      x: node.x,
-      y: node.y,
-      'text-anchor': 'middle',
-      'dominant-baseline': 'central',
-      fill: isCurrent ? 'var(--surface)' : 'var(--foreground)',
-      'font-size': '13',
-      'font-weight': '600',
-      'font-family': 'Inter, system-ui, sans-serif',
-    })
-    text.style.transition = 'fill 0.3s ease'
-    text.textContent = node.label
-    g.append(text)
-    svg.append(g)
+  if (!currentNodeLabel) pulse.remove()
+  for (const [i, node] of nodes.entries()) {
+    const { circle, text } = vertices[i]
+    const current = node.id === currentNode
+    const visited = visitedNodes.includes(node.id)
+    const fill = current ? colors.nodeCurrent : visited ? colors.nodeVisited : colors.nodeDefault
+    if (circle.getAttribute('fill') === fill) continue
+    circle.setAttribute('fill', fill)
+    circle.setAttribute(
+      'stroke',
+      current ? colors.strokeCurrent : visited ? colors.strokeVisited : colors.strokeDefault,
+    )
+    text.setAttribute('fill', current ? 'var(--surface)' : 'var(--foreground)')
+    if (current) {
+      circle.setAttribute('filter', 'url(#glow)')
+      pulse.setAttribute('cx', String(node.x))
+      pulse.setAttribute('cy', String(node.y))
+      circle.before(pulse)
+    } else circle.removeAttribute('filter')
   }
 
-  root.append(svg)
-
-  if (graph.queue) {
+  for (const type of ['queue', 'stack'] as const) {
+    const values = graph[type]
+    if (!values) continue
     const row = document.createElement('div')
     row.className = 'flex items-center gap-2.5'
-    row.setAttribute(
-      'aria-label',
-      `Queue: ${graph.queue.length > 0 ? graph.queue.join(', ') : 'empty'}`,
-    )
+    row.setAttribute('aria-label', `${t[type]}: ${values.join(', ') || t.empty}`)
     const label = document.createElement('span')
     label.className = 'text-[11px] text-neutral-500 font-medium uppercase tracking-wider'
-    label.textContent = t.queue
+    label.textContent = t[type]
     const chips = document.createElement('div')
     chips.className = 'flex gap-1'
     chips.setAttribute('aria-hidden', 'true')
-    if (graph.queue.length > 0) {
-      for (const nodeId of graph.queue) {
-        const chip = document.createElement('span')
-        chip.className =
-          'text-xs font-mono bg-white/6 text-neutral-300 px-2.5 py-1 rounded-md border border-white/8'
-        chip.textContent = String(nodeId)
-        chips.append(chip)
-      }
-    } else {
-      const empty = document.createElement('span')
-      empty.className = 'text-xs text-neutral-600 italic'
-      empty.textContent = t.empty
-      chips.append(empty)
+    if (!values.length) {
+      chips.className = 'text-xs text-neutral-600 italic'
+      chips.textContent = t.empty
     }
-    row.append(label, chips)
-    root.append(row)
-  }
-
-  if (graph.stack) {
-    const row = document.createElement('div')
-    row.className = 'flex items-center gap-2.5'
-    row.setAttribute(
-      'aria-label',
-      `Stack: ${graph.stack.length > 0 ? graph.stack.join(', ') : 'empty'}`,
-    )
-    const label = document.createElement('span')
-    label.className = 'text-[11px] text-neutral-500 font-medium uppercase tracking-wider'
-    label.textContent = t.stack
-    const chips = document.createElement('div')
-    chips.className = 'flex gap-1'
-    chips.setAttribute('aria-hidden', 'true')
-    if (graph.stack.length > 0) {
-      for (const nodeId of graph.stack) {
-        const chip = document.createElement('span')
-        chip.className =
-          'text-xs font-mono bg-white/6 text-neutral-300 px-2.5 py-1 rounded-md border border-white/8'
-        chip.textContent = String(nodeId)
-        chips.append(chip)
-      }
-    } else {
-      const empty = document.createElement('span')
-      empty.className = 'text-xs text-neutral-600 italic'
-      empty.textContent = t.empty
-      chips.append(empty)
+    for (const nodeId of values) {
+      const chip = document.createElement('span')
+      chip.className =
+        'text-xs font-mono bg-white/6 text-neutral-300 px-2.5 py-1 rounded-md border border-white/8'
+      chip.textContent = String(nodeId)
+      chips.append(chip)
     }
     row.append(label, chips)
     root.append(row)

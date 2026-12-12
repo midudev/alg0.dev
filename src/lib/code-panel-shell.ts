@@ -21,7 +21,7 @@ const MOBILE_MQ = '(max-width: 767px)'
 let codePanelState: CodePanelState = { algorithm: null }
 /** Resolved on init from localStorage; JS is only the fallback when unset. */
 let activeLanguage: CodeLanguage = defaultCodeLanguage
-let codeContentVersion = 0
+let pendingCode: AbortController | undefined
 let expandedWidth = CODE_PANEL_DEFAULT_WIDTH
 
 function resolvePreferredLanguage(): CodeLanguage {
@@ -142,7 +142,7 @@ function syncActiveLine({ scroll = true }: { scroll?: boolean } = {}): void {
   const root = contentRoot()
   if (!root) return
 
-  for (const line of $$<HTMLElement>('[data-code-line]', root)) {
+  for (const line of $$<HTMLElement>('[data-code-line].is-active', root)) {
     line.classList.remove('is-active')
     $('.code-viewer__annotation', line)?.remove()
   }
@@ -193,80 +193,79 @@ function applyLanguageVisibility(language: CodeLanguage): void {
 
 function selectLanguage(language: CodeLanguage): void {
   activeLanguage = language
-  localStorage.setItem(CODE_LANGUAGE_STORAGE_KEY, language)
-  syncLanguageButtons()
-  const root = contentRoot()
-  if (!root) return
+  try {
+    localStorage.setItem(CODE_LANGUAGE_STORAGE_KEY, language)
+  } catch {
+    // Switching languages still works if browser storage is disabled.
+  }
+  showCode()
+}
 
-  const hasBlock = Boolean($<HTMLElement>(`[data-code-language-block="${language}"]`, root))
-  const algorithmId = root.dataset.initialAlgorithmId || codePanelState.algorithm?.id
-  if (!hasBlock && algorithmId) {
-    // Language pack not in DOM yet (SSR only includes JS) — load full set.
-    void loadAlgorithmCode(algorithmId)
+function showCode(): void {
+  const algorithmId = codePanelState.algorithm?.id
+  const variants = $<HTMLElement>('[data-code-variants]')
+  if (!algorithmId || !variants) return
+  pendingCode?.abort()
+  pendingCode = undefined
+  syncLanguageButtons()
+  const current = $<HTMLElement>('[data-algorithm-code]', variants)
+  if (current?.dataset.algorithmId !== algorithmId) variants.replaceChildren()
+  if ($(`[data-code-language-block="${activeLanguage}"]`, variants)) {
+    setLoading(false)
+    applyLanguageVisibility(activeLanguage)
     return
   }
 
-  applyLanguageVisibility(language)
+  pendingCode = new AbortController()
+  void loadAlgorithmCode(variants, algorithmId, activeLanguage, pendingCode.signal)
 }
 
-async function loadAlgorithmCode(algorithmId: string): Promise<void> {
-  const version = ++codeContentVersion
-  const variants = $('[data-code-variants]')
-  if (!variants) return
+async function loadAlgorithmCode(
+  variants: HTMLElement,
+  algorithmId: string,
+  language: CodeLanguage,
+  signal: AbortSignal,
+): Promise<void> {
   setLoading(true)
-
   try {
-    const response = await fetch(`/algorithm-code/${algorithmId}/`)
+    const response = await fetch(`/algorithm-code/${algorithmId}/${language}/`, { signal })
     if (!response.ok) throw new Error(`Code request failed with ${response.status}`)
-
-    const parsedDocument = new DOMParser().parseFromString(await response.text(), 'text/html')
-    const content = $<HTMLElement>('[data-algorithm-code]', parsedDocument)
-    if (!content) throw new Error('Code response did not include an algorithm code fragment')
-    if (version !== codeContentVersion) return
-
-    variants.innerHTML = content.outerHTML
-    // Reveal preferred language without re-entering the fetch path.
-    syncLanguageButtons()
-    applyLanguageVisibility(activeLanguage)
+    const html = await response.text()
+    if (signal.aborted) return
+    const doc = new DOMParser().parseFromString(html, 'text/html')
+    const content = $<HTMLElement>('[data-algorithm-code]', doc)
+    const viewer = $<HTMLElement>(`[data-code-language-block="${language}"]`, doc)
+    if (!content || !viewer || content.dataset.algorithmId !== algorithmId) {
+      throw new Error('Invalid code fragment')
+    }
+    const current = $('[data-algorithm-code]', variants)
+    if (current) current.append(viewer)
+    else variants.replaceChildren(content)
+    applyLanguageVisibility(language)
   } catch (error) {
-    console.error(`Failed to load highlighted code for "${algorithmId}"`, error)
+    if (!signal.aborted) console.error(`Failed to load code for "${algorithmId}"`, error)
   } finally {
-    if (version === codeContentVersion) setLoading(false)
+    if (!signal.aborted) {
+      pendingCode = undefined
+      setLoading(false)
+    }
   }
 }
 
 function applyCodePanelState(nextState: CodePanelState): void {
-  const previousId = codePanelState.algorithm?.id
-  const root = contentRoot()
-  const initialId = root?.dataset.initialAlgorithmId
-  const nextAlgorithm = nextState.algorithm
-  const isHydratingInitial = previousId == null && nextAlgorithm?.id === initialId
-
+  const previous = codePanelState
   codePanelState = nextState
-  renderVariables(nextState.variables)
-  renderConsole(nextState.consoleOutput)
+  if (isMobile() && !document.documentElement.hasAttribute('data-code-panel-mobile-open')) return
+  if (previous.variables !== nextState.variables) renderVariables(nextState.variables)
+  if (previous.consoleOutput !== nextState.consoleOutput) renderConsole(nextState.consoleOutput)
+  if (previous.algorithm?.id !== nextState.algorithm?.id) showCode()
+  else syncActiveLine()
+}
 
-  const nextId = nextState.algorithm?.id
-  if (!nextState.algorithm) return
-
-  if (nextId !== previousId) {
-    if (isHydratingInitial) {
-      const rootEl = contentRoot()
-      const hasPreferred = Boolean(
-        rootEl && $<HTMLElement>(`[data-code-language-block="${activeLanguage}"]`, rootEl),
-      )
-      if (hasPreferred) {
-        selectLanguage(activeLanguage)
-        syncActiveLine({ scroll: false })
-      } else {
-        void loadAlgorithmCode(nextId)
-      }
-    } else {
-      void loadAlgorithmCode(nextId)
-    }
-  } else {
-    syncActiveLine()
-  }
+function refreshCodePanel(): void {
+  renderVariables(codePanelState.variables)
+  renderConsole(codePanelState.consoleOutput)
+  showCode()
 }
 
 function isMobile(): boolean {
@@ -370,6 +369,7 @@ export function collapseCodePanel(): void {
 }
 
 export function openMobileCodePanel(): void {
+  refreshCodePanel()
   document.documentElement.setAttribute('data-code-panel-mobile-open', '')
   document.body.style.overflow = 'hidden'
   const el = panel()
@@ -412,7 +412,7 @@ export function syncCodePanelForAlgorithm(hasAlgorithm: boolean): void {
 }
 
 function initResize(): void {
-  const handle = $('[data-code-panel-resize]')
+  const handle = $<HTMLElement>('[data-code-panel-resize]')
   const hit = $('[data-code-panel-resize-hit]')
   if (!handle) return
 
@@ -482,28 +482,10 @@ function initResize(): void {
 }
 
 export function initCodePanelShell(): void {
-  const sh = shell()
-  const initialCollapsed = sh?.hasAttribute('data-initial-collapsed') ?? true
   const root = contentRoot()
 
   if (root) {
-    // Prefer stored language; only fall back to JavaScript when nothing is saved.
-    // SSR leaves no language selected and typically only ships JS HTML (light SSR).
     activeLanguage = resolvePreferredLanguage()
-    const hasPreferredBlock = Boolean(
-      $<HTMLElement>(`[data-code-language-block="${activeLanguage}"]`, root),
-    )
-    const initialId = root.dataset.initialAlgorithmId
-    if (hasPreferredBlock) {
-      selectLanguage(activeLanguage)
-      if ($('[data-code-language-block]', root)) setLoading(false)
-    } else if (initialId) {
-      // Preferred language not in SSR HTML — fetch full multi-language pack.
-      void loadAlgorithmCode(initialId)
-    } else {
-      selectLanguage(activeLanguage)
-    }
-
     root.addEventListener('click', (event) => {
       const target = event.target
       if (!(target instanceof Element)) return
@@ -517,9 +499,7 @@ export function initCodePanelShell(): void {
     applyCodePanelState((event as CustomEvent<CodePanelState>).detail)
   })
   // Algorithm routes SSR with panel open — mark algorithm present on first paint
-  if (!initialCollapsed) {
-    document.documentElement.setAttribute('data-has-algorithm', '')
-  }
+  document.documentElement.setAttribute('data-has-algorithm', '')
 
   if (isMobile()) {
     const el = panel()
@@ -529,8 +509,6 @@ export function initCodePanelShell(): void {
       el.setAttribute('aria-hidden', 'true')
     }
     syncCodePanelToggle(false)
-  } else if (initialCollapsed) {
-    setPanelWidth(0, { animate: false })
   } else {
     setPanelWidth(expandedWidth, { animate: false })
   }
@@ -570,8 +548,10 @@ export function initCodePanelShell(): void {
       syncCodePanelToggle(false)
     } else {
       const hasAlgo = document.documentElement.hasAttribute('data-has-algorithm')
-      if (hasAlgo) expandCodePanel()
-      else setPanelWidth(0, { animate: false })
+      if (hasAlgo) {
+        refreshCodePanel()
+        expandCodePanel()
+      } else setPanelWidth(0, { animate: false })
     }
   })
 

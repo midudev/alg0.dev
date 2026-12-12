@@ -1,5 +1,6 @@
 import type { Locale } from '@i18n/translations'
-import { translations } from '@i18n/translations'
+import { summaries } from '@/content/algorithm-summaries'
+import type { AlgorithmSummary } from '@lib/types'
 
 type AlgorithmDescriptions = Record<Locale, string>
 type DescriptionModule = { default: AlgorithmDescriptions }
@@ -29,31 +30,18 @@ export function getAlgorithmMetaTitle(
 ): string {
   const firstLine = description.split('\n')[0].trim()
   const name = firstLine || fallbackName
-  const conciseName = name.split(' (')[0].trim()
-  // Keyword-first titles; brand omitted so SERP focus stays on the algorithm.
-  if (locale === 'es') {
-    const title = `${conciseName} — Visualizador de algoritmos`
-    return title.length <= 60 ? title : `${conciseName} — Visualizador`
-  }
-  const title = `${conciseName} — Algorithm Visualizer`
-  return title.length <= 60 ? title : `${conciseName} Visualizer`
+  const brand = locale === 'es' ? 'Visualizador de algoritmos' : 'Algorithm Visualizer'
+  const title = `${name} — ${brand}`
+  if (title.length <= 60) return title
+  const short = locale === 'es' ? `${name} — Visualizador` : `${name} Visualizer`
+  return short.length <= 60 ? short : name
 }
 
-export function getAlgorithmMetaDescription(locale: Locale, description: string): string {
-  if (!description) return translations[locale].siteDescription
-  const paragraphs = description.split('\n\n')
-  const content = paragraphs.length > 1 ? paragraphs[1] : paragraphs[0]
-  const cleaned = content.replace(/\n/g, ' ').replace(/\s+/g, ' ').trim()
-  const suffix =
-    locale === 'es'
-      ? ' Visualización interactiva paso a paso.'
-      : ' Free interactive step-by-step visualization.'
-
-  const withSuffix =
-    cleaned.length + suffix.length > 160 ? cleaned : `${cleaned.replace(/\.$/, '')}.${suffix}`
-
-  if (withSuffix.length <= 160) return withSuffix
-  const truncated = cleaned.slice(0, 157)
-  const lastSpace = truncated.lastIndexOf(' ')
-  return `${truncated.slice(0, lastSpace > 120 ? lastSpace : 157)}...`
+export function getAlgorithmMetaDescription(locale: Locale, algorithm: AlgorithmSummary): string {
+  return (
+    summaries[algorithm.id]?.[locale] ??
+    (locale === 'es'
+      ? `Explora ${algorithm.name} paso a paso con una visualización interactiva y ejemplos de código en cinco lenguajes.`
+      : `Explore ${algorithm.name} step by step with an interactive visualization and code examples in five languages.`)
+  )
 }

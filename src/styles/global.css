@@ -1,4 +1,4 @@
-@import 'tailwindcss';
+@import 'tailwindcss' source('../');
 
 /* Fonts are subset to the Latin characters this site actually renders.
    Regenerate with `pnpm fonts:subset` (sources live in `fonts-src/`). */
@@ -10,6 +10,20 @@
   font-weight: 400 700;
   font-style: normal;
   font-display: swap;
+}
+
+/* The catalog and the initial demo only use monospace numerals and controls. */
+@font-face {
+  font-family: 'Geist Mono Numbers';
+  src: url('../assets/fonts/GeistMono-Numbers.woff2?no-inline') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020, U+002E-0039, U+00D7, U+2014;
+}
+
+html[data-compact-mono] {
+  --font-mono: 'Geist Mono Numbers', 'Geist Mono', ui-monospace, monospace;
 }
 
 /* Geist Pixel Square — body text and headings */
@@ -329,14 +343,15 @@
   background: color-mix(in srgb, var(--surface) 90%, #facc15 10%);
 }
 
-.code-viewer__marker {
+.code-viewer__gutter::before {
+  content: '';
   width: 3px;
   height: 3px;
   margin: auto;
   border-radius: 50%;
 }
 
-.code-viewer__line.is-active .code-viewer__marker {
+.code-viewer__line.is-active .code-viewer__gutter::before {
   background: #facc15;
   box-shadow: 0 0 4px rgba(250, 204, 21, 0.5);
 }
@@ -625,8 +640,24 @@ input[type='search']::-webkit-search-decoration {
 }
 
 /* ── Static sidebar (SiteSidebar.astro — outside React) ── */
-.site-sidebar-shell {
-  /* Desktop default: in-flow column */
+/* Match the drawer state on first paint, even before JS has measured the viewport. */
+@media (min-width: 768px) and (max-width: 1099px) {
+  html:not([data-sidebar-ready]) .site-sidebar-shell {
+    width: 0;
+    overflow: hidden;
+  }
+}
+
+@media (min-width: 1100px) {
+  html:not([data-sidebar-ready]) [data-sidebar-toggle] {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) {
+  html:not([data-has-algorithm]) [data-code-panel-toggle] {
+    display: none;
+  }
 }
 
 .site-sidebar-panel {
@@ -700,6 +731,10 @@ details[data-sidebar-category][open] > .site-sidebar-summary .site-sidebar-chevr
 }
 
 /* Selection: color + dot via CSS only (JS only sets aria-current) */
+.site-sidebar-algo {
+  @apply flex items-center justify-between gap-3 pl-3 pr-2.5 py-1.5 text-[13px] rounded-md transition-colors duration-150 text-neutral-500 hover:text-neutral-300 hover:bg-white/4;
+}
+
 .site-sidebar-algo[aria-current='page'] {
   color: var(--sidebar-selected);
   font-weight: 500;
@@ -710,12 +745,15 @@ details[data-sidebar-category][open] > .site-sidebar-summary .site-sidebar-chevr
   background: transparent;
 }
 
-.site-sidebar-algo [data-sidebar-selected-dot] {
-  visibility: hidden;
-}
-
-.site-sidebar-algo[aria-current='page'] [data-sidebar-selected-dot] {
-  visibility: visible;
+.site-sidebar-algo[aria-current='page']::after {
+  content: '';
+  width: 4px;
+  height: 4px;
+  flex: none;
+  margin-inline: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 6px color-mix(in srgb, currentColor 45%, transparent);
 }
 
 /* ── Static code panel shell (CodePanelShell.astro) ── */

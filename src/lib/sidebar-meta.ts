@@ -12,8 +12,6 @@ export interface CategoryColor {
   line: string
   /** CSS color for the selected algorithm link (used as --sidebar-selected) */
   selectedCss: string
-  /** Tailwind classes for the selected indicator dot */
-  dot: string
 }
 
 export const defaultCategoryColor: CategoryColor = {
@@ -21,7 +19,6 @@ export const defaultCategoryColor: CategoryColor = {
   badge: 'bg-white/[0.04] text-neutral-600',
   line: 'border-white/[0.08]',
   selectedCss: 'rgb(212 212 212)', // neutral-300
-  dot: 'bg-neutral-400 shadow-[0_0_6px_rgba(163,163,163,0.45)]',
 }
 
 export const categoryColors: Record<string, CategoryColor> = {
@@ -30,70 +27,60 @@ export const categoryColors: Record<string, CategoryColor> = {
     badge: 'bg-sky-500/10 text-sky-400/70',
     line: 'border-sky-500/20',
     selectedCss: 'rgb(125 211 252)', // sky-300
-    dot: 'bg-sky-400 shadow-[0_0_6px_rgba(56,189,248,0.45)]',
   },
   'Data Structures': {
     icon: 'text-violet-400',
     badge: 'bg-violet-500/10 text-violet-400/70',
     line: 'border-violet-500/20',
     selectedCss: 'rgb(196 181 253)', // violet-300
-    dot: 'bg-violet-400 shadow-[0_0_6px_rgba(167,139,250,0.45)]',
   },
   Sorting: {
     icon: 'text-emerald-400',
     badge: 'bg-emerald-500/10 text-emerald-400/70',
     line: 'border-emerald-500/20',
     selectedCss: 'rgb(110 231 183)', // emerald-300
-    dot: 'bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.45)]',
   },
   Searching: {
     icon: 'text-amber-400',
     badge: 'bg-amber-500/10 text-amber-400/70',
     line: 'border-amber-500/20',
     selectedCss: 'rgb(252 211 77)', // amber-300
-    dot: 'bg-amber-400 shadow-[0_0_6px_rgba(251,191,36,0.45)]',
   },
   Graphs: {
     icon: 'text-cyan-400',
     badge: 'bg-cyan-500/10 text-cyan-400/70',
     line: 'border-cyan-500/20',
     selectedCss: 'rgb(103 232 249)', // cyan-300
-    dot: 'bg-cyan-400 shadow-[0_0_6px_rgba(34,211,238,0.45)]',
   },
   Backtracking: {
     icon: 'text-rose-400',
     badge: 'bg-rose-500/10 text-rose-400/70',
     line: 'border-rose-500/20',
     selectedCss: 'rgb(253 164 175)', // rose-300
-    dot: 'bg-rose-400 shadow-[0_0_6px_rgba(251,113,133,0.45)]',
   },
   'Dynamic Programming': {
     icon: 'text-orange-400',
     badge: 'bg-orange-500/10 text-orange-400/70',
     line: 'border-orange-500/20',
     selectedCss: 'rgb(253 186 116)', // orange-300
-    dot: 'bg-orange-400 shadow-[0_0_6px_rgba(251,146,60,0.45)]',
   },
   'Divide and Conquer': {
     icon: 'text-indigo-400',
     badge: 'bg-indigo-500/10 text-indigo-400/70',
     line: 'border-indigo-500/20',
     selectedCss: 'rgb(165 180 252)', // indigo-300
-    dot: 'bg-indigo-400 shadow-[0_0_6px_rgba(129,140,248,0.45)]',
   },
   Math: {
     icon: 'text-fuchsia-400',
     badge: 'bg-fuchsia-500/10 text-fuchsia-400/70',
     line: 'border-fuchsia-500/20',
     selectedCss: 'rgb(240 171 252)', // fuchsia-300
-    dot: 'bg-fuchsia-400 shadow-[0_0_6px_rgba(232,121,249,0.45)]',
   },
   Compression: {
     icon: 'text-lime-400',
     badge: 'bg-lime-500/10 text-lime-400/70',
     line: 'border-lime-500/20',
     selectedCss: 'rgb(190 242 100)', // lime-300
-    dot: 'bg-lime-400 shadow-[0_0_6px_rgba(163,230,53,0.45)]',
   },
 }
 

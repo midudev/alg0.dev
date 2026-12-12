@@ -128,7 +128,8 @@ export function createPlayback(options: CreatePlaybackOptions): PlaybackControll
 
   function syncPlayInterval(): void {
     clearPlayInterval()
-    if (!isPlaying || steps.length === 0) return
+    if (!isPlaying || steps.length === 0 || (typeof document !== 'undefined' && document.hidden))
+      return
     intervalId = setInterval(() => {
       if (currentStep >= steps.length - 1) {
         isPlaying = false
@@ -220,6 +221,8 @@ export function createPlayback(options: CreatePlaybackOptions): PlaybackControll
   }
 
   function handleCommand(command: PlaybackCommand): void {
+    // A user action takes precedence over the pending initial autoplay.
+    if (command.type !== 'setSpeed') clearAutoplayTimer()
     switch (command.type) {
       case 'togglePlay':
         togglePlay()
@@ -244,6 +247,7 @@ export function createPlayback(options: CreatePlaybackOptions): PlaybackControll
   // Client-only: command bus + initial autoplay + chrome publish
   if (typeof window !== 'undefined') {
     unbindCommands = onPlaybackCommand(handleCommand)
+    document.addEventListener('visibilitychange', syncPlayInterval)
     if (steps.length > 0) {
       scheduleAutoplay(initialAutoplayDelay)
     }
@@ -269,6 +273,8 @@ export function createPlayback(options: CreatePlaybackOptions): PlaybackControll
     dispose() {
       clearAutoplayTimer()
       clearPlayInterval()
+      if (typeof document !== 'undefined')
+        document.removeEventListener('visibilitychange', syncPlayInterval)
       unbindCommands?.()
       unbindCommands = null
       listeners.clear()

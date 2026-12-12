@@ -1,6 +1,8 @@
 ---
 import "@styles/global.css"
+import { serializeSchema } from "@lib/seo"
 import geistPixelUrl from "@assets/fonts/GeistPixel-Square.woff2?url"
+import geistNumbersUrl from "@assets/fonts/GeistMono-Numbers.woff2?url&no-inline"
 import geistMonoUrl from "@assets/fonts/GeistMono-Variable.woff2?url"
 import type { Locale } from "@i18n/translations"
 import { translations } from "@i18n/translations"
@@ -12,6 +14,7 @@ interface Props {
   ogImage?: string
   canonicalURL?: string
   robots?: string
+  compactMono?: boolean
   structuredData?: Record<string, unknown>
 }
 
@@ -25,9 +28,11 @@ const {
   ogImage = "/og/default.jpg",
   canonicalURL = new URL(normalizePath(Astro.url.pathname), Astro.site).href,
   robots = "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+  compactMono = true,
   structuredData,
 } = Astro.props
 
+const indexable = !robots.includes("noindex")
 const siteName = "Algorithm Visualizer"
 const twitterAuthor = "@midudev"
 
@@ -62,30 +67,10 @@ const speculationRules = {
     },
   ],
 }
-const defaultStructuredData = {
-  "@context": "https://schema.org",
-  "@type": "WebApplication",
-  name: siteName,
-  description,
-  url: canonicalURL,
-  applicationCategory: "EducationalApplication",
-  operatingSystem: "Any",
-  inLanguage: locale,
-  offers: {
-    "@type": "Offer",
-    price: "0",
-    priceCurrency: "USD",
-  },
-  author: {
-    "@type": "Person",
-    name: "Miguel Ángel Durán",
-    url: "https://midu.dev",
-  },
-}
 ---
 
 <!doctype html>
-<html lang={locale} data-theme="dark">
+<html lang={locale} data-theme="dark" data-compact-mono={compactMono || undefined}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -104,7 +89,7 @@ const defaultStructuredData = {
     />
     <link
       rel="preload"
-      href={geistMonoUrl}
+      href={compactMono ? geistNumbersUrl : geistMonoUrl}
       as="font"
       type="font/woff2"
       crossorigin
@@ -134,7 +119,7 @@ const defaultStructuredData = {
         theme === 'light' ? '#ffffff' : '#000000',
       )
     </script>
-    <link rel="canonical" href={canonicalURL} />
+    {indexable && <link rel="canonical" href={canonicalURL} />}
     <link rel="manifest" href="/site.webmanifest" />
     
     <!-- Open Graph / Facebook -->
@@ -149,9 +134,13 @@ const defaultStructuredData = {
     <meta property="og:site_name" content={siteName} />
     <meta property="og:locale" content={ogLocale} />
     <meta property="og:locale:alternate" content={alternateOgLocale} />
-    <link rel="alternate" hreflang="en" href={enAlternateUrl} />
-    <link rel="alternate" hreflang="es" href={esAlternateUrl} />
-    <link rel="alternate" hreflang="x-default" href={enAlternateUrl} />
+    {indexable && (
+      <>
+        <link rel="alternate" hreflang="en" href={enAlternateUrl} />
+        <link rel="alternate" hreflang="es" href={esAlternateUrl} />
+        <link rel="alternate" hreflang="x-default" href={enAlternateUrl} />
+      </>
+    )}
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
@@ -164,10 +153,9 @@ const defaultStructuredData = {
     <meta name="twitter:image:alt" content={title} />
 
     <!-- Structured Data -->
-    <script
-      type="application/ld+json"
-      set:html={JSON.stringify(structuredData ?? defaultStructuredData)}
-    />
+    {structuredData && (
+      <script type="application/ld+json" set:html={serializeSchema(structuredData)} />
+    )}
     <script type="speculationrules" set:html={JSON.stringify(speculationRules)} />
   </head>
   <body class="bg-black text-gray-100 font-sans antialiased">

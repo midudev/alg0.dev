@@ -3,6 +3,7 @@
  */
 import type { Locale } from '@i18n/translations'
 import type { Algorithm, Step } from '@lib/types'
+import { cancelConceptPaint } from '@lib/visualizers/concept'
 import { renderStepVisualizer, type VisualizationKind } from '@lib/visualizers/render-step'
 
 export type StepVizSnapshot = {
@@ -27,13 +28,15 @@ export function bindStepVisualizer(
   locale: Locale = 'en',
 ): () => void {
   root.className = HOST_CLASS
-  let generation = 0
+  let previous: Step | null = null
 
   const paint = () => {
-    const myGeneration = ++generation
     const { selectedAlgorithm, currentStepData } = getSnapshot()
 
+    if (previous === currentStepData) return
+    previous = currentStepData
     if (!selectedAlgorithm || !currentStepData) {
+      cancelConceptPaint(root)
       root.replaceChildren()
       root.className = HOST_CLASS
       return
@@ -41,22 +44,20 @@ export function bindStepVisualizer(
 
     const kind = selectedAlgorithm.visualization
     if (!isVizKind(kind)) {
+      cancelConceptPaint(root)
       root.replaceChildren()
       root.className = HOST_CLASS
       return
     }
 
-    void renderStepVisualizer(root, currentStepData, kind, locale).then(() => {
-      // If a newer paint started, leave its result alone.
-      void myGeneration
-    })
+    void renderStepVisualizer(root, currentStepData, kind, locale)
   }
 
   paint()
   const unsub = subscribe(paint)
 
   return () => {
-    generation += 1
+    cancelConceptPaint(root)
     unsub()
     root.replaceChildren()
   }

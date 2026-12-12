@@ -5,20 +5,54 @@
 import type { Step } from '@lib/types'
 import { highlightColors, DEFAULT_BAR_COLOR } from '@lib/highlight-colors'
 
+function buildChart(root: HTMLElement, length: number) {
+  const gap = length > 12 ? '2px' : '4px'
+  const bars = document.createElement('div')
+  bars.className = 'flex items-end w-full max-w-5xl'
+  bars.style.height = 'clamp(200px, 46vh, 420px)'
+  bars.style.gap = gap
+  bars.setAttribute('aria-hidden', 'true')
+
+  const indices = document.createElement('div')
+  indices.className = 'flex w-full max-w-5xl'
+  indices.style.gap = gap
+  indices.setAttribute('aria-hidden', 'true')
+
+  const columns = Array.from({ length }, (_, index) => {
+    const col = document.createElement('div')
+    col.className = 'flex-1 flex flex-col items-center justify-end h-full relative'
+    const label = document.createElement('span')
+    label.className = 'text-[11px] font-mono font-semibold mb-2'
+    const bar = document.createElement('div')
+    bar.className = 'w-full rounded-t-sm relative'
+    col.append(label, bar)
+    bars.append(col)
+
+    const cell = document.createElement('div')
+    cell.className = 'flex-1 text-center text-[10px] font-mono py-1 rounded-md'
+    cell.textContent = String(index)
+    indices.append(cell)
+    return { label, bar, cell }
+  })
+  root.replaceChildren(bars, indices)
+  return { bars, columns }
+}
+
+const charts = new WeakMap<HTMLElement, ReturnType<typeof buildChart>>()
+
 export function renderArrayVisualizer(root: HTMLElement, step: Step): void {
   const { array = [], highlights = {}, sorted = [] } = step
 
-  root.replaceChildren()
   root.className = 'flex-1 flex flex-col items-center justify-center gap-5 w-full min-h-0'
 
   if (array.length === 0) {
+    root.replaceChildren()
     root.removeAttribute('role')
     root.removeAttribute('aria-label')
     return
   }
 
   const maxValue = Math.max(...array, 1)
-  const barGap = array.length > 12 ? 2 : 4
 
   const activeHighlights = Object.entries(highlights)
     .filter(([, type]) => type)
@@ -31,64 +65,29 @@ export function renderArrayVisualizer(root: HTMLElement, step: Step): void {
     `Array visualization: ${array.length} elements [${array.join(', ')}]${activeHighlights ? `. Active: ${activeHighlights}` : ''}`,
   )
 
-  const bars = document.createElement('div')
-  bars.className = 'flex items-end w-full max-w-5xl'
-  bars.style.height = 'clamp(200px, 46vh, 420px)'
-  bars.style.gap = `${barGap}px`
-  bars.setAttribute('aria-hidden', 'true')
+  let chart = charts.get(root)
+  if (!chart || chart.bars.parentNode !== root || chart.columns.length !== array.length) {
+    chart = buildChart(root, array.length)
+    charts.set(root, chart)
+  }
 
   for (let index = 0; index < array.length; index++) {
     const value = array[index]
+    const { label, bar, cell } = chart.columns[index]
     const highlight = highlights[index]
-    const isSorted = sorted.includes(index)
-    const color = highlight
+    const accent = highlight
       ? highlightColors[highlight]
-      : isSorted
+      : sorted.includes(index)
         ? highlightColors.sorted
-        : DEFAULT_BAR_COLOR
-    const heightPercent = Math.max((value / maxValue) * 100, 2)
-
-    const col = document.createElement('div')
-    col.className = 'flex-1 flex flex-col items-center justify-end h-full relative'
-
-    const label = document.createElement('span')
-    label.className = 'text-[11px] font-mono font-semibold mb-2 transition-all duration-300'
+        : null
+    const color = accent ?? DEFAULT_BAR_COLOR
+    if (label.textContent !== String(value)) label.textContent = String(value)
     label.style.color = color
-    label.textContent = String(value)
-
-    const bar = document.createElement('div')
-    bar.className = 'w-full rounded-t-sm transition-all duration-300 ease-in-out relative'
-    bar.style.height = `${heightPercent}%`
+    bar.style.height = `${Math.max((value / maxValue) * 100, 2)}%`
     bar.style.backgroundColor = color
-    bar.style.opacity = !highlight && !isSorted ? '0.6' : '1'
-
-    col.append(label, bar)
-    bars.append(col)
-  }
-
-  const indices = document.createElement('div')
-  indices.className = 'flex w-full max-w-5xl'
-  indices.style.gap = `${barGap}px`
-  indices.setAttribute('aria-hidden', 'true')
-
-  for (let index = 0; index < array.length; index++) {
-    const highlight = highlights[index]
-    const isSorted = sorted.includes(index)
-    const color = highlight
-      ? highlightColors[highlight]
-      : isSorted
-        ? highlightColors.sorted
-        : 'var(--viz-faint)'
-
-    const cell = document.createElement('div')
-    cell.className =
-      'flex-1 text-center text-[10px] font-mono py-1 rounded-md transition-all duration-300'
-    cell.style.backgroundColor = `${color}12`
-    cell.style.color = color
+    bar.style.opacity = accent ? '1' : '0.6'
+    cell.style.backgroundColor = accent ? `${accent}12` : ''
+    cell.style.color = accent ?? 'var(--viz-faint)'
     cell.style.borderBottom = highlight ? `2px solid ${color}40` : '2px solid transparent'
-    cell.textContent = String(index)
-    indices.append(cell)
   }
-
-  root.append(bars, indices)
 }

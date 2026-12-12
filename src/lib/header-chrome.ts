@@ -10,13 +10,19 @@ import type { AlgorithmSummary } from '@lib/types'
 export function syncHeaderChrome(locale: Locale, algorithm: AlgorithmSummary | null): void {
   const title = $('[data-header-title]')
   const crumb = $('[data-header-breadcrumb]')
-  const categoryEl = $('[data-header-crumb-category]')
+  const categoryEl = $<HTMLAnchorElement>('[data-header-crumb-category]')
   const nameEl = $('[data-header-crumb-name]')
 
   if (algorithm) {
     title?.setAttribute('hidden', '')
     crumb?.removeAttribute('hidden')
-    if (categoryEl) categoryEl.textContent = getCategoryName(locale, algorithm.category)
+    if (categoryEl) {
+      categoryEl.textContent = getCategoryName(locale, algorithm.category)
+      const selected = $(`[data-sidebar] a[data-algo-id="${algorithm.id}"]`)
+      const group = selected?.closest('[data-sidebar-category]')
+      const link = group && $<HTMLAnchorElement>('[data-sidebar-category-link]', group)
+      if (link) categoryEl.href = link.href
+    }
     if (nameEl) nameEl.textContent = algorithm.name
   } else {
     title?.removeAttribute('hidden')

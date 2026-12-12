@@ -2,7 +2,6 @@
 import Layout from "@layouts/Layout.astro"
 import SiteHeader from "@components/SiteHeader.astro"
 import SiteSidebar from "@components/SiteSidebar.astro"
-import CodePanelShell from "@components/CodePanelShell.astro"
 import WelcomeHome from "@components/WelcomeHome.astro"
 import { locales, defaultLocale } from "@i18n/translations"
 import type { GetStaticPaths } from "astro"
@@ -36,7 +35,6 @@ const canonicalURL = new URL(`/${lang}/`, Astro.site).href
       >
         <WelcomeHome locale={lang} />
       </main>
-      <CodePanelShell locale={lang} initialCollapsed={true} />
     </div>
   </div>
 </Layout>

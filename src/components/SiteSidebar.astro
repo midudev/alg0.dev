@@ -125,7 +125,7 @@ const panelWidth = `${SIDEBAR_MAX_WIDTH}px`
       </div>
 
       <!-- Categories: <details> = expand/collapse with zero JS -->
-      <nav class="flex-1 overflow-y-auto px-2 pb-4 min-h-0" aria-label="Algorithm list">
+      <nav class="flex-1 overflow-y-auto px-2 pb-4 min-h-0" aria-label={t.sidebarAriaLabel}>
         {
           catalogCategories.map((category) => {
             const colors = getCategoryColor(category.name)
@@ -139,6 +139,7 @@ const panelWidth = `${SIDEBAR_MAX_WIDTH}px`
               <details
                 class="mb-1 group/cat"
                 data-sidebar-category
+                data-category-name={localizedName.toLowerCase()}
                 open
                 style={`--sidebar-selected: ${colors.selectedCss}`}
               >
@@ -183,7 +184,6 @@ const panelWidth = `${SIDEBAR_MAX_WIDTH}px`
                             href={categoryHref}
                             class="truncate hover:text-neutral-300 transition-colors"
                             data-sidebar-category-link
-                            onclick="event.stopPropagation()"
                           >
                             {localizedName}
                           </a>
@@ -210,7 +210,7 @@ const panelWidth = `${SIDEBAR_MAX_WIDTH}px`
                 <div
                   id={catId}
                   role="group"
-                  aria-label={`${localizedName} algorithms`}
+                  aria-label={localizedName}
                   class="pb-0.5"
                 >
                   <div class:list={["ml-4 mt-0.5 space-y-0.5 border-l pl-2", colors.line]}>
@@ -220,22 +220,10 @@ const panelWidth = `${SIDEBAR_MAX_WIDTH}px`
                         <a
                           href={getLocaleUrl(locale, algo.id)}
                           data-algo-id={algo.id}
-                          data-algo-name={algo.name.toLowerCase()}
-                          data-category-name={localizedName.toLowerCase()}
                           aria-current={selected ? "page" : undefined}
-                          class="site-sidebar-algo flex items-center justify-between gap-3 pl-3 pr-2.5 py-1.5 text-[13px] rounded-md transition-colors duration-150 text-neutral-500 hover:text-neutral-300 hover:bg-white/4"
+                          class="site-sidebar-algo"
                         >
-                          <span>{algo.name}</span>
-                          <span
-                            data-sidebar-selected-dot
-                            class="relative inline-block shrink-0 px-1.5 text-[10px] font-normal tabular-nums"
-                            aria-hidden="true"
-                          >
-                            <span class="invisible">{category.algorithms.length}</span>
-                            <span class="absolute inset-0 flex items-center justify-center">
-                              <span class:list={["size-1 rounded-full", colors.dot]} />
-                            </span>
-                          </span>
+                          {algo.name}
                         </a>
                       )
                     })}
