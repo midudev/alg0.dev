@@ -12,3 +12,5 @@ minimumReleaseAgeExclude:
   - miniflare@5.20261207.0
   - '@astrojs/sitemap@3.7.8'
   - '@astrojs/vite-plugin-astro@0.1.6'
+overrides:
+  'css-what@7': 8.1.0
