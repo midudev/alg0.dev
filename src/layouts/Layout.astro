@@ -76,8 +76,9 @@ const speculationRules = {
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico?v=3" sizes="16x16 32x32 48x48" />
+    <link rel="icon" type="image/svg+xml" sizes="any" id="favicon" href="/favicon.svg?v=3" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=3" />
 
     <!-- Fonts (Latin subsets) — both paint above the fold -->
     <link
@@ -114,6 +115,15 @@ const speculationRules = {
             : 'dark'
       document.documentElement.dataset.theme = theme
       document.documentElement.style.colorScheme = theme
+      const favicon = document.getElementById('favicon')
+      const darkIcon = favicon.href
+      function syncLogo(theme) {
+        const url = theme === 'light' ? '/favicon-light.svg?v=3' : darkIcon
+        favicon.href = url
+        document.documentElement.style.setProperty('--site-logo', `url("${url}")`)
+      }
+      syncLogo(theme)
+      window.addEventListener('themechange', (event) => syncLogo(event.detail))
       document.querySelector('meta[name="theme-color"]')?.setAttribute(
         'content',
         theme === 'light' ? '#ffffff' : '#000000',

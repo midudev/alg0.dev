@@ -419,8 +419,7 @@ input[type='search']::-webkit-search-decoration {
 }
 
 .header-logo {
-  background: var(--header-logo-bg);
-  color: var(--header-logo-fg);
+  background: var(--site-logo, url("/favicon.svg?v=3")) center / contain no-repeat;
 }
 
 .header-title {
@@ -606,8 +605,6 @@ input[type='search']::-webkit-search-decoration {
   --header-subtle: #7a7a7a; /* WCAG AA 4.5:1 on black (see --color-neutral-500 note) */
   --header-strong: #d4d4d4;
   --header-hover: rgb(255 255 255 / 0.06);
-  --header-logo-bg: #fff;
-  --header-logo-fg: #000;
   --controls-play-bg: #fff;
   --controls-play-fg: #000;
   --controls-play-hover: #e5e5e5;
@@ -626,8 +623,6 @@ input[type='search']::-webkit-search-decoration {
   --header-subtle: #737373;
   --header-strong: #262626;
   --header-hover: rgb(0 0 0 / 0.05);
-  --header-logo-bg: #171717;
-  --header-logo-fg: #fff;
   --controls-play-bg: #171717;
   --controls-play-fg: #fff;
   --controls-play-hover: #404040;
