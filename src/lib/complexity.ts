@@ -10,22 +10,28 @@ import type { Locale } from '@i18n/translations'
 
 export type ComplexityKey =
   | 'O(1)'
+  | 'O(log log n)'
   | 'O(log n)'
   | 'O(√n)'
   | 'O(n)'
   | 'O(n log log n)'
   | 'O(n log n)'
+  | 'O(n^1.5)'
   | 'O(n²)'
+  | 'O(n^(n²))'
   | 'O(2^n)'
   | 'O(n!)'
 
 const COMPLEXITY_FNS: Record<ComplexityKey, (n: number) => number> = {
   'O(1)': () => 1,
+  'O(log log n)': (n) => Math.log2(Math.max(1, Math.log2(Math.max(1, n)))),
   'O(log n)': (n) => Math.log2(Math.max(1, n)),
   'O(√n)': (n) => Math.sqrt(n),
   'O(n)': (n) => n,
   'O(n log log n)': (n) => n * Math.log2(Math.max(2, Math.log2(Math.max(2, n)))),
   'O(n log n)': (n) => n * Math.log2(Math.max(1, n)),
+  'O(n^1.5)': (n) => n ** 1.5,
+  'O(n^(n²))': (n) => n ** (n * n),
   'O(n²)': (n) => n * n,
   'O(2^n)': (n) => Math.pow(2, n),
   'O(n!)': (n) => {
@@ -43,16 +49,18 @@ const O_RE = /O\((?:[^()]+|\([^)]*\))*\)/
 function normalizeToKey(raw: string): ComplexityKey | null {
   const s = raw.replace(/\s+/g, '').toLowerCase()
   if (/^o\(1\)/.test(s)) return 'O(1)'
+  if (s === 'o(n^(3/2))') return 'O(n^1.5)'
+  if (s === 'o(n^(n×n))') return 'O(n^(n²))'
   if (/n!/.test(s)) return 'O(n!)'
   if (/2\^|k\^/.test(s)) return 'O(2^n)'
   if (/√n|sqrt/.test(s)) return 'O(√n)'
   if (/n²|n\^2|v²/.test(s)) return 'O(n²)'
   if (/nloglogn|n\*loglogn/.test(s)) return 'O(n log log n)'
   if (/nlogn|n\*logn|\(v\+e\)log|elog|n\^1\.25/.test(s)) return 'O(n log n)'
-  if (/loglog/.test(s)) return 'O(log n)'
+  if (/loglog/.test(s)) return 'O(log log n)'
   if (/log/.test(s)) return 'O(log n)'
   if (/n\+k|d[×x*]/.test(s)) return 'O(n)'
-  if (/[nm][×x*][nwm]|rows[×x*]cols/.test(s)) return 'O(n²)'
+  if (/[nm][×x*][nwm]|rows[×x*]cols|filas[×x*]columnas/.test(s)) return 'O(n²)'
   if (/v\+e/.test(s)) return 'O(n)'
   if (/n/.test(s)) return 'O(n)'
   return null
@@ -135,25 +143,28 @@ export const H = 130
 export const PAD = { top: 14, right: 68, bottom: 18, left: 6 }
 export const plotW = W - PAD.left - PAD.right
 export const plotH = H - PAD.top - PAD.bottom
-const N_MAX = 20
+const N_MAX = 10
 const STEPS = 60
 const Y_CAP = N_MAX * N_MAX
 
 function toScreenY(value: number): number {
-  const normalized = Math.sqrt(Math.min(value, Y_CAP) / Y_CAP)
+  const normalized = Math.min(value, Y_CAP) / Y_CAP
   return PAD.top + plotH * (1 - normalized)
 }
 
 function buildPath(fn: (n: number) => number): string {
   const pts: [number, number][] = []
   for (let i = 0; i <= STEPS; i++) {
-    const n = 0.5 + (i / STEPS) * (N_MAX - 0.5)
+    const n = 1 + (i / STEPS) * (N_MAX - 1)
     const x = PAD.left + (i / STEPS) * plotW
-    const y = toScreenY(fn(n))
+    const value = fn(n)
+    const y = toScreenY(value)
     pts.push([Number(x.toFixed(1)), Number(y.toFixed(1))])
+    // Stop at the upper boundary. A plateau would suggest growth had stopped.
+    if (value >= Y_CAP) break
   }
   // Drop points that sit exactly on the line between their neighbours (flat O(1),
-  // straight O(n), curves clamped at the top): same drawing, far fewer bytes per page.
+  // straight O(n)): same drawing, far fewer bytes per page.
   const kept = pts.filter((point, i) => {
     if (i === 0 || i === pts.length - 1) return true
     const [x0, y0] = pts[i - 1]
@@ -166,7 +177,7 @@ function buildPath(fn: (n: number) => number): string {
 function buildAreaPath(fn: (n: number) => number): string {
   return (
     buildPath(fn) +
-    `L${(PAD.left + plotW).toFixed(1)},${(PAD.top + plotH).toFixed(1)}` +
+    `V${(PAD.top + plotH).toFixed(1)}` +
     `L${PAD.left.toFixed(1)},${(PAD.top + plotH).toFixed(1)}Z`
   )
 }
@@ -194,12 +205,20 @@ function resolveOverlaps(labels: ChartLabel[], minGap: number): ChartLabel[] {
       }
     }
   }
+  for (let i = sorted.length - 1; i >= 0; i--) {
+    sorted[i].y = Math.min(sorted[i].y, i === sorted.length - 1 ? H - 7 : sorted[i + 1].y - minGap)
+  }
   return sorted
 }
 
 /** Stable, collision-free gradient id per curve (`O(n log n)` → `cg-onlogn`). */
 function slugify(key: ComplexityKey): string {
-  return `cg-${key.toLowerCase().replace(/[^a-z0-9]/g, '')}`
+  return `cg-${key
+    .toLowerCase()
+    .replace('²', '2')
+    .replace('√', 'sqrt')
+    .replace('!', 'factorial')
+    .replace(/[^a-z0-9]/g, '')}`
 }
 
 export interface ComplexitySeries {

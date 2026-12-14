@@ -46,13 +46,13 @@ const chart = buildComplexityChart(description, locale)
           width={plotW}
           height={plotH}
           rx="4"
-          fill="white"
+          fill="var(--foreground)"
           fill-opacity="0.02"
         />
 
         {/* Reference curves (faint) */}
         {chart.referencePaths.map((d) => (
-          <path d={d} fill="none" stroke="white" stroke-opacity="0.06" stroke-width="1" />
+          <path d={d} fill="none" stroke="var(--foreground)" stroke-opacity="0.11" stroke-width="1" />
         ))}
 
         {/* Highlighted area fills */}
@@ -90,7 +90,7 @@ const chart = buildComplexityChart(description, locale)
         <text
           x={PAD.left + plotW}
           y={H - 2}
-          fill="white"
+          fill="var(--foreground)"
           fill-opacity="0.12"
           font-size="7.5"
           text-anchor="end"
