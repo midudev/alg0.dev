@@ -51,7 +51,8 @@ export function splitAlgorithmChunks() {
         }
 
         return [
-          "import { annotated } from '@lib/code-languages'",
+          // Retain imports and shared snippet constants. Rollup drops unused helpers.
+          source.split(/^export const /m, 1)[0],
           `export default annotated(${template})`,
         ].join('\n')
       }

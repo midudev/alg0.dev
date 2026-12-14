@@ -6,14 +6,16 @@ export const sortingRust: Record<string, CodeImplementation> = {
     let n = array.len();
 
     for i in 1..n {
+        let mut swapped = false;
         for j in 0..n - i {
-            if array[j] > array[j + 1] {  //@5
-                // Swap adjacent elements
-                array.swap(j, j + 1);  //@7
+            if array[j] > array[j + 1] {  //@7
+                swapped = true;
+                array.swap(j, j + 1);  //@9
             }
         }
+        if !swapped { break; }
     }
-}  //@12`),
+}  //@15`),
 
   'selection-sort': annotated(`fn selection_sort(array: &mut [i32]) {  //@1
     let n = array.len();
@@ -31,23 +33,23 @@ export const sortingRust: Record<string, CodeImplementation> = {
             array.swap(i, min_index);  //@13
         }
     }
-}  //@17`),
+}  //@18`),
 
   'insertion-sort': annotated(`fn insertion_sort(array: &mut [i32]) {  //@1
     let n = array.len();
 
     for i in 1..n {
-        let key = array[i];  //@4
+        let key = array[i];  //@5
         let mut j = i;
 
-        while j > 0 && array[j - 1] > key {  //@7
-            array[j] = array[j - 1];  //@8
+        while j > 0 && array[j - 1] > key {  //@8
+            array[j] = array[j - 1];  //@9
             j -= 1;
         }
 
-        array[j] = key;  //@11
+        array[j] = key;  //@13
     }
-}  //@15`),
+}  //@16`),
 
   'quick-sort': annotated(`fn quick_sort(arr: &mut [i32], low: isize, high: isize) {  //@1
     if low < high {  //@2
@@ -55,20 +57,20 @@ export const sortingRust: Record<string, CodeImplementation> = {
         quick_sort(arr, low, pivot_idx - 1);
         quick_sort(arr, pivot_idx + 1, high);
     }
-}  //@6
+}  //@7
 
 fn partition(arr: &mut [i32], low: isize, high: isize) -> isize {
-    let pivot = arr[high as usize];  //@10
+    let pivot = arr[high as usize];  //@11
     let mut i = low - 1;
 
     for j in low..high {
-        if arr[j as usize] <= pivot {  //@14
+        if arr[j as usize] <= pivot {  //@15
             i += 1;
-            arr.swap(i as usize, j as usize);  //@16
+            arr.swap(i as usize, j as usize);  //@17
         }
     }
 
-    arr.swap((i + 1) as usize, high as usize);  //@20
+    arr.swap((i + 1) as usize, high as usize);  //@21
     i + 1
 }`),
 
@@ -153,22 +155,22 @@ fn heapify(array: &mut [i32], size: usize, root: usize) {
 
     // Count occurrences
     for &value in array {
-        count[value as usize] += 1;  //@8
+        count[value as usize] += 1;  //@9
     }
 
     // Cumulative count
-    for i in 1..=max_value {  //@12
+    for i in 1..=max_value {  //@13
         count[i] += count[i - 1];
     }
 
     // Build output (reverse for stability)
     for i in (0..array.len()).rev() {  //@14
         let value = array[i] as usize;
-        output[count[value] - 1] = array[i];  //@18
+        output[count[value] - 1] = array[i];  //@19
         count[value] -= 1;
     }
 
-    output  //@22
+    output  //@23
 }`),
 
   'radix-sort': annotated(`fn radix_sort(array: &mut [i32]) {  //@1
@@ -221,7 +223,7 @@ fn counting_sort_by_digit(array: &mut [i32], exp: i32) {
             array[j] = temp;  //@14
         }
 
-        gap /= 2;  //@16
+        gap /= 2;  //@5
     }
 }  //@18`),
 
@@ -256,7 +258,7 @@ fn counting_sort_by_digit(array: &mut [i32], exp: i32) {
     for bucket in buckets.iter_mut() {
         bucket.sort();  //@27
         for value in bucket.iter() {
-            array.push(*value);  //@29
+            array.push(*value);  //@29,34
         }
     }
 }`),

@@ -25,7 +25,7 @@ gcd(48, 36);`),
         }
     }
 
-    vector<int> primes;  //@12
+    vector<int> primes;  //@13
     for (int i = 2; i <= n; i++) {
         if (isPrime[i]) primes.push_back(i);
     }

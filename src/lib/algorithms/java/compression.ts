@@ -1,9 +1,29 @@
 import type { CodeImplementation } from '@lib/types'
 import { annotated } from '@lib/code-languages'
 
+const huffmanHelper = `Map<String, String> buildHuffman(Map<String, Integer> freq) {
+    record Group(int count, List<String> symbols) {}
+    List<Group> groups = new ArrayList<>();
+    Map<String, String> codes = new HashMap<>();
+    freq.forEach((s, count) -> {
+        groups.add(new Group(count, List.of(s)));
+        codes.put(s, freq.size() == 1 ? "0" : "");
+    });
+    while (groups.size() > 1) {
+        groups.sort(Comparator.comparingInt(Group::count));
+        Group a = groups.remove(0), b = groups.remove(0);
+        for (String s : a.symbols()) codes.put(s, "0" + codes.get(s));
+        for (String s : b.symbols()) codes.put(s, "1" + codes.get(s));
+        List<String> merged = new ArrayList<>(a.symbols());
+        merged.addAll(b.symbols());
+        groups.add(new Group(a.count() + b.count(), merged));
+    }
+    return codes;
+}`
+
 export const compressionJava: Record<string, CodeImplementation> = {
   'run-length-encoding':
-    annotated(`List<AbstractMap.SimpleEntry<Character, Integer>> runLengthEncode(String text) {
+    annotated(`List<AbstractMap.SimpleEntry<Character, Integer>> runLengthEncode(String text) {  //@1
     List<AbstractMap.SimpleEntry<Character, Integer>> tokens = new ArrayList<>();  //@2
     int i = 0;  //@3
 
@@ -26,7 +46,7 @@ runLengthEncode("AAABBBCCCCDAA");`),
 
   lz77: annotated(`record Lz77Token(int offset, int length, String next) {}
 
-List<Lz77Token> lz77Compress(String text, int windowSize) {
+List<Lz77Token> lz77Compress(String text, int windowSize) {  //@1
     List<Lz77Token> tokens = new ArrayList<>();  //@2
     int i = 0;  //@3
 
@@ -151,6 +171,8 @@ huffmanCoding("ABRACADABRA");`),
 record DeflateToken(int offset, int length, String next) {}
 record DeflateResult(List<DeflateToken> tokens, List<String> symbols, Map<String, String> codes, String bits) {}
 
+${huffmanHelper}
+
 DeflateResult deflateCompress(String text, int windowSize) {
     List<DeflateToken> tokens = new ArrayList<>();  //@4
     int i = 0;  //@5
@@ -193,6 +215,13 @@ deflateCompress("aacaacabcaba", 6);`),
   brotli: annotated(`// Pedagogical Brotli: static dict → LZ back-ref → Huffman  //@1
 record BrotliCommand(String type, String value, int offset, int length) {}
 record BrotliResult(List<BrotliCommand> commands, Map<String, String> codes, String bits) {}
+
+${huffmanHelper}
+
+String cmdLabel(BrotliCommand c) {
+    if (c.type().equals("match")) return "M" + c.length() + "@" + c.offset();
+    return (c.type().equals("dict") ? "D:" : "L:") + c.value();
+}
 
 BrotliResult brotliCompress(String text, List<String> dictionary) {
     // Prefer longer dictionary phrases  //@3

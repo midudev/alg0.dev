@@ -6,7 +6,7 @@ export const backtrackingRust: Record<string, CodeImplementation> = {
     let mut board = vec![vec!['.'; n]; n];
 
     solve(&mut board, 0, n);
-    board  //@29
+    board  //@33
 }
 
 fn is_safe(board: &[Vec<char>], row: usize, col: usize, n: usize) -> bool {
@@ -42,9 +42,9 @@ fn solve(board: &mut Vec<Vec<char>>, row: usize, n: usize) -> bool {
         return true;
     }
 
-    for col in 0..n {  //@20
-        if is_safe(board, row, col, n) {  //@21
-            board[row][col] = 'Q';  //@22
+    for col in 0..n {  //@21
+        if is_safe(board, row, col, n) {  //@22
+            board[row][col] = 'Q';  //@23
             if solve(board, row + 1, n) {
                 return true;
             }
@@ -132,7 +132,7 @@ fn maze_bfs(
                 path.insert(0, cell);
                 curr = parent[cell.0][cell.1];
             }
-            return Some(path);  //@22
+            return Some(path);  //@24
         }
 
         for (dr, dc) in dirs {

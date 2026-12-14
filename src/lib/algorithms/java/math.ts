@@ -26,7 +26,7 @@ gcd(48, 36);`),
         }
     }
 
-    List<Integer> primes = new ArrayList<>();  //@12
+    List<Integer> primes = new ArrayList<>();  //@13
     for (int i = 2; i <= n; i++) {
         if (isPrime[i]) primes.add(i);
     }

@@ -1,8 +1,21 @@
 import type { CodeImplementation } from '@lib/types'
 import { annotated } from '@lib/code-languages'
 
+const huffmanHelper = `def build_huffman(freq):
+    groups = [(n, [symbol]) for symbol, n in freq.items()]
+    codes = {symbol: "" for symbol in freq}
+    while len(groups) > 1:
+        groups.sort(key=lambda pair: pair[0])
+        (a, left), (b, right) = groups[:2]
+        for symbol in left:
+            codes[symbol] = "0" + codes[symbol]
+        for symbol in right:
+            codes[symbol] = "1" + codes[symbol]
+        groups = groups[2:] + [(a + b, left + right)]
+    return {s: code or "0" for s, code in codes.items()}`
+
 export const compressionPython: Record<string, CodeImplementation> = {
-  'run-length-encoding': annotated(`def run_length_encode(text):
+  'run-length-encoding': annotated(`def run_length_encode(text):  #@1
     tokens = []  #@2
     i = 0  #@3
 
@@ -21,7 +34,7 @@ export const compressionPython: Record<string, CodeImplementation> = {
 
 run_length_encode("AAABBBCCCCDAA")`),
 
-  lz77: annotated(`def lz77_compress(text, window_size=6):
+  lz77: annotated(`def lz77_compress(text, window_size=6):  #@1
     tokens = []  #@2
     i = 0  #@3
 
@@ -120,6 +133,8 @@ def huffman_coding(text):
 huffman_coding("ABRACADABRA")`),
 
   deflate: annotated(`# DEFLATE = LZ77 + Huffman  (engine inside gzip / ZIP / PNG)  #@1
+${huffmanHelper}
+
 def deflate_compress(text, window_size=6):
     tokens = []  #@4
     i = 0  #@5
@@ -159,6 +174,13 @@ def deflate_compress(text, window_size=6):
 deflate_compress("aacaacabcaba")`),
 
   brotli: annotated(`# Pedagogical Brotli: static dict → LZ back-ref → Huffman  #@1
+${huffmanHelper}
+
+def cmd_label(cmd):
+    if cmd["type"] == "match":
+        return f"M{cmd['length']}@{cmd['offset']}"
+    return ("D:" if cmd["type"] == "dict" else "L:") + cmd["value"]
+
 def brotli_compress(text, dictionary):
     # Prefer longer dictionary phrases  #@3
     dict_ = sorted(dictionary, key=len, reverse=True)  #@4

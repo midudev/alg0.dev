@@ -13,7 +13,7 @@ export const dataStructuresJava: Record<string, CodeImplementation> = {
         return items.remove(items.size() - 1);
     }
 
-    T peek() {  //@11
+    T peek() {  //@13
         return items.get(items.size() - 1);
     }
 
@@ -27,18 +27,18 @@ export const dataStructuresJava: Record<string, CodeImplementation> = {
 }`),
 
   queue: annotated(`class Queue<T> {  //@1
-    private List<T> items = new ArrayList<>();
+    private Deque<T> items = new ArrayDeque<>();
 
     void enqueue(T item) {  //@4
         items.add(item);
     }
 
     T dequeue() {  //@8
-        return items.remove(0);
+        return items.pollFirst();
     }
 
-    T front() {  //@12
-        return items.get(0);
+    T front() {  //@15
+        return items.peekFirst();
     }
 
     boolean isEmpty() {
@@ -142,7 +142,7 @@ class LinkedList {  //@8
                 return;
             }
         }
-        bucket.add(new Entry(key, value));  //@20
+        bucket.add(new Entry(key, value));  //@19
     }
 
     Integer get(String key) {

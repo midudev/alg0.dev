@@ -4,13 +4,14 @@ import { annotated } from '@lib/code-languages'
 export const graphsPython: Record<string, CodeImplementation> = {
   bfs: annotated(`def bfs(graph, start):
     visited = set()
-    queue = [start]  #@3
+    from collections import deque
+    queue = deque([start])  #@3
     result = []
 
     visited.add(start)
 
     while queue:  #@8
-        node = queue.pop(0)
+        node = queue.popleft()
         result.append(node)
 
         for neighbor in graph[node]:
@@ -18,7 +19,7 @@ export const graphsPython: Record<string, CodeImplementation> = {
                 visited.add(neighbor)
                 queue.append(neighbor)
 
-    return result  #@19`),
+    return result  #@20`),
 
   dfs: annotated(`def dfs(graph, start):
     visited = set()
@@ -30,7 +31,7 @@ export const graphsPython: Record<string, CodeImplementation> = {
 
         for neighbor in graph[node]:  #@9
             if neighbor not in visited:
-                explore(neighbor)  #@12
+                explore(neighbor)  #@11
 
     explore(start)  #@16
     return result  #@17`),
@@ -90,14 +91,15 @@ export const graphsPython: Record<string, CodeImplementation> = {
             in_degree[v] += 1
 
     # Start with nodes of in-degree 0
-    queue = []  #@12
+    from collections import deque
+    queue = deque()  #@12
     for i in range(num_nodes):
         if in_degree[i] == 0:
             queue.append(i)
 
     order = []
     while queue:  #@18
-        node = queue.pop(0)
+        node = queue.popleft()
         order.append(node)
 
         for neighbor in graph[node]:  #@22
@@ -105,5 +107,5 @@ export const graphsPython: Record<string, CodeImplementation> = {
             if in_degree[neighbor] == 0:
                 queue.append(neighbor)
 
-    return order  #@30`),
+    return order if len(order) == num_nodes else None  #@30`),
 }

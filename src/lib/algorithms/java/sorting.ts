@@ -6,16 +6,18 @@ export const sortingJava: Record<string, CodeImplementation> = {
     int n = array.length;
 
     for (int i = 0; i < n - 1; i++) {
+        boolean swapped = false;
         for (int j = 0; j < n - i - 1; j++) {
-            if (array[j] > array[j + 1]) {  //@5
-                // Swap adjacent elements
-                int temp = array[j];  //@7
+            if (array[j] > array[j + 1]) {  //@7
+                swapped = true;
+                int temp = array[j];  //@9
                 array[j] = array[j + 1];
                 array[j + 1] = temp;
             }
         }
+        if (!swapped) break;
     }
-}  //@12`),
+}  //@15`),
 
   'selection-sort': annotated(`void selectionSort(int[] array) {  //@1
     int n = array.length;
@@ -35,23 +37,23 @@ export const sortingJava: Record<string, CodeImplementation> = {
             array[minIndex] = temp;
         }
     }
-}  //@17`),
+}  //@18`),
 
   'insertion-sort': annotated(`void insertionSort(int[] array) {  //@1
     int n = array.length;
 
     for (int i = 1; i < n; i++) {
-        int key = array[i];  //@4
+        int key = array[i];  //@5
         int j = i - 1;
 
-        while (j >= 0 && array[j] > key) {  //@7
-            array[j + 1] = array[j];  //@8
+        while (j >= 0 && array[j] > key) {  //@8
+            array[j + 1] = array[j];  //@9
             j--;
         }
 
-        array[j + 1] = key;  //@11
+        array[j + 1] = key;  //@13
     }
-}  //@15`),
+}  //@16`),
 
   'quick-sort': annotated(`void quickSort(int[] arr, int low, int high) {  //@1
     if (low < high) {  //@2
@@ -59,22 +61,22 @@ export const sortingJava: Record<string, CodeImplementation> = {
         quickSort(arr, low, pivotIdx - 1);
         quickSort(arr, pivotIdx + 1, high);
     }
-}  //@6
+}  //@7
 
 int partition(int[] arr, int low, int high) {
-    int pivot = arr[high];  //@10
+    int pivot = arr[high];  //@11
     int i = low - 1;
 
     for (int j = low; j < high; j++) {
-        if (arr[j] <= pivot) {  //@14
+        if (arr[j] <= pivot) {  //@15
             i++;
-            int temp = arr[i];  //@16
+            int temp = arr[i];  //@17
             arr[i] = arr[j];
             arr[j] = temp;
         }
     }
 
-    int temp = arr[i + 1];  //@20
+    int temp = arr[i + 1];  //@21
     arr[i + 1] = arr[high];
     arr[high] = temp;
     return i + 1;
@@ -155,21 +157,21 @@ void heapify(int[] array, int size, int root) {
 
     // Count occurrences
     for (int i = 0; i < array.length; i++) {
-        count[array[i]]++;  //@8
+        count[array[i]]++;  //@9
     }
 
     // Cumulative count
-    for (int i = 1; i <= maxValue; i++) {  //@12
+    for (int i = 1; i <= maxValue; i++) {  //@13
         count[i] += count[i - 1];
     }
 
     // Build output (reverse for stability)
     for (int i = array.length - 1; i >= 0; i--) {  //@14
-        output[count[array[i]] - 1] = array[i];  //@18
+        output[count[array[i]] - 1] = array[i];  //@19
         count[array[i]]--;
     }
 
-    return output;  //@22
+    return output;  //@23
 }`),
 
   'radix-sort': annotated(`void radixSort(int[] array) {  //@1
@@ -221,7 +223,7 @@ void countingSortByDigit(int[] array, int exp) {
 
             array[j] = temp;  //@14
         }
-        // gap shrinks each pass  //@16
+        // gap shrinks each pass  //@5
     }
 }  //@18`),
 
@@ -254,7 +256,7 @@ void countingSortByDigit(int[] array, int exp) {
     for (int i = 0; i < buckets.size(); i++) {
         Collections.sort(buckets.get(i));  //@27
         for (int j = 0; j < buckets.get(i).size(); j++) {
-            array[idx++] = buckets.get(i).get(j);  //@29
+            array[idx++] = buckets.get(i).get(j);  //@29,34
         }
     }
 }`),

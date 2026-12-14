@@ -60,6 +60,7 @@ const nQueens: Algorithm = {
       if (vars) currentVars = vars
       steps.push({
         matrix: {
+          layout: 'queens',
           rows: N,
           cols: N,
           values: board.map((r) => [...r]),
@@ -111,7 +112,12 @@ const nQueens: Algorithm = {
       for (let col = 0; col < N; col++) {
         const qh = getQueenHighlights()
         qh[`${row},${col}`] = 'checking'
-        makeStep(qh, `Row ${row}: trying column ${col}`, 20, { row, col, isSafe: '?' })
+        makeStep(
+          qh,
+          d(locale, `Row ${row}: trying column ${col}`, `Fila ${row}, probamos la columna ${col}`),
+          21,
+          { row, col, isSafe: '?' },
+        )
 
         if (isSafe(row, col)) {
           board[row][col] = 'Q'
@@ -119,7 +125,7 @@ const nQueens: Algorithm = {
           makeStep(
             ph,
             d(locale, `Placed queen at (${row}, ${col})`, `Reina colocada en (${row}, ${col})`),
-            22,
+            23,
             { row, col, isSafe: true },
           )
 
@@ -135,7 +141,7 @@ const nQueens: Algorithm = {
               `Backtracking: removed queen from (${row}, ${col})`,
               `Backtracking: reina removida de (${row}, ${col})`,
             ),
-            24,
+            25,
             {
               row,
               col,
@@ -152,7 +158,7 @@ const nQueens: Algorithm = {
               `(${row}, ${col}) not safe — conflicts with existing queen`,
               `(${row}, ${col}) no es seguro — conflicto con reina existente`,
             ),
-            21,
+            22,
             {
               row,
               col,
@@ -180,7 +186,7 @@ const nQueens: Algorithm = {
         `Solution found! All ${N} queens placed without conflicts.`,
         `¡Solución encontrada! Las ${N} reinas colocadas sin conflictos.`,
       ),
-      29,
+      33,
       {
         n: N,
         solved: true,
@@ -269,6 +275,7 @@ const sudokuSolver: Algorithm = {
 
     steps.push({
       matrix: {
+        layout: 'sudoku',
         rows: 4,
         cols: 4,
         values: displayBoard(),
@@ -312,6 +319,7 @@ const sudokuSolver: Algorithm = {
 
               steps.push({
                 matrix: {
+                  layout: 'sudoku',
                   rows: 4,
                   cols: 4,
                   values: tryValues,
@@ -332,6 +340,7 @@ const sudokuSolver: Algorithm = {
 
                 steps.push({
                   matrix: {
+                    layout: 'sudoku',
                     rows: 4,
                     cols: 4,
                     values: displayBoard(),
@@ -354,6 +363,7 @@ const sudokuSolver: Algorithm = {
 
                 steps.push({
                   matrix: {
+                    layout: 'sudoku',
                     rows: 4,
                     cols: 4,
                     values: displayBoard(),
@@ -373,6 +383,7 @@ const sudokuSolver: Algorithm = {
 
                 steps.push({
                   matrix: {
+                    layout: 'sudoku',
                     rows: 4,
                     cols: 4,
                     values: displayBoard(),
@@ -405,6 +416,7 @@ const sudokuSolver: Algorithm = {
     }
     steps.push({
       matrix: {
+        layout: 'sudoku',
         rows: 4,
         cols: 4,
         values: displayBoard(),
@@ -444,18 +456,18 @@ const mazePathfinding: Algorithm = {
   visited[start[0]][start[1]] = true;
   const dirs = [[0,1],[1,0],[0,-1],[-1,0]];
 
-  while (queue.length > 0) {
-    const [r, c] = queue.shift();
+  for (let head = 0; head < queue.length; head++) {
+    const [r, c] = queue[head];
 
     if (r === end[0] && c === end[1]) {
       // Reconstruct path
       const path = [];
       let curr = end;
       while (curr) {
-        path.unshift(curr);
+        path.push(curr);
         curr = parent[curr[0]][curr[1]];
       }
-      return path;
+      return path.reverse();
     }
 
     for (const [dr, dc] of dirs) {
@@ -513,6 +525,7 @@ const mazePathfinding: Algorithm = {
 
     steps.push({
       matrix: {
+        layout: 'maze',
         rows,
         cols,
         values: toDisplayValues(),
@@ -558,6 +571,7 @@ const mazePathfinding: Algorithm = {
 
       steps.push({
         matrix: {
+          layout: 'maze',
           rows,
           cols,
           values: toDisplayValues(),
@@ -614,6 +628,7 @@ const mazePathfinding: Algorithm = {
 
       steps.push({
         matrix: {
+          layout: 'maze',
           rows,
           cols,
           values: toDisplayValues(),
@@ -621,11 +636,11 @@ const mazePathfinding: Algorithm = {
         },
         description: d(
           locale,
-          `Path found! Length: ${path.length}. Route: ${path.map(([r, c]) => `(${r},${c})`).join(' → ')}`,
-          `¡Camino encontrado! Longitud: ${path.length}. Ruta: ${path.map(([r, c]) => `(${r},${c})`).join(' → ')}`,
+          `Path found! ${path.length - 1} moves across ${path.length} cells. Route: ${path.map(([r, c]) => `(${r},${c})`).join(' → ')}`,
+          `¡Camino encontrado! ${path.length - 1} movimientos por ${path.length} casillas. Ruta: ${path.map(([r, c]) => `(${r},${c})`).join(' → ')}`,
         ),
-        codeLine: 22,
-        variables: { pathLength: path.length },
+        codeLine: 24,
+        variables: { pathLength: path.length - 1 },
       })
     }
 

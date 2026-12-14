@@ -5,6 +5,7 @@
   "packageManager": "pnpm@12.29.0",
   "scripts": {
     "dev": "astro dev",
+    "check:algorithms": "bun scripts/check-algorithms.ts",
     "build": "astro build",
     "preview": "astro build && astro preview",
     "deploy": "astro build && node scripts/deploy.mjs",

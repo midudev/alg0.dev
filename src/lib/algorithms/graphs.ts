@@ -14,8 +14,8 @@ const bfs: Algorithm = {
 
   visited.add(start);
 
-  while (queue.length > 0) {
-    const node = queue.shift();
+  for (let head = 0; head < queue.length; head++) {
+    const node = queue[head];
     result.push(node);
 
     for (const neighbor of graph[node]) {
@@ -127,7 +127,7 @@ const bfs: Algorithm = {
         `BFS complete! Visit order: ${visitedNodes.join(' → ')}`,
         `¡BFS completado! Orden de visita: ${visitedNodes.join(' → ')}`,
       ),
-      codeLine: 19,
+      codeLine: 20,
       variables: { result: `[${visitedNodes.join(', ')}]` },
     })
 
@@ -264,7 +264,7 @@ const dfs: Algorithm = {
             `Backtracking from node ${node} to node ${stack[stack.length - 1]}`,
             `Retrocediendo del nodo ${node} al nodo ${stack[stack.length - 1]}`,
           ),
-          codeLine: 12,
+          codeLine: 11,
           variables: {
             node,
             stack: `[${stack.join(', ')}]`,
@@ -615,6 +615,7 @@ const prim: Algorithm = {
         currentNode: 0,
         visitedEdges: [],
         currentEdge: null,
+        metric: 'key',
         distances: { ...key },
       },
       description: d(
@@ -654,6 +655,7 @@ const prim: Algorithm = {
           currentNode: minNode,
           visitedEdges: [...visitedEdges],
           currentEdge: parent[minNode] !== null ? [parent[minNode]!, minNode] : null,
+          metric: 'key',
           distances: { ...key },
         },
         description:
@@ -689,6 +691,7 @@ const prim: Algorithm = {
               currentNode: minNode,
               visitedEdges: [...visitedEdges],
               currentEdge: [minNode, neighbor],
+              metric: 'key',
               distances: { ...key },
             },
             description: d(
@@ -724,6 +727,7 @@ const prim: Algorithm = {
         currentNode: null,
         visitedEdges: [...visitedEdges],
         currentEdge: null,
+        metric: 'key',
         distances: { ...key },
       },
       description: d(
@@ -765,8 +769,8 @@ const topologicalSort: Algorithm = {
   }
 
   const order = [];
-  while (queue.length > 0) {
-    const node = queue.shift();
+  for (let head = 0; head < queue.length; head++) {
+    const node = queue[head];
     order.push(node);
 
     for (const neighbor of graph[node]) {
@@ -777,7 +781,7 @@ const topologicalSort: Algorithm = {
     }
   }
 
-  return order;
+  return order.length === numNodes ? order : null; // cycle
 }`,
 
   generateSteps(locale = 'en') {
@@ -823,6 +827,7 @@ const topologicalSort: Algorithm = {
     steps.push({
       graph: {
         nodes: tsNodes,
+        directed: true,
         edges: tsEdges,
         visitedNodes: [],
         currentNode: null,
@@ -847,6 +852,7 @@ const topologicalSort: Algorithm = {
     steps.push({
       graph: {
         nodes: tsNodes,
+        directed: true,
         edges: tsEdges,
         visitedNodes: [],
         currentNode: null,
@@ -874,6 +880,7 @@ const topologicalSort: Algorithm = {
       steps.push({
         graph: {
           nodes: tsNodes,
+          directed: true,
           edges: tsEdges,
           visitedNodes: [...visitedNodes],
           currentNode: node,
@@ -905,6 +912,7 @@ const topologicalSort: Algorithm = {
         steps.push({
           graph: {
             nodes: tsNodes,
+            directed: true,
             edges: tsEdges,
             visitedNodes: [...visitedNodes],
             currentNode: node,
@@ -931,6 +939,7 @@ const topologicalSort: Algorithm = {
     steps.push({
       graph: {
         nodes: tsNodes,
+        directed: true,
         edges: tsEdges,
         visitedNodes: [...visitedNodes],
         currentNode: null,

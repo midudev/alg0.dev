@@ -44,9 +44,9 @@ export const searchingCpp: Record<string, CodeImplementation> = {
     }
 
     // Linear search in the block
-    for (int i = prev; i < min(curr, n); i++) {  //@12
-        if (array[i] == target) {  //@13
-            return i; // Found!  //@14
+    for (int i = prev; i < min(curr, n); i++) {  //@14
+        if (array[i] == target) {  //@15
+            return i; // Found!  //@16
         }
     }
 
@@ -59,7 +59,7 @@ export const searchingCpp: Record<string, CodeImplementation> = {
     int high = (int)array.size() - 1;
 
     while (low <= high && target >= array[low] && target <= array[high]) {
-        // Estimate position using interpolation formula
+        if (array[low] == array[high]) return low;
         int pos = low + (  //@7
             ((target - array[low]) * (high - low)) /
             (array[high] - array[low])

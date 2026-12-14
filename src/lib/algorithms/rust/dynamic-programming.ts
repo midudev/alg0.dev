@@ -4,13 +4,13 @@ import { annotated } from '@lib/code-languages'
 export const dynamicProgrammingRust: Record<string, CodeImplementation> = {
   'fibonacci-dp': annotated(`fn fibonacci(n: usize) -> Vec<u64> {  //@1
     let mut dp = vec![0; n + 1];
-    dp[1] = 1;
+    if n > 0 { dp[1] = 1; }
 
     for i in 2..=n {  //@5
         dp[i] = dp[i - 1] + dp[i - 2];
     }
 
-    dp  //@8
+    dp  //@9
 }`),
 
   knapsack:
@@ -31,7 +31,7 @@ export const dynamicProgrammingRust: Record<string, CodeImplementation> = {
         }
     }
 
-    dp[n][capacity]  //@20
+    dp[n][capacity]  //@19
 }`),
 
   lcs: annotated(`fn lcs(str1: &str, str2: &str) -> usize {  //@1
@@ -51,6 +51,6 @@ export const dynamicProgrammingRust: Record<string, CodeImplementation> = {
         }
     }
 
-    dp[m][n]  //@18
+    dp[m][n]  //@17
 }`),
 }

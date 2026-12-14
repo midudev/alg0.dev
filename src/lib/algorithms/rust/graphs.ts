@@ -21,7 +21,7 @@ export const graphsRust: Record<string, CodeImplementation> = {
         }
     }
 
-    result  //@19
+    result  //@20
 }`),
 
   dfs: annotated(`fn dfs(graph: &HashMap<i32, Vec<i32>>, start: i32) -> Vec<i32> {
@@ -39,7 +39,7 @@ fn explore(graph: &HashMap<i32, Vec<i32>>, node: i32,
 
     for &neighbor in &graph[&node] {  //@9
         if !visited.contains(&neighbor) {
-            explore(graph, neighbor, visited, result);  //@12
+            explore(graph, neighbor, visited, result);  //@11
         }
     }
 }`),
@@ -145,6 +145,6 @@ fn explore(graph: &HashMap<i32, Vec<i32>>, node: i32,
         }
     }
 
-    order  //@30
+    if order.len() == num_nodes { order } else { Vec::new() }  //@30
 }`),
 }

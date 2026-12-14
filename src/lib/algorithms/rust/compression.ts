@@ -1,8 +1,30 @@
 import type { CodeImplementation } from '@lib/types'
 import { annotated } from '@lib/code-languages'
 
+const huffmanHelper = `use std::collections::HashMap;
+
+fn build_huffman(labels: &[String], freq: &HashMap<String, usize>) -> HashMap<String, String> {
+    let mut groups = Vec::new();
+    let mut codes = HashMap::new();
+    for s in labels {
+        if codes.contains_key(s) { continue; }
+        groups.push((freq[s], vec![s.clone()]));
+        codes.insert(s.clone(), String::from(if freq.len() == 1 { "0" } else { "" }));
+    }
+    while groups.len() > 1 {
+        groups.sort_by_key(|g| g.0);
+        let (a, mut left) = groups.remove(0);
+        let (b, right) = groups.remove(0);
+        for s in &left { codes.get_mut(s).unwrap().insert(0, '0'); }
+        for s in &right { codes.get_mut(s).unwrap().insert(0, '1'); }
+        left.extend(right);
+        groups.push((a + b, left));
+    }
+    codes
+}`
+
 export const compressionRust: Record<string, CodeImplementation> = {
-  'run-length-encoding': annotated(`fn run_length_encode(text: &str) -> Vec<(char, usize)> {
+  'run-length-encoding': annotated(`fn run_length_encode(text: &str) -> Vec<(char, usize)> {  //@1
     let chars: Vec<char> = text.chars().collect();
     let mut tokens = Vec::new();  //@2
     let mut i = 0;  //@3
@@ -30,7 +52,7 @@ run_length_encode("AAABBBCCCCDAA");`),
     next: String,
 }
 
-fn lz77_compress(text: &str, window_size: usize) -> Vec<Lz77Token> {
+fn lz77_compress(text: &str, window_size: usize) -> Vec<Lz77Token> {  //@1
     let chars: Vec<char> = text.chars().collect();
     let mut tokens = Vec::new();  //@2
     let mut i = 0;  //@3
@@ -178,6 +200,8 @@ struct DeflateResult {
     bits: String,
 }
 
+${huffmanHelper}
+
 fn deflate_compress(text: &str, window_size: usize) -> DeflateResult {
     let chars: Vec<char> = text.chars().collect();
     let mut tokens = Vec::new();  //@4
@@ -223,7 +247,7 @@ fn deflate_compress(text: &str, window_size: usize) -> DeflateResult {
     for s in &symbols {
         *freq.entry(s.clone()).or_insert(0) += 1;  //@36
     }
-    let codes = build_huffman(&freq);  //@37
+    let codes = build_huffman(&symbols, &freq);  //@37
     let bits = symbols.iter().map(|s| codes[s].clone()).collect::<String>();  //@40
     DeflateResult { tokens, symbols, codes, bits }  //@41
 }
@@ -242,6 +266,16 @@ struct BrotliResult {
     commands: Vec<BrotliCommand>,
     codes: HashMap<String, String>,
     bits: String,
+}
+
+${huffmanHelper}
+
+fn cmd_label(c: &BrotliCommand) -> String {
+    match c.kind.as_str() {
+        "match" => format!("M{}@{}", c.length, c.offset),
+        "dict" => format!("D:{}", c.value),
+        _ => format!("L:{}", c.value),
+    }
 }
 
 fn brotli_compress(text: &str, dictionary: &[&str]) -> BrotliResult {
@@ -300,7 +334,7 @@ fn brotli_compress(text: &str, dictionary: &[&str]) -> BrotliResult {
     for s in &labels {
         *freq.entry(s.clone()).or_insert(0) += 1;  //@47
     }
-    let codes = build_huffman(&freq);  //@48
+    let codes = build_huffman(&labels, &freq);  //@48
     let bits = labels.iter().map(|s| codes[s].clone()).collect::<String>();  //@49
     BrotliResult { commands, codes, bits }  //@50
 }

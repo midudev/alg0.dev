@@ -18,7 +18,7 @@ export const divideAndConquerRust: Record<string, CodeImplementation> = {
 }
 
 hanoi(3, "A", "C", "B");  //@14`),
-  'binary-exponentiation': annotated(`fn bin_pow(base: i64, exp: i64) -> i64 {
+  'binary-exponentiation': annotated(`fn bin_pow(base: i64, exp: i64) -> i64 {  //@1
     if exp == 0 {
         return 1;  //@2
     }

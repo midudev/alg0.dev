@@ -44,9 +44,9 @@ export const searchingRust: Record<string, CodeImplementation> = {
     }
 
     // Linear search in the block
-    for i in prev..curr.min(n) {  //@12
-        if array[i] == target {  //@13
-            return Some(i); // Found!  //@14
+    for i in prev..curr.min(n) {  //@14
+        if array[i] == target {  //@15
+            return Some(i); // Found!  //@16
         }
     }
 
@@ -59,7 +59,7 @@ export const searchingRust: Record<string, CodeImplementation> = {
     let mut high: isize = array.len() as isize - 1;
 
     while low <= high && target >= array[low as usize] && target <= array[high as usize] {
-        // Estimate position using interpolation formula
+        if array[low as usize] == array[high as usize] { return Some(low as usize); }
         let pos = low + (  //@7
             ((target - array[low as usize]) as isize * (high - low)) /
             ((array[high as usize] - array[low as usize]) as isize)

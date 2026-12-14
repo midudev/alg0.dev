@@ -19,7 +19,7 @@ impl<T> Stack<T> {
         self.items.pop()
     }
 
-    fn peek(&self) -> Option<&T> {  //@11
+    fn peek(&self) -> Option<&T> {  //@13
         self.items.last()
     }
 
@@ -51,7 +51,7 @@ impl<T> Queue<T> {
         self.items.pop_front()
     }
 
-    fn front(&self) -> Option<&T> {  //@12
+    fn front(&self) -> Option<&T> {  //@15
         self.items.front()
     }
 
@@ -164,7 +164,7 @@ impl HashTable {
                 return;
             }
         }
-        bucket.push((key.to_string(), value));  //@20
+        bucket.push((key.to_string(), value));  //@19
     }
 
     fn get(&self, key: &str) -> Option<i32> {

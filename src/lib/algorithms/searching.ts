@@ -301,7 +301,7 @@ const jumpSearch: Algorithm = {
         `Target must be in block [${prev}..${endIdx}]. Starting linear search.`,
         `El objetivo debe estar en el bloque [${prev}..${endIdx}]. Iniciando búsqueda lineal.`,
       ),
-      codeLine: 12,
+      codeLine: 14,
       variables: { prev, end: Math.min(curr, n), target },
     })
 
@@ -316,7 +316,7 @@ const jumpSearch: Algorithm = {
           `Checking index ${i}: ${arr[i]} ${arr[i] === target ? '=' : '≠'} ${target}`,
           `Verificando índice ${i}: ${arr[i]} ${arr[i] === target ? '=' : '≠'} ${target}`,
         ),
-        codeLine: 13,
+        codeLine: 15,
         variables: { i, 'arr[i]': arr[i], target },
       })
 
@@ -330,7 +330,7 @@ const jumpSearch: Algorithm = {
             `Found ${target} at index ${i}!`,
             `¡${target} encontrado en índice ${i}!`,
           ),
-          codeLine: 14,
+          codeLine: 16,
           variables: { i, target, result: i },
         })
         return steps
@@ -364,7 +364,7 @@ const interpolationSearch: Algorithm = {
   let high = array.length - 1;
 
   while (low <= high && target >= array[low] && target <= array[high]) {
-    // Estimate position using interpolation formula
+    if (array[low] === array[high]) return low;
     const pos = low + Math.floor(
       ((target - array[low]) * (high - low)) /
       (array[high] - array[low])
@@ -405,7 +405,10 @@ const interpolationSearch: Algorithm = {
     let high = n - 1
 
     while (low <= high && target >= arr[low] && target <= arr[high]) {
-      const pos = low + Math.floor(((target - arr[low]) * (high - low)) / (arr[high] - arr[low]))
+      const pos =
+        arr[low] === arr[high]
+          ? low
+          : low + Math.floor(((target - arr[low]) * (high - low)) / (arr[high] - arr[low]))
 
       const rangeH: Record<number, HighlightType> = {}
       for (let i = low; i <= high; i++) rangeH[i] = 'searching'

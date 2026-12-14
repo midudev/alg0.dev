@@ -12,7 +12,7 @@ export const dataStructuresPython: Record<string, CodeImplementation> = {
     def pop(self):  #@8
         return self.items.pop()
 
-    def peek(self):  #@11
+    def peek(self):  #@13
         return self.items[-1]
 
     def is_empty(self):
@@ -22,17 +22,19 @@ export const dataStructuresPython: Record<string, CodeImplementation> = {
     def size(self):
         return len(self.items)`),
 
-  queue: annotated(`class Queue:  #@1
+  queue: annotated(`from collections import deque
+
+class Queue:  #@1
     def __init__(self):
-        self.items = []
+        self.items = deque()
 
     def enqueue(self, item):  #@4
         self.items.append(item)
 
     def dequeue(self):  #@8
-        return self.items.pop(0)
+        return self.items.popleft()
 
-    def front(self):  #@12
+    def front(self):  #@15
         return self.items[0]
 
     def is_empty(self):
@@ -109,7 +111,7 @@ class LinkedList:  #@8
             if entry['key'] == key:
                 entry['value'] = value
                 return
-        bucket.append({'key': key, 'value': value})  #@20
+        bucket.append({'key': key, 'value': value})  #@19
 
     def get(self, key):
         idx = self.hash(key)  #@23

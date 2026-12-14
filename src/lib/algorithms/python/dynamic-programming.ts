@@ -4,12 +4,13 @@ import { annotated } from '@lib/code-languages'
 export const dynamicProgrammingPython: Record<string, CodeImplementation> = {
   'fibonacci-dp': annotated(`def fibonacci(n):  #@1
     dp = [0] * (n + 1)
-    dp[1] = 1
+    if n > 0:
+        dp[1] = 1
 
     for i in range(2, n + 1):  #@5
         dp[i] = dp[i - 1] + dp[i - 2]
 
-    return dp  #@8`),
+    return dp  #@9`),
 
   knapsack: annotated(`def knapsack(weights, values, capacity):  #@1
     n = len(weights)
@@ -25,7 +26,7 @@ export const dynamicProgrammingPython: Record<string, CodeImplementation> = {
             else:
                 dp[i][w] = dp[i - 1][w]  #@14
 
-    return dp[n][capacity]  #@20`),
+    return dp[n][capacity]  #@19`),
 
   lcs: annotated(`def lcs(str1, str2):  #@1
     m = len(str1)
@@ -39,5 +40,5 @@ export const dynamicProgrammingPython: Record<string, CodeImplementation> = {
             else:
                 dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])  #@12
 
-    return dp[m][n]  #@18`),
+    return dp[m][n]  #@17`),
 }

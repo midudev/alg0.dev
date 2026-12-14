@@ -174,6 +174,7 @@ sieveOfEratosthenes(30);`,
 
     steps.push({
       matrix: {
+        layout: 'sieve',
         rows: ROWS,
         cols: COLS,
         values,
@@ -194,6 +195,7 @@ sieveOfEratosthenes(30);`,
 
       steps.push({
         matrix: {
+          layout: 'sieve',
           rows: ROWS,
           cols: COLS,
           values,
@@ -211,6 +213,7 @@ sieveOfEratosthenes(30);`,
       for (let j = i * i; j <= N; j += i) {
         steps.push({
           matrix: {
+            layout: 'sieve',
             rows: ROWS,
             cols: COLS,
             values,
@@ -239,6 +242,7 @@ sieveOfEratosthenes(30);`,
 
     steps.push({
       matrix: {
+        layout: 'sieve',
         rows: ROWS,
         cols: COLS,
         values,
@@ -249,7 +253,7 @@ sieveOfEratosthenes(30);`,
         `Done. Primes ≤ ${N}: ${primes.join(', ')} (${primes.length} primes).`,
         `Listo. Primos ≤ ${N}: ${primes.join(', ')} (${primes.length} primos).`,
       ),
-      codeLine: 12,
+      codeLine: 13,
       variables: { count: primes.length, primes: primes.join(',') },
       consoleOutput: [`[${primes.join(', ')}]`],
     })

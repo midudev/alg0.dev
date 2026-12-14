@@ -77,11 +77,11 @@ vector<int> mergeSort(vector<int> arr) {
 
     while (left < right) {
         int total = arr[left] + arr[right];
-        if (total == target) {  //@7
+        if (total == target) {  //@8
             return make_pair(left, right);
-        } else if (total < target) {  //@9
+        } else if (total < target) {  //@10
             left++;   // need bigger sum
-        } else {  //@11
+        } else {  //@12
             right--;  // need smaller sum
         }
     }
@@ -97,8 +97,8 @@ vector<int> mergeSort(vector<int> arr) {
             seen.erase(s[start]);
             start++;  //@8
         }
-        seen.insert(s[end]);  //@9
-        if (end - start + 1 > best) {  //@10
+        seen.insert(s[end]);  //@10
+        if (end - start + 1 > best) {  //@12
             best = end - start + 1;
             bestStart = start;
         }
@@ -186,7 +186,7 @@ optional<vector<int>> greedyCoinChange(vector<int> coins, int amount) {  //@2
             amount -= coin;
         }
     }
-    return amount == 0 ? optional(result) : nullopt;  //@10
+    return amount == 0 ? optional(result) : nullopt;  //@11
 }
 
 // DP: find the optimal solution
@@ -203,6 +203,7 @@ vector<int> dpCoinChange(const vector<int>& coins, int amount) {
         }
     }
     // Reconstruct solution
+    if (amount > 0 && used[amount] == -1) return {};
     vector<int> result;
     int rem = amount;
     while (rem > 0) {

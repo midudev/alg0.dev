@@ -53,7 +53,7 @@ const huffmanCoding: Algorithm = {
     assign(node.left, code + '0');
     assign(node.right, code + '1');
   }
-  assign(root, '');
+  if (root) assign(root, '');
 
   // 5. Encode the text using the generated codes
   const encoded = [...text].map((ch) => codes[ch]).join('');
@@ -1151,6 +1151,28 @@ function huffmanCodesFor(freq: Map<string, number>): Map<string, string> {
   return codes
 }
 
+// Include the helper in both examples so copying either program works on its own.
+const huffmanHelper = `function buildHuffman(freq) {
+  const trees = Object.entries(freq).map(([symbol, count]) => ({ symbol, count }));
+  while (trees.length > 1) {
+    trees.sort((a, b) => a.count - b.count);
+    const [left, right] = trees.splice(0, 2);
+    trees.push({ count: left.count + right.count, left, right });
+  }
+
+  const codes = {};
+  function visit(node, prefix) {
+    if (node.symbol !== undefined) {
+      codes[node.symbol] = prefix || '0';
+      return;
+    }
+    visit(node.left, prefix + '0');
+    visit(node.right, prefix + '1');
+  }
+  if (trees.length) visit(trees[0], '');
+  return codes;
+}`
+
 const deflate: Algorithm = {
   id: 'deflate',
   name: 'DEFLATE',
@@ -1199,6 +1221,8 @@ function deflateCompress(text, windowSize = 6) {
   const bits = symbols.map((s) => codes[s]).join('');
   return { tokens, symbols, codes, bits };
 }
+
+${huffmanHelper}
 
 deflateCompress('aacaacabcaba');`,
 
@@ -1516,22 +1540,22 @@ deflateCompress('aacaacabcaba');`,
           deflateBits,
           savingPct,
         },
-        operation: d(locale, 'Done · gzip engine', 'Listo · motor gzip'),
+        operation: d(locale, 'Huffman payload only', 'Solo datos Huffman'),
       }),
       description: d(
         locale,
-        `DEFLATE done: ${originalBits} → ${deflateBits} bits (~${savingPct}% smaller). Real gzip wraps this stream with a header and CRC; ZIP and PNG use the same idea. See also the dedicated LZ77 and Huffman pages.`,
-        `DEFLATE listo: ${originalBits} → ${deflateBits} bits (~${savingPct}% más chico). gzip real envuelve este flujo con cabecera y CRC; ZIP y PNG usan la misma idea. Ver también las páginas de LZ77 y Huffman.`,
+        `Simplified DEFLATE. The Huffman payload uses ${deflateBits} bits for ${originalBits} input bits. This excludes the codebook and headers. Actual file sizes vary.`,
+        `DEFLATE simplificado. Los códigos Huffman ocupan ${deflateBits} bits para ${originalBits} bits de entrada. Faltan la tabla de códigos y las cabeceras. El tamaño real del archivo varía.`,
       ),
       codeLine: 41,
       variables: {
         originalBits,
         deflateBits,
-        saving: `${savingPct}%`,
+        payloadOnly: true,
       },
       consoleOutput: [
         `symbols: ${symbols.map((s) => s.label).join(' ')}`,
-        `${originalBits} bits ASCII → ${deflateBits} bits DEFLATE (${savingPct}% smaller)`,
+        `Huffman payload = ${deflateBits} bits`,
       ],
     })
 
@@ -1600,6 +1624,13 @@ function brotliCompress(text, dictionary) {
   const bits = labels.map((s) => codes[s]).join('');
   return { commands, codes, bits };
 }
+
+function cmdLabel(cmd) {
+  if (cmd.type === 'match') return 'M' + cmd.length + '@' + cmd.offset;
+  return (cmd.type === 'dict' ? 'D:' : 'L:') + cmd.value;
+}
+
+${huffmanHelper}
 
 brotliCompress(
   'https://www.example.com/https://www.example.com/x',
@@ -1926,19 +1957,19 @@ brotliCompress(
       }),
       description: d(
         locale,
-        `Brotli-style pipeline: ${originalBits} → ${brotliBits} bits (~${savingPct}% smaller). Dictionary hits (${dictHits}) are why Brotli often beats gzip on HTML/CSS/JS — shared knowledge of the web, not just of this file. Used in HTTP Content-Encoding: br.`,
-        `Pipeline estilo Brotli: ${originalBits} → ${brotliBits} bits (~${savingPct}% más chico). Los aciertos de diccionario (${dictHits}) explican por qué Brotli suele ganar a gzip en HTML/CSS/JS: conocimiento compartido de la web, no solo de este archivo. Usado en HTTP Content-Encoding: br.`,
+        `Simplified Brotli. The Huffman payload uses ${brotliBits} bits for ${originalBits} input bits. This excludes the codebook and headers. Actual file sizes vary.`,
+        `Brotli simplificado. Los códigos Huffman ocupan ${brotliBits} bits para ${originalBits} bits de entrada. Faltan la tabla de códigos y las cabeceras. El tamaño real del archivo varía.`,
       ),
       codeLine: 50,
       variables: {
         originalBits,
         brotliBits,
-        saving: `${savingPct}%`,
+        payloadOnly: true,
         dictHits,
       },
       consoleOutput: [
         `commands: ${labels.join(' ')}`,
-        `${originalBits} bits → ${brotliBits} bits (${savingPct}% smaller)`,
+        `Huffman payload = ${brotliBits} bits`,
         `dict=${dictHits} lz=${lzHits} lit=${literals}`,
       ],
     })

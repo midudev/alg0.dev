@@ -82,11 +82,11 @@ fn merge_sort(arr: &[i32]) -> Vec<i32> {
 
     while left < right {
         let total = arr[left] + arr[right];
-        if total == target {  //@7
+        if total == target {  //@8
             return Some((left, right));
-        } else if total < target {  //@9
+        } else if total < target {  //@10
             left += 1;  // need bigger sum
-        } else {  //@11
+        } else {  //@12
             right -= 1; // need smaller sum
         }
     }
@@ -103,8 +103,8 @@ fn merge_sort(arr: &[i32]) -> Vec<i32> {
             seen.remove(&chars[start]);
             start += 1;  //@8
         }
-        seen.insert(chars[end]);  //@9
-        if end - start + 1 > best {  //@10
+        seen.insert(chars[end]);  //@10
+        if end - start + 1 > best {  //@12
             best = end - start + 1;
             best_start = start;
         }
@@ -200,7 +200,7 @@ fn greedy_coin_change(coins: &[usize], mut amount: usize) -> Option<Vec<usize>> 
             amount -= coin;
         }
     }
-    if amount == 0 { Some(result) } else { None }  //@10
+    if amount == 0 { Some(result) } else { None }  //@11
 }
 
 // DP: find the optimal solution
@@ -217,6 +217,7 @@ fn dp_coin_change(coins: &[usize], amount: usize) -> Vec<usize> {
         }
     }
     // Reconstruct solution
+    if amount > 0 && used[amount].is_none() { return Vec::new(); }
     let mut result = Vec::new();
     let mut rem = amount;
     while let Some(coin) = used[rem] {

@@ -52,6 +52,7 @@ hanoi(3, 'A', 'C', 'B');`,
 
     steps.push({
       matrix: {
+        layout: 'hanoi',
         rows: numDisks,
         cols: 3,
         values: pegsToMatrix(),
@@ -93,6 +94,7 @@ hanoi(3, 'A', 'C', 'B');`,
 
       steps.push({
         matrix: {
+          layout: 'hanoi',
           rows: numDisks,
           cols: 3,
           values: pegsToMatrix(),
@@ -118,6 +120,7 @@ hanoi(3, 'A', 'C', 'B');`,
     }
     steps.push({
       matrix: {
+        layout: 'hanoi',
         rows: numDisks,
         cols: 3,
         values: pegsToMatrix(),

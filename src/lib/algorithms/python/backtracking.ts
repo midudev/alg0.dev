@@ -28,9 +28,9 @@ export const backtrackingPython: Record<string, CodeImplementation> = {
         if row == n:
             return True
 
-        for col in range(n):  #@20
-            if is_safe(row, col):  #@21
-                board[row][col] = 'Q'  #@22
+        for col in range(n):  #@21
+            if is_safe(row, col):  #@22
+                board[row][col] = 'Q'  #@23
                 if solve(row + 1):
                     return True
                 board[row][col] = '.'  # Backtrack
@@ -38,7 +38,7 @@ export const backtrackingPython: Record<string, CodeImplementation> = {
         return False
 
     solve(0)
-    return board  #@29`),
+    return board  #@33`),
 
   'sudoku-solver': annotated(`def solve_sudoku(board):  #@1
     def is_valid(row, col, num):
@@ -95,7 +95,7 @@ export const backtrackingPython: Record<string, CodeImplementation> = {
             while curr:
                 path.insert(0, curr)
                 curr = parent[curr[0]][curr[1]]
-            return path  #@22
+            return path  #@24
 
         for dr, dc in dirs:
             nr, nc = r + dr, c + dc

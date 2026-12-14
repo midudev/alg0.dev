@@ -37,9 +37,9 @@ export const searchingPython: Record<string, CodeImplementation> = {
         curr += jump
 
     # Linear search in the block
-    for i in range(prev, min(curr, n)):  #@12
-        if array[i] == target:  #@13
-            return i  # Found!  #@14
+    for i in range(prev, min(curr, n)):  #@14
+        if array[i] == target:  #@15
+            return i  # Found!  #@16
 
     return -1  # Not found`),
 
@@ -48,7 +48,7 @@ export const searchingPython: Record<string, CodeImplementation> = {
     high = len(array) - 1
 
     while low <= high and array[low] <= target <= array[high]:
-        # Estimate position using interpolation formula
+        if array[low] == array[high]: return low
         pos = low + (  #@7
             ((target - array[low]) * (high - low)) //
             (array[high] - array[low])

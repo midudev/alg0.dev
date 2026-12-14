@@ -21,7 +21,7 @@ gcd(48, 36)`),
             for j in range(i * i, n + 1, i):  #@7
                 is_prime[j] = False
 
-    return [i for i, p in enumerate(is_prime) if p]  #@12
+    return [i for i, p in enumerate(is_prime) if p]  #@13
 
 
 sieve_of_eratosthenes(30)`),

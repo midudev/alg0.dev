@@ -6,12 +6,15 @@ export const sortingPython: Record<string, CodeImplementation> = {
     n = len(array)
 
     for i in range(n - 1):
+        swapped = False
         for j in range(n - i - 1):
-            if array[j] > array[j + 1]:  #@5
-                # Swap adjacent elements
-                array[j], array[j + 1] = array[j + 1], array[j]  #@7
+            if array[j] > array[j + 1]:  #@7
+                swapped = True
+                array[j], array[j + 1] = array[j + 1], array[j]  #@9
+        if not swapped:
+            break
 
-    return array  #@12`),
+    return array  #@15`),
 
   'selection-sort': annotated(`def selection_sort(array):  #@1
     n = len(array)
@@ -26,22 +29,22 @@ export const sortingPython: Record<string, CodeImplementation> = {
         if min_index != i:
             array[i], array[min_index] = array[min_index], array[i]  #@13
 
-    return array  #@17`),
+    return array  #@18`),
 
   'insertion-sort': annotated(`def insertion_sort(array):  #@1
     n = len(array)
 
     for i in range(1, n):
-        key = array[i]  #@4
+        key = array[i]  #@5
         j = i - 1
 
-        while j >= 0 and array[j] > key:  #@7
-            array[j + 1] = array[j]  #@8
+        while j >= 0 and array[j] > key:  #@8
+            array[j + 1] = array[j]  #@9
             j -= 1
 
-        array[j + 1] = key  #@11
+        array[j + 1] = key  #@13
 
-    return array  #@15`),
+    return array  #@16`),
 
   'quick-sort': annotated(`def quick_sort(arr, low=0, high=None):  #@1
     if high is None:
@@ -52,19 +55,19 @@ export const sortingPython: Record<string, CodeImplementation> = {
         quick_sort(arr, low, pivot_idx - 1)
         quick_sort(arr, pivot_idx + 1, high)
 
-    return arr  #@6
+    return arr  #@7
 
 
 def partition(arr, low, high):
-    pivot = arr[high]  #@10
+    pivot = arr[high]  #@11
     i = low - 1
 
     for j in range(low, high):
-        if arr[j] <= pivot:  #@14
+        if arr[j] <= pivot:  #@15
             i += 1
-            arr[i], arr[j] = arr[j], arr[i]  #@16
+            arr[i], arr[j] = arr[j], arr[i]  #@17
 
-    arr[i + 1], arr[high] = arr[high], arr[i + 1]  #@20
+    arr[i + 1], arr[high] = arr[high], arr[i + 1]  #@21
     return i + 1`),
 
   'merge-sort': annotated(`def merge_sort(arr, start=0, end=None):  #@1
@@ -139,18 +142,18 @@ def heapify(array, size, root):
 
     # Count occurrences
     for i in range(len(array)):
-        count[array[i]] += 1  #@8
+        count[array[i]] += 1  #@9
 
     # Cumulative count
-    for i in range(1, max_value + 1):  #@12
+    for i in range(1, max_value + 1):  #@13
         count[i] += count[i - 1]
 
     # Build output (reverse for stability)
     for i in range(len(array) - 1, -1, -1):  #@14
-        output[count[array[i]] - 1] = array[i]  #@18
+        output[count[array[i]] - 1] = array[i]  #@19
         count[array[i]] -= 1
 
-    return output  #@22`),
+    return output  #@23`),
 
   'radix-sort': annotated(`def radix_sort(array):  #@1
     max_value = max(array)
@@ -198,11 +201,11 @@ def counting_sort_by_digit(array, exp):
 
             array[j] = temp  #@14
 
-        gap //= 2  #@16
+        gap //= 2  #@5
 
     return array  #@18`),
 
-  'bucket-sort': annotated(`def bucket_sort(array, bucket_size=5):  #@1
+  'bucket-sort': annotated(`def bucket_sort(array, bucket_size=20):  #@1
     if len(array) == 0:
         return array
 
@@ -229,9 +232,9 @@ def counting_sort_by_digit(array, exp):
     # 4. Sort buckets and concatenate
     array.clear()
     for i in range(len(buckets)):
-        insertion_sort(buckets[i])  #@27
+        buckets[i].sort()  #@27
         for j in range(len(buckets[i])):
-            array.append(buckets[i][j])  #@29
+            array.append(buckets[i][j])  #@29,34
 
     return array`),
 }

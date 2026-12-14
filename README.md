@@ -27,7 +27,7 @@ A free, interactive web tool to learn algorithms through animated step-by-step v
 - **Variable tracking** — see the state of every variable in real time
 - **Contextual explanation** — understand the _why_ behind each operation
 
-## 40+ algorithms across 8 categories
+## 51 algorithms across 10 categories
 
 <table>
 <tr>
@@ -42,7 +42,7 @@ Bubble Sort · Selection Sort · Insertion Sort · Quick Sort · Merge Sort · H
 
 ### Data Structures
 
-Stack · Queue · Linked List · Hash Table · Binary Search Tree · Heap
+Stack · Queue · Linked List · Hash Table · Binary Search Tree · Heap · Trie · LRU Cache
 
 </td>
 <td width="25%" valign="top">
@@ -92,6 +92,18 @@ Big O · Recursion · Two Pointers · Sliding Window · Prefix Sum Array · Memo
 </tr>
 </table>
 
+### Math
+
+Euclidean Algorithm · Sieve of Eratosthenes
+
+### Compression
+
+Run-Length Encoding · LZ77 · LZW · Huffman Coding · DEFLATE · Brotli
+
+## Checking the examples
+
+Run `pnpm check:algorithms` with Bun installed to check both locales, the five code listings and the JavaScript examples against their visualizations. Run `pnpm build && node scripts/check-site.mjs` to validate the generated pages.
+
 ## Keyboard shortcuts
 
 |   Key   | Action          |
@@ -110,7 +122,7 @@ Plus: speed control (5 levels), skip to start/end, and resizable panels.
 - **Bilingual** — available in English and Spanish
 - **Responsive** — works on mobile, tablet and desktop
 - **Accessible** — keyboard navigation, screen reader support, respects `prefers-reduced-motion`
-- **Built-in code editor** — Monaco Editor with syntax highlighting and custom dark theme
+- **Code viewer** — follow highlighted lines in JavaScript, Python, Java, C++ and Rust
 - **No sign-up** — open your browser and start learning
 
 ## Stack

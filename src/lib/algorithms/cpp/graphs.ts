@@ -23,7 +23,7 @@ export const graphsCpp: Record<string, CodeImplementation> = {
         }
     }
 
-    return result;  //@19
+    return result;  //@20
 }`),
 
   dfs: annotated(`vector<int> dfs(map<int, vector<int>>& graph, int start) {
@@ -41,7 +41,7 @@ void explore(map<int, vector<int>>& graph, int node,
 
     for (int neighbor : graph[node]) {  //@9
         if (!visited.count(neighbor)) {
-            explore(graph, neighbor, visited, result);  //@12
+            explore(graph, neighbor, visited, result);  //@11
         }
     }
 }`),
@@ -138,6 +138,6 @@ void explore(map<int, vector<int>>& graph, int node,
         }
     }
 
-    return order;  //@30
+    return order.size() == numNodes ? order : vector<int>{};  //@30
 }`),
 }

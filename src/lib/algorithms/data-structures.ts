@@ -443,7 +443,7 @@ export const hashTable: Algorithm = {
         `set("fish", 8): hash("fish") = ${fishH}. Collision with "dog"! Both go in the same bucket using chaining.`,
         `set("fish", 8): hash("fish") = ${fishH}. ¡Colisión con "dog"! Ambos van al mismo bucket usando encadenamiento.`,
       ),
-      codeLine: 20,
+      codeLine: 19,
       variables: { key: 'fish', hash: fishH, collision: true },
     })
 
@@ -469,7 +469,7 @@ export const hashTable: Algorithm = {
         `set("bee", 2): hash("bee") = ${beeH}. Another collision! Bucket ${beeH} now has a chain of 3 entries.`,
         `set("bee", 2): hash("bee") = ${beeH}. ¡Otra colisión! Bucket ${beeH} ahora tiene una cadena de 3 entradas.`,
       ),
-      codeLine: 20,
+      codeLine: 19,
       variables: { key: 'bee', hash: beeH, chainLength: 3 },
     })
 

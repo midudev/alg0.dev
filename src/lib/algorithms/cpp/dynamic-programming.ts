@@ -4,13 +4,13 @@ import { annotated } from '@lib/code-languages'
 export const dynamicProgrammingCpp: Record<string, CodeImplementation> = {
   'fibonacci-dp': annotated(`vector<int> fibonacci(int n) {  //@1
     vector<int> dp(n + 1, 0);
-    dp[1] = 1;
+    if (n > 0) dp[1] = 1;
 
     for (int i = 2; i <= n; i++) {  //@5
         dp[i] = dp[i - 1] + dp[i - 2];
     }
 
-    return dp;  //@8
+    return dp;  //@9
 }`),
 
   knapsack:
@@ -31,7 +31,7 @@ export const dynamicProgrammingCpp: Record<string, CodeImplementation> = {
         }
     }
 
-    return dp[n][capacity];  //@20
+    return dp[n][capacity];  //@19
 }`),
 
   lcs: annotated(`int lcs(const string& str1, const string& str2) {  //@1
@@ -49,6 +49,6 @@ export const dynamicProgrammingCpp: Record<string, CodeImplementation> = {
         }
     }
 
-    return dp[m][n];  //@18
+    return dp[m][n];  //@17
 }`),
 }

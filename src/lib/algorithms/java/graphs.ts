@@ -22,7 +22,7 @@ export const graphsJava: Record<string, CodeImplementation> = {
         }
     }
 
-    return result;  //@19
+    return result;  //@20
 }`),
 
   dfs: annotated(`List<Integer> dfs(Map<Integer, List<Integer>> graph, int start) {
@@ -40,7 +40,7 @@ void explore(Map<Integer, List<Integer>> graph, int node,
 
     for (int neighbor : graph.get(node)) {  //@9
         if (!visited.contains(neighbor)) {
-            explore(graph, neighbor, visited, result);  //@12
+            explore(graph, neighbor, visited, result);  //@11
         }
     }
 }`),
@@ -140,6 +140,6 @@ void explore(Map<Integer, List<Integer>> graph, int node,
         }
     }
 
-    return order;  //@30
+    return order.size() == numNodes ? order : null;  //@30
 }`),
 }

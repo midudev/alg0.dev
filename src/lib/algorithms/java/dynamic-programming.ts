@@ -4,13 +4,13 @@ import { annotated } from '@lib/code-languages'
 export const dynamicProgrammingJava: Record<string, CodeImplementation> = {
   'fibonacci-dp': annotated(`int[] fibonacci(int n) {  //@1
     int[] dp = new int[n + 1];
-    dp[1] = 1;
+    if (n > 0) dp[1] = 1;
 
     for (int i = 2; i <= n; i++) {  //@5
         dp[i] = dp[i - 1] + dp[i - 2];
     }
 
-    return dp;  //@8
+    return dp;  //@9
 }`),
 
   knapsack: annotated(`int knapsack(int[] weights, int[] values, int capacity) {  //@1
@@ -30,7 +30,7 @@ export const dynamicProgrammingJava: Record<string, CodeImplementation> = {
         }
     }
 
-    return dp[n][capacity];  //@20
+    return dp[n][capacity];  //@19
 }`),
 
   lcs: annotated(`int lcs(String str1, String str2) {  //@1
@@ -48,6 +48,6 @@ export const dynamicProgrammingJava: Record<string, CodeImplementation> = {
         }
     }
 
-    return dp[m][n];  //@18
+    return dp[m][n];  //@17
 }`),
 }

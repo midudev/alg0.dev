@@ -75,11 +75,12 @@ function mergeSort(arr) {
 
 function merge(left, right) {
   const result = [];
-  while (left.length && right.length) {
-    if (left[0] < right[0]) result.push(left.shift());
-    else result.push(right.shift());
+  let i = 0, j = 0;
+  while (i < left.length && j < right.length) {
+    if (left[i] <= right[j]) result.push(left[i++]);
+    else result.push(right[j++]);
   }
-  return [...result, ...left, ...right];
+  return result.concat(left.slice(i), right.slice(j));
 }`,
 
   generateSteps(locale = 'en') {
@@ -457,7 +458,7 @@ export const recursion: Algorithm = {
     steps.push({
       concept: {
         type: 'callStack',
-        frames: [{ label: 'factorial(5)', detail: '5 × 24 = 120', state: 'resolved' }],
+        frames: [],
       },
       description: d(
         locale,
@@ -651,10 +652,10 @@ export const stack: Algorithm = {
       },
       description: d(
         locale,
-        'peek() → 20. View the top without removing it. All operations are O(1)!',
-        'peek() → 20. Ver el tope sin eliminarlo. ¡Todas las operaciones son O(1)!',
+        'peek() → 20. View the top without removing it. Push takes O(1) amortized time, pop and peek take O(1).',
+        'peek() → 20. Ver el tope sin eliminarlo. Push cuesta O(1) amortizado. Pop y peek cuestan O(1).',
       ),
-      codeLine: 11,
+      codeLine: 13,
       variables: { operation: 'peek()', top: 20, size: 2, complexity: 'O(1)' },
     })
 
@@ -673,26 +674,29 @@ export const queue: Algorithm = {
   difficulty: 'easy',
   visualization: 'concept',
   code: `class Queue {
-  constructor() { this.items = []; }
+  constructor() { this.items = new Map(); this.head = 0; this.tail = 0; }
 
   enqueue(item) {
-    this.items.push(item);
+    this.items.set(this.tail++, item);
   }
 
   dequeue() {
-    return this.items.shift();
+    if (this.isEmpty()) return undefined;
+    const value = this.items.get(this.head);
+    this.items.delete(this.head++);
+    return value;
   }
 
   front() {
-    return this.items[0];
+    return this.items.get(this.head);
   }
 
   isEmpty() {
-    return this.items.length === 0;
+    return this.items.size === 0;
   }
 
   get size() {
-    return this.items.length;
+    return this.items.size;
   }
 }`,
 
@@ -839,10 +843,10 @@ export const queue: Algorithm = {
       },
       description: d(
         locale,
-        'front() → 30. View the front without removing it. All operations are O(1)!',
-        'front() → 30. Ver el frente sin eliminarlo. ¡Todas las operaciones son O(1)!',
+        'front() → 30. View the front without removing it. Queue operations take O(1) on average.',
+        'front() → 30. Ver el frente sin eliminarlo. Las operaciones cuestan O(1) de media.',
       ),
-      codeLine: 12,
+      codeLine: 15,
       variables: { operation: 'front()', front: 30, size: 2, complexity: 'O(1)' },
     })
 
@@ -917,7 +921,7 @@ export const twoPointers: Algorithm = {
         '1 + 15 = 16 > 14. Sum is too big → move right pointer left to try a smaller value.',
         '1 + 15 = 16 > 14. La suma es muy grande → mover right a la izquierda para un valor menor.',
       ),
-      codeLine: 11,
+      codeLine: 12,
       variables: { 'arr[L]': 1, 'arr[R]': 15, sum: 16, vs: '> 14' },
     })
 
@@ -936,7 +940,7 @@ export const twoPointers: Algorithm = {
         '1 + 12 = 13 < 14. Sum is too small → move left pointer right to try a bigger value.',
         '1 + 12 = 13 < 14. La suma es muy pequeña → mover left a la derecha para un valor mayor.',
       ),
-      codeLine: 9,
+      codeLine: 10,
       variables: { 'arr[L]': 1, 'arr[R]': 12, sum: 13, vs: '< 14' },
     })
 
@@ -955,7 +959,7 @@ export const twoPointers: Algorithm = {
         '3 + 12 = 15 > 14. Still too big → move right pointer left.',
         '3 + 12 = 15 > 14. Aún muy grande → mover right a la izquierda.',
       ),
-      codeLine: 11,
+      codeLine: 12,
       variables: { 'arr[L]': 3, 'arr[R]': 12, sum: 15, vs: '> 14' },
     })
 
@@ -974,7 +978,7 @@ export const twoPointers: Algorithm = {
         '3 + 9 = 12 < 14. Too small → move left pointer right.',
         '3 + 9 = 12 < 14. Muy pequeña → mover left a la derecha.',
       ),
-      codeLine: 9,
+      codeLine: 10,
       variables: { 'arr[L]': 3, 'arr[R]': 9, sum: 12, vs: '< 14' },
     })
 
@@ -997,7 +1001,7 @@ export const twoPointers: Algorithm = {
         '5 + 9 = 14 ✓ Found! Only 5 checks instead of 21 brute-force pairs. O(n) vs O(n²).',
         '5 + 9 = 14 ✓ ¡Encontrado! Solo 5 comprobaciones en lugar de 21 pares por fuerza bruta. O(n) vs O(n²).',
       ),
-      codeLine: 7,
+      codeLine: 8,
       variables: { 'arr[L]': 5, 'arr[R]': 9, sum: 14, result: '[2, 4]' },
     })
 
@@ -1102,7 +1106,7 @@ export const slidingWindow: Algorithm = {
         '"b" is new. Window = "ab", best = 2.',
         '"b" es nuevo. Ventana = "ab", mejor = 2.',
       ),
-      codeLine: 9,
+      codeLine: 10,
       variables: { window: 'ab', best: 2 },
     })
 
@@ -1121,7 +1125,7 @@ export const slidingWindow: Algorithm = {
         '"c" is new. Window = "abc", best = 3!',
         '"c" es nuevo. Ventana = "abc", ¡mejor = 3!',
       ),
-      codeLine: 10,
+      codeLine: 12,
       variables: { window: 'abc', best: 3 },
     })
 
@@ -1178,7 +1182,7 @@ export const slidingWindow: Algorithm = {
         '"a" is new. Window = "cba", length 3 = best.',
         '"a" es nuevo. Ventana = "cba", longitud 3 = mejor.',
       ),
-      codeLine: 9,
+      codeLine: 10,
       variables: { window: 'cba', best: 3 },
     })
 
@@ -1197,7 +1201,7 @@ export const slidingWindow: Algorithm = {
         '"d" is new. Window = "cbad", length 4 — new best! Done. O(n) time, just one pass.',
         '"d" es nuevo. Ventana = "cbad", longitud 4 — ¡nuevo mejor! Fin. Tiempo O(n), una sola pasada.',
       ),
-      codeLine: 10,
+      codeLine: 12,
       variables: { window: 'cbad', best: 4, complexity: 'O(n)' },
     })
 
@@ -1539,7 +1543,7 @@ function fib(n) {
 // With memoization — O(n) time!
 function fibMemo(n, memo = {}) {
   if (n in memo) return memo[n]; // cache hit!
-  if (n <= 1) return n;
+  if (n <= 1) return (memo[n] = n);
   memo[n] = fibMemo(n - 1, memo)
            + fibMemo(n - 2, memo);
   return memo[n];
@@ -1579,11 +1583,11 @@ function fibMemo(n, memo = {}) {
       },
       description: d(
         locale,
-        'Computing fib(7) with memoization. The table stores results. Without memo: 41 calls. With memo: just 8!',
-        'Calculando fib(7) con memoización. La tabla almacena resultados. Sin memo: 41 llamadas. ¡Con memo: solo 8!',
+        'Computing fib(7) with memoization. The table stores results. Without memo: 41 calls. With memo: 13 calls for 8 distinct inputs.',
+        'Calculando fib(7) con memoización. La tabla almacena resultados. Sin memo: 41 llamadas. Con memo hay 13 llamadas para 8 entradas distintas.',
       ),
       codeLine: 8,
-      variables: { 'without memo': '41 calls (2^n)', 'with memo': '8 calls (n)' },
+      variables: { 'without memo': '41 calls (2^n)', 'with memo': '13 calls (linear)' },
     })
 
     steps.push({
@@ -1681,13 +1685,13 @@ function fibMemo(n, memo = {}) {
     steps.push({
       concept: {
         type: 'memoTable',
-        entries: mkEntries(7, 7, [6, 5]),
+        entries: mkEntries(7, undefined, [6, 5]),
         currentCall: 'fib(7) = fib(6) + fib(5) = 8 + 5 = 13',
       },
       description: d(
         locale,
-        'fib(7) = 13. Done! O(n) with memo vs O(2^n) without. 8 calls vs 41!',
-        'fib(7) = 13. ¡Listo! O(n) con memo vs O(2^n) sin ella. ¡8 llamadas vs 41!',
+        'fib(7) = 13. Done! O(n) with memo vs O(2^n) without. 13 calls vs 41, with 8 distinct inputs.',
+        'fib(7) = 13. ¡Listo! O(n) con memo vs O(2^n) sin ella. 13 llamadas frente a 41, con 8 entradas distintas.',
       ),
       codeLine: 11,
       variables: { result: 13, 'with memo': 'O(n)', without: 'O(2^n)' },
@@ -1733,7 +1737,7 @@ function dpCoinChange(coins, amount) {
       }
     }
   }
-  // Reconstruct solution
+  if (dp[amount] === Infinity) return null;
   const result = [];
   let rem = amount;
   while (rem > 0) { result.push(used[rem]); rem -= used[rem]; }
@@ -1816,7 +1820,7 @@ function dpCoinChange(coins, amount) {
         "Greedy result: [6, 1, 1] = 3 coins. But is this optimal? Let's try DP...",
         'Resultado Greedy: [6, 1, 1] = 3 monedas. ¿Pero es óptimo? Probemos DP...',
       ),
-      codeLine: 10,
+      codeLine: 11,
       variables: { result: '[6, 1, 1]', totalCoins: 3 },
     })
 

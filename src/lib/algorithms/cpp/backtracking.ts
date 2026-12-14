@@ -6,7 +6,7 @@ export const backtrackingCpp: Record<string, CodeImplementation> = {
     vector<vector<char>> board(n, vector<char>(n, '.'));
 
     solve(board, 0, n);
-    return board;  //@29
+    return board;  //@33
 }
 
 bool isSafe(vector<vector<char>>& board, int row, int col, int n) {
@@ -28,9 +28,9 @@ bool isSafe(vector<vector<char>>& board, int row, int col, int n) {
 bool solve(vector<vector<char>>& board, int row, int n) {
     if (row == n) return true;
 
-    for (int col = 0; col < n; col++) {  //@20
-        if (isSafe(board, row, col, n)) {  //@21
-            board[row][col] = 'Q';  //@22
+    for (int col = 0; col < n; col++) {  //@21
+        if (isSafe(board, row, col, n)) {  //@22
+            board[row][col] = 'Q';  //@23
             if (solve(board, row + 1, n)) return true;
             board[row][col] = '.'; // Backtrack
         }
@@ -109,7 +109,7 @@ bool solve(vector<vector<int>>& board) {
                 path.insert(path.begin(), curr);
                 curr = parent[curr.first][curr.second];
             }
-            return path;  //@22
+            return path;  //@24
         }
 
         for (auto& d : dirs) {

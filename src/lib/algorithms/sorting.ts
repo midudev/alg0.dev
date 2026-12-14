@@ -14,12 +14,14 @@ const bubbleSort: Algorithm = {
   const n = array.length;
 
   for (let i = 0; i < n - 1; i++) {
+    let swapped = false;
     for (let j = 0; j < n - i - 1; j++) {
       if (array[j] > array[j + 1]) {
-        // Swap adjacent elements
+        swapped = true;
         [array[j], array[j + 1]] = [array[j + 1], array[j]];
       }
     }
+    if (!swapped) break;
   }
 
   return array;
@@ -45,6 +47,7 @@ const bubbleSort: Algorithm = {
     })
 
     for (let i = 0; i < n - 1; i++) {
+      let swapped = false
       for (let j = 0; j < n - i - 1; j++) {
         steps.push({
           array: [...arr],
@@ -55,11 +58,12 @@ const bubbleSort: Algorithm = {
             `Comparing ${arr[j]} and ${arr[j + 1]}`,
             `Comparando ${arr[j]} y ${arr[j + 1]}`,
           ),
-          codeLine: 5,
+          codeLine: 7,
           variables: { i, j, n, 'array[j]': arr[j], 'array[j+1]': arr[j + 1] },
         })
 
         if (arr[j] > arr[j + 1]) {
+          swapped = true
           ;[arr[j], arr[j + 1]] = [arr[j + 1], arr[j]]
           steps.push({
             array: [...arr],
@@ -70,11 +74,12 @@ const bubbleSort: Algorithm = {
               `Swapped! ${arr[j]} and ${arr[j + 1]}`,
               `¡Intercambiados! ${arr[j]} y ${arr[j + 1]}`,
             ),
-            codeLine: 7,
+            codeLine: 9,
             variables: { i, j, n, 'array[j]': arr[j], 'array[j+1]': arr[j + 1] },
           })
         }
       }
+      if (!swapped) break
       sorted.push(n - i - 1)
     }
 
@@ -88,7 +93,7 @@ const bubbleSort: Algorithm = {
         'Array is sorted! Bubble Sort complete.',
         '¡Arreglo ordenado! Bubble Sort completado.',
       ),
-      codeLine: 12,
+      codeLine: 15,
       variables: { array: `[${arr.join(', ')}]` },
     })
 
@@ -217,7 +222,7 @@ const selectionSort: Algorithm = {
         'Array is sorted! Selection Sort complete.',
         '¡Arreglo ordenado! Selection Sort completado.',
       ),
-      codeLine: 17,
+      codeLine: 18,
       variables: { array: `[${arr.join(', ')}]` },
     })
 
@@ -283,7 +288,7 @@ const insertionSort: Algorithm = {
           `Picking element ${key} at index ${i} to insert into sorted portion`,
           `Seleccionando elemento ${key} en índice ${i} para insertar en la porción ordenada`,
         ),
-        codeLine: 4,
+        codeLine: 5,
         variables: { i, key, j: i - 1, n },
       })
 
@@ -298,7 +303,7 @@ const insertionSort: Algorithm = {
             `${arr[j]} > ${key}, shifting ${arr[j]} to the right`,
             `${arr[j]} > ${key}, desplazando ${arr[j]} a la derecha`,
           ),
-          codeLine: 7,
+          codeLine: 8,
           variables: { i, j, key, 'array[j]': arr[j] },
         })
 
@@ -314,7 +319,7 @@ const insertionSort: Algorithm = {
             `Shifted. Checking next position...`,
             'Desplazado. Verificando siguiente posición...',
           ),
-          codeLine: 8,
+          codeLine: 9,
           variables: { i, j, key, 'array[j+1]': arr[j + 1] },
         })
       }
@@ -331,7 +336,7 @@ const insertionSort: Algorithm = {
           `Inserted ${key} at index ${j + 1}`,
           `Insertado ${key} en índice ${j + 1}`,
         ),
-        codeLine: 11,
+        codeLine: 13,
         variables: { i, j: j + 1, key },
       })
     }
@@ -345,7 +350,7 @@ const insertionSort: Algorithm = {
         'Array is sorted! Insertion Sort complete.',
         '¡Arreglo ordenado! Insertion Sort completado.',
       ),
-      codeLine: 15,
+      codeLine: 16,
       variables: { array: `[${arr.join(', ')}]` },
     })
 
@@ -437,7 +442,7 @@ function partition(arr, low, high) {
           `Partitioning [${low}..${high}]. Pivot: ${arr[high]}`,
           `Particionando [${low}..${high}]. Pivote: ${arr[high]}`,
         ),
-        codeLine: 10,
+        codeLine: 11,
         variables: { low, high, pivot, i },
       })
 
@@ -451,7 +456,7 @@ function partition(arr, low, high) {
             `Comparing ${arr[j]} with pivot ${pivot}`,
             `Comparando ${arr[j]} con pivote ${pivot}`,
           ),
-          codeLine: 14,
+          codeLine: 15,
           variables: { j, i, pivot, 'arr[j]': arr[j] },
         })
 
@@ -468,7 +473,7 @@ function partition(arr, low, high) {
                 `${arr[i]} <= pivot, swapped positions ${i} and ${j}`,
                 `${arr[i]} <= pivote, intercambiadas posiciones ${i} y ${j}`,
               ),
-              codeLine: 16,
+              codeLine: 17,
               variables: { j, i, pivot, 'arr[i]': arr[i], 'arr[j]': arr[j] },
             })
           }
@@ -488,7 +493,7 @@ function partition(arr, low, high) {
           `Pivot ${arr[pivotIdx]} placed at final position ${pivotIdx}`,
           `Pivote ${arr[pivotIdx]} colocado en posición final ${pivotIdx}`,
         ),
-        codeLine: 20,
+        codeLine: 21,
         variables: { pivotIdx, 'arr[pivotIdx]': arr[pivotIdx] },
       })
 
@@ -507,7 +512,7 @@ function partition(arr, low, high) {
         'Array is sorted! Quick Sort complete.',
         '¡Arreglo ordenado! Quick Sort completado.',
       ),
-      codeLine: 6,
+      codeLine: 7,
       variables: { array: `[${arr.join(', ')}]` },
     })
 
@@ -900,6 +905,7 @@ const countingSort: Algorithm = {
   difficulty: 'intermediate',
   visualization: 'array',
   code: `function countingSort(array) {
+  if (!array.length) return [];
   const max = Math.max(...array);
   const count = new Array(max + 1).fill(0);
   const output = new Array(array.length);
@@ -956,7 +962,7 @@ const countingSort: Algorithm = {
           `Counting element ${arr[i]} at index ${i}. count[${arr[i]}] = ${count[arr[i]]}`,
           `Contando elemento ${arr[i]} en índice ${i}. count[${arr[i]}] = ${count[arr[i]]}`,
         ),
-        codeLine: 8,
+        codeLine: 9,
         variables: { i, 'array[i]': arr[i], count: `[${count.join(', ')}]` },
       })
     }
@@ -970,7 +976,7 @@ const countingSort: Algorithm = {
         `Counting complete: [${count.join(', ')}]. Computing cumulative counts.`,
         `Conteo completo: [${count.join(', ')}]. Calculando conteos acumulados.`,
       ),
-      codeLine: 12,
+      codeLine: 13,
       variables: { count: `[${count.join(', ')}]` },
     })
 
@@ -1015,7 +1021,7 @@ const countingSort: Algorithm = {
           `Placing ${arr[i]} at output position ${pos}`,
           `Colocando ${arr[i]} en posición de salida ${pos}`,
         ),
-        codeLine: 18,
+        codeLine: 19,
         variables: { i, 'array[i]': arr[i], pos, output: `[${output.join(', ')}]` },
       })
     }
@@ -1029,7 +1035,7 @@ const countingSort: Algorithm = {
         'Array is sorted! Counting Sort complete.',
         '¡Arreglo ordenado! Counting Sort completado.',
       ),
-      codeLine: 22,
+      codeLine: 23,
       variables: { output: `[${output.join(', ')}]` },
     })
 
@@ -1313,7 +1319,7 @@ const shellSort: Algorithm = {
           `Gap ${gap} pass complete: [${arr.join(', ')}]`,
           `Pasada con brecha ${gap} completa: [${arr.join(', ')}]`,
         ),
-        codeLine: 16,
+        codeLine: 5,
         variables: { gap, array: `[${arr.join(', ')}]` },
       })
     }
@@ -1344,7 +1350,7 @@ const bucketSort: Algorithm = {
   category: 'Sorting',
   difficulty: 'intermediate',
   visualization: 'concept',
-  code: `function bucketSort(array, bucketSize = 5) {
+  code: `function bucketSort(array, bucketSize = 20) {
   if (array.length === 0) return array;
 
   // 1. Find min and max values
@@ -1378,6 +1384,18 @@ const bucketSort: Algorithm = {
   }
 
   return array;
+}
+
+function insertionSort(bucket) {
+  for (let i = 1; i < bucket.length; i++) {
+    const value = bucket[i];
+    let j = i;
+    while (j > 0 && bucket[j - 1] > value) {
+      bucket[j] = bucket[j - 1];
+      j--;
+    }
+    bucket[j] = value;
+  }
 }`,
 
   generateSteps(locale = 'en') {
@@ -1695,7 +1713,7 @@ const bucketSort: Algorithm = {
         'All buckets are collected. The array is now fully sorted!',
         'Todas las cubetas han sido recolectadas. ¡El arreglo ahora está completamente ordenado!',
       ),
-      codeLine: 1,
+      codeLine: 34,
       variables: { totalElements: collected.length },
     })
 

@@ -12,7 +12,7 @@ const fibonacciDp: Algorithm = {
   visualization: 'array',
   code: `function fibonacci(n) {
   const dp = new Array(n + 1).fill(0);
-  dp[1] = 1;
+  if (n > 0) dp[1] = 1;
 
   for (let i = 2; i <= n; i++) {
     dp[i] = dp[i - 1] + dp[i - 2];
@@ -76,7 +76,7 @@ const fibonacciDp: Algorithm = {
         `Fibonacci sequence complete! F(${n}) = ${arr[n]}`,
         `¡Secuencia de Fibonacci completa! F(${n}) = ${arr[n]}`,
       ),
-      codeLine: 8,
+      codeLine: 9,
       variables: { n, 'F(n)': arr[n], dp: `[${arr.join(', ')}]` },
     })
 
@@ -124,6 +124,8 @@ const knapsack: Algorithm = {
 
     steps.push({
       matrix: {
+        layout: 'knapsack',
+        rowLabels: ['∅', ...weights.map(String)],
         rows: n + 1,
         cols: capacity + 1,
         values: dp.map((r) => [...r]),
@@ -152,6 +154,8 @@ const knapsack: Algorithm = {
 
           steps.push({
             matrix: {
+              layout: 'knapsack',
+              rowLabels: ['∅', ...weights.map(String)],
               rows: n + 1,
               cols: capacity + 1,
               values: dp.map((r) => [...r]),
@@ -171,6 +175,8 @@ const knapsack: Algorithm = {
 
           steps.push({
             matrix: {
+              layout: 'knapsack',
+              rowLabels: ['∅', ...weights.map(String)],
               rows: n + 1,
               cols: capacity + 1,
               values: dp.map((r) => [...r]),
@@ -192,6 +198,8 @@ const knapsack: Algorithm = {
     finalH[`${n},${capacity}`] = 'found'
     steps.push({
       matrix: {
+        layout: 'knapsack',
+        rowLabels: ['∅', ...weights.map(String)],
         rows: n + 1,
         cols: capacity + 1,
         values: dp.map((r) => [...r]),
@@ -202,7 +210,7 @@ const knapsack: Algorithm = {
         `Knapsack complete! Maximum value: ${dp[n][capacity]}`,
         `¡Mochila completada! Valor máximo: ${dp[n][capacity]}`,
       ),
-      codeLine: 20,
+      codeLine: 19,
       variables: { max_value: dp[n][capacity] },
     })
 
@@ -248,6 +256,9 @@ const lcs: Algorithm = {
 
     steps.push({
       matrix: {
+        layout: 'lcs',
+        rowLabels: ['∅', ...str1],
+        colLabels: ['∅', ...str2],
         rows: m + 1,
         cols: n + 1,
         values: dp.map((r) => [...r]),
@@ -273,6 +284,9 @@ const lcs: Algorithm = {
 
           steps.push({
             matrix: {
+              layout: 'lcs',
+              rowLabels: ['∅', ...str1],
+              colLabels: ['∅', ...str2],
               rows: m + 1,
               cols: n + 1,
               values: dp.map((r) => [...r]),
@@ -293,6 +307,9 @@ const lcs: Algorithm = {
 
           steps.push({
             matrix: {
+              layout: 'lcs',
+              rowLabels: ['∅', ...str1],
+              colLabels: ['∅', ...str2],
               rows: m + 1,
               cols: n + 1,
               values: dp.map((r) => [...r]),
@@ -314,6 +331,9 @@ const lcs: Algorithm = {
     finalH[`${m},${n}`] = 'found'
     steps.push({
       matrix: {
+        layout: 'lcs',
+        rowLabels: ['∅', ...str1],
+        colLabels: ['∅', ...str2],
         rows: m + 1,
         cols: n + 1,
         values: dp.map((r) => [...r]),
@@ -324,7 +344,7 @@ const lcs: Algorithm = {
         `LCS complete! Length of longest common subsequence: ${dp[m][n]}`,
         `¡LCS completado! Longitud de la subsecuencia común más larga: ${dp[m][n]}`,
       ),
-      codeLine: 18,
+      codeLine: 17,
       variables: { LCS_length: dp[m][n] },
     })
 

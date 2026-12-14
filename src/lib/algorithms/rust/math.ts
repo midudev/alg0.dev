@@ -28,7 +28,7 @@ gcd(48, 36);`),
         }
     }
 
-    (2..=n).filter(|&i| is_prime[i]).collect()  //@12
+    (2..=n).filter(|&i| is_prime[i]).collect()  //@13
 }
 
 sieve_of_eratosthenes(30);`),

@@ -6,14 +6,16 @@ export const sortingCpp: Record<string, CodeImplementation> = {
     int n = array.size();
 
     for (int i = 0; i < n - 1; i++) {
+        bool swapped = false;
         for (int j = 0; j < n - i - 1; j++) {
-            if (array[j] > array[j + 1]) {  //@5
-                // Swap adjacent elements
-                swap(array[j], array[j + 1]);  //@7
+            if (array[j] > array[j + 1]) {  //@7
+                swapped = true;
+                swap(array[j], array[j + 1]);  //@9
             }
         }
+        if (!swapped) break;
     }
-}  //@12`),
+}  //@15`),
 
   'selection-sort': annotated(`void selectionSort(vector<int>& array) {  //@1
     int n = array.size();
@@ -31,23 +33,23 @@ export const sortingCpp: Record<string, CodeImplementation> = {
             swap(array[i], array[minIndex]);  //@13
         }
     }
-}  //@17`),
+}  //@18`),
 
   'insertion-sort': annotated(`void insertionSort(vector<int>& array) {  //@1
     int n = array.size();
 
     for (int i = 1; i < n; i++) {
-        int key = array[i];  //@4
+        int key = array[i];  //@5
         int j = i - 1;
 
-        while (j >= 0 && array[j] > key) {  //@7
-            array[j + 1] = array[j];  //@8
+        while (j >= 0 && array[j] > key) {  //@8
+            array[j + 1] = array[j];  //@9
             j--;
         }
 
-        array[j + 1] = key;  //@11
+        array[j + 1] = key;  //@13
     }
-}  //@15`),
+}  //@16`),
 
   'quick-sort': annotated(`void quickSort(vector<int>& arr, int low, int high) {  //@1
     if (low < high) {  //@2
@@ -55,20 +57,20 @@ export const sortingCpp: Record<string, CodeImplementation> = {
         quickSort(arr, low, pivotIdx - 1);
         quickSort(arr, pivotIdx + 1, high);
     }
-}  //@6
+}  //@7
 
 int partition(vector<int>& arr, int low, int high) {
-    int pivot = arr[high];  //@10
+    int pivot = arr[high];  //@11
     int i = low - 1;
 
     for (int j = low; j < high; j++) {
-        if (arr[j] <= pivot) {  //@14
+        if (arr[j] <= pivot) {  //@15
             i++;
-            swap(arr[i], arr[j]);  //@16
+            swap(arr[i], arr[j]);  //@17
         }
     }
 
-    swap(arr[i + 1], arr[high]);  //@20
+    swap(arr[i + 1], arr[high]);  //@21
     return i + 1;
 }`),
 
@@ -142,21 +144,21 @@ void heapify(vector<int>& array, int size, int root) {
 
     // Count occurrences
     for (int i = 0; i < (int)array.size(); i++) {
-        count[array[i]]++;  //@8
+        count[array[i]]++;  //@9
     }
 
     // Cumulative count
-    for (int i = 1; i <= maxValue; i++) {  //@12
+    for (int i = 1; i <= maxValue; i++) {  //@13
         count[i] += count[i - 1];
     }
 
     // Build output (reverse for stability)
     for (int i = (int)array.size() - 1; i >= 0; i--) {  //@14
-        output[count[array[i]] - 1] = array[i];  //@18
+        output[count[array[i]] - 1] = array[i];  //@19
         count[array[i]]--;
     }
 
-    return output;  //@22
+    return output;  //@23
 }`),
 
   'radix-sort': annotated(`void radixSort(vector<int>& array) {  //@1
@@ -207,11 +209,11 @@ void countingSortByDigit(vector<int>& array, int exp) {
 
             array[j] = temp;  //@14
         }
-        // gap shrinks each pass  //@16
+        // gap shrinks each pass  //@5
     }
 }  //@18`),
 
-  'bucket-sort': annotated(`void bucketSort(vector<int>& array, int bucketSize = 5) {  //@1
+  'bucket-sort': annotated(`void bucketSort(vector<int>& array, int bucketSize = 20) {  //@1
     if (array.empty()) return;
 
     // 1. Find min and max values
@@ -237,7 +239,7 @@ void countingSortByDigit(vector<int>& array, int exp) {
     for (int i = 0; i < (int)buckets.size(); i++) {
         sort(buckets[i].begin(), buckets[i].end());  //@27
         for (int j = 0; j < (int)buckets[i].size(); j++) {
-            array.push_back(buckets[i][j]);  //@29
+            array.push_back(buckets[i][j]);  //@29,34
         }
     }
 }`),

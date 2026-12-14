@@ -17,7 +17,7 @@ public:
         return value;
     }
 
-    T peek() {  //@11
+    T peek() {  //@13
         return items.back();
     }
 
@@ -32,7 +32,7 @@ public:
 
   queue: annotated(`template<typename T>
 class Queue {  //@1
-    vector<T> items;
+    deque<T> items;
 
 public:
     void enqueue(T item) {  //@4
@@ -41,11 +41,11 @@ public:
 
     T dequeue() {  //@8
         T value = items.front();
-        items.erase(items.begin());
+        items.pop_front();
         return value;
     }
 
-    T front() {  //@12
+    T front() {  //@15
         return items.front();
     }
 
@@ -147,7 +147,7 @@ public:
                 return;
             }
         }
-        bucket.push_back({key, value});  //@20
+        bucket.push_back({key, value});  //@19
     }
 
     optional<int> get(const string& key) {

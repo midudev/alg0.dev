@@ -74,11 +74,11 @@ def merge(left, right):
 
     while left < right:
         total = arr[left] + arr[right]
-        if total == target:  #@7
+        if total == target:  #@8
             return [left, right]
-        elif total < target:  #@9
+        elif total < target:  #@10
             left += 1   # need bigger sum
-        else:  #@11
+        else:  #@12
             right -= 1  # need smaller sum
     return None  # no pair found`),
 
@@ -90,8 +90,8 @@ def merge(left, right):
         while s[end] in seen:  #@6
             seen.remove(s[start])
             start += 1  #@8
-        seen.add(s[end])  #@9
-        if end - start + 1 > best:  #@10
+        seen.add(s[end])  #@10
+        if end - start + 1 > best:  #@12
             best = end - start + 1
             best_start = start
     return s[best_start:best_start + best]`),
@@ -166,7 +166,7 @@ def greedy_coin_change(coins, amount):  #@2
         while amount >= coin:
             result.append(coin)  #@7
             amount -= coin
-    return result if amount == 0 else None  #@10
+    return result if amount == 0 else None  #@11
 
 # DP: find the optimal solution
 def dp_coin_change(coins, amount):
@@ -179,6 +179,8 @@ def dp_coin_change(coins, amount):
                 dp[i] = dp[i - coin] + 1  #@22
                 used[i] = coin
     # Reconstruct solution
+    if amount and used[amount] == -1:
+        return None
     result = []
     rem = amount
     while rem > 0:
