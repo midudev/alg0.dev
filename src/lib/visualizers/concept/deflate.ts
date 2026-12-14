@@ -250,8 +250,7 @@ export function renderDeflate(state: DeflateState): HTMLElement {
       textEl('span', 'text-neutral-600', '→'),
       textEl('span', 'text-violet-400', `${summary.fixedBits} fixed`),
       textEl('span', 'text-neutral-600', '→'),
-      textEl('span', 'text-lime-400 font-bold', `${summary.deflateBits} DEFLATE`),
-      textEl('span', 'text-green-400 font-bold', `${summary.savingPct}%`),
+      textEl('span', 'text-lime-400 font-bold', `${summary.deflateBits} bits · Huffman`),
     )
     wrap.append(box)
   }

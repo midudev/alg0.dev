@@ -34,7 +34,7 @@ export function renderTwoPointers(state: TwoPointersState): HTMLElement {
   section.className = 'flex flex-col items-center gap-1'
 
   const pointerLabels = document.createElement('div')
-  pointerLabels.className = 'flex gap-0'
+  pointerLabels.className = 'flex gap-1.5'
   array.forEach((_, i) => {
     const cell = document.createElement('div')
     cell.className = 'w-14 md:w-16 flex justify-center'
@@ -75,10 +75,10 @@ export function renderTwoPointers(state: TwoPointersState): HTMLElement {
   section.append(cells)
 
   const indexRow = document.createElement('div')
-  indexRow.className = 'flex gap-1'
+  indexRow.className = 'flex gap-1.5'
   array.forEach((_, i) => {
     const idx = document.createElement('div')
-    idx.className = 'w-13 text-center text-[9px] font-mono text-neutral-600'
+    idx.className = 'w-14 md:w-16 text-center text-[9px] font-mono text-neutral-600'
     idx.textContent = String(i)
     indexRow.append(idx)
   })

@@ -49,14 +49,14 @@ export function renderHashTable(state: HashTableState): HTMLElement {
   }
 
   const list = document.createElement('div')
-  list.className = 'flex flex-col gap-1 w-full max-w-2xl'
+  list.className = 'flex flex-col gap-1 w-max min-w-56'
 
   for (let idx = 0; idx < size; idx++) {
     const entries = buckets[idx] ?? []
     const isTarget = hashResult === idx
 
     const row = document.createElement('div')
-    row.className = 'flex items-center gap-2 h-9'
+    row.className = 'flex items-center gap-2 h-8'
 
     const indexBox = document.createElement('div')
     indexBox.className =

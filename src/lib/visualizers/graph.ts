@@ -1,6 +1,7 @@
 /**
  * Graph visualizer — plain DOM (SVG), no React.
  */
+import { disc } from './solids'
 import type { GraphState, Step } from '@lib/types'
 import type { Locale } from '@i18n/translations'
 import { playbackLabels } from '@i18n/translations'
@@ -8,16 +9,16 @@ import { playbackLabels } from '@i18n/translations'
 const NODE_RADIUS = 22
 
 const colors = {
-  nodeDefault: 'var(--subtle-strong)',
-  nodeVisited: 'var(--viz-muted)',
-  nodeCurrent: 'var(--foreground)',
-  edgeDefault: 'var(--viz-border)',
-  edgeVisited: 'var(--viz-muted)',
-  edgeCurrent: 'var(--foreground)',
-  strokeDefault: 'var(--viz-faint)',
-  strokeVisited: 'var(--viz-muted)',
-  strokeCurrent: 'var(--foreground)',
-  weightText: 'var(--viz-label)',
+  nodeDefault: 'var(--tile-alt)',
+  nodeVisited: '#5ee4c3',
+  nodeCurrent: '#ffbc55',
+  edgeDefault: 'var(--edge-3d)',
+  edgeVisited: '#46c9ae',
+  edgeCurrent: '#ffbc55',
+  strokeDefault: 'var(--edge-3d)',
+  strokeVisited: '#3ad5a6',
+  strokeCurrent: '#e59127',
+  weightText: 'var(--ink-3d)',
   weightBg: 'var(--surface)',
 }
 
@@ -35,8 +36,11 @@ function svgEl<K extends keyof SVGElementTagNameMap>(
   return node
 }
 
-function buildGraph({ nodes, edges }: GraphState) {
-  const svg = svgEl('svg', { viewBox: '0 0 500 340', class: 'w-full max-w-3xl' })
+function buildGraph({ nodes, edges, directed }: GraphState) {
+  const svg = svgEl('svg', {
+    viewBox: directed ? '0 0 400 340' : '0 0 500 350',
+    class: 'w-full max-w-3xl',
+  })
   svg.style.maxHeight = 'min(55vh, 480px)'
   svg.style.height = 'auto'
   svg.setAttribute('aria-hidden', 'true')
@@ -66,6 +70,15 @@ function buildGraph({ nodes, edges }: GraphState) {
       'stroke-linecap': 'round',
     })
     svg.append(line)
+    if (directed) {
+      const angle = Math.atan2(end.y - start.y, end.x - start.x)
+      const arrow = svgEl('path', {
+        d: 'M-10 -5L0 0L-10 5Z',
+        transform: `translate(${end.x - 30 * Math.cos(angle)} ${end.y - 30 * Math.sin(angle)}) rotate(${(angle * 180) / Math.PI})`,
+      })
+      svg.append(arrow)
+      return { line, arrow }
+    }
     if (weight == null) return { line }
     const x = (start.x + end.x) / 2
     const y = (start.y + end.y) / 2
@@ -77,7 +90,7 @@ function buildGraph({ nodes, edges }: GraphState) {
       'dominant-baseline': 'central',
       'font-size': '9',
       'font-weight': '600',
-      'font-family': 'Inter, system-ui, sans-serif',
+      'font-family': 'var(--font-mono)',
     })
     text.textContent = String(weight)
     svg.append(badge, text)
@@ -106,7 +119,14 @@ function buildGraph({ nodes, edges }: GraphState) {
     }),
   )
   const vertices = nodes.map(({ x, y, label }) => {
-    const circle = svgEl('circle', { cx: x, cy: y, r: NODE_RADIUS, 'stroke-width': 2 })
+    disc(svg, x, y, NODE_RADIUS + 3, 20, 9, 'var(--tile)')
+    const circle = svgEl('ellipse', {
+      cx: x,
+      cy: y,
+      rx: NODE_RADIUS + 3,
+      ry: 20,
+      'stroke-width': 1.5,
+    })
     const text = svgEl('text', {
       x,
       y,
@@ -114,7 +134,7 @@ function buildGraph({ nodes, edges }: GraphState) {
       'dominant-baseline': 'central',
       'font-size': '13',
       'font-weight': '600',
-      'font-family': 'Inter, system-ui, sans-serif',
+      'font-family': 'var(--font-mono)',
     })
     text.textContent = label
     svg.append(circle, text)
@@ -129,7 +149,8 @@ export function renderGraphVisualizer(root: HTMLElement, step: Step, locale: Loc
   const t = playbackLabels[locale]
   const { graph } = step
 
-  root.className = 'flex-1 flex flex-col items-center justify-center gap-5 w-full min-h-0'
+  root.className =
+    'prism-scene flex-1 flex flex-col items-center justify-center gap-5 w-full min-h-0'
 
   if (!graph) {
     root.replaceChildren()
@@ -165,11 +186,11 @@ export function renderGraphVisualizer(root: HTMLElement, step: Step, locale: Loc
   root.setAttribute('role', 'img')
   root.setAttribute(
     'aria-label',
-    `Graph visualization: ${nodes.length} nodes, ${edges.length} edges.${currentNodeLabel ? ` Current node: ${currentNodeLabel}.` : ''}${visitedLabels.length > 0 ? ` Visited: ${visitedLabels.join(', ')}.` : ''}`,
+    [step.description, currentNodeLabel, visitedLabels.join(' → ')].filter(Boolean).join('. '),
   )
 
   // Server-rendered steps contain independent copies of the same topology.
-  const key = JSON.stringify([nodes, edges])
+  const key = JSON.stringify([nodes, edges, graph.directed])
   let chart = graphs.get(root)
   if (chart?.key !== key || chart.svg.parentNode !== root) {
     chart = { key, ...buildGraph(graph) }
@@ -188,6 +209,7 @@ export function renderGraphVisualizer(root: HTMLElement, step: Step, locale: Loc
     const color = current ? colors.edgeCurrent : visited ? colors.edgeVisited : colors.edgeDefault
     if (line.getAttribute('stroke') === color) continue
     line.setAttribute('stroke', color)
+    parts.arrow?.setAttribute('fill', color)
     line.setAttribute('stroke-width', current ? '3' : '2')
     if (current) line.setAttribute('filter', 'url(#glow)')
     else line.removeAttribute('filter')
@@ -210,12 +232,12 @@ export function renderGraphVisualizer(root: HTMLElement, step: Step, locale: Loc
       'stroke',
       current ? colors.strokeCurrent : visited ? colors.strokeVisited : colors.strokeDefault,
     )
-    text.setAttribute('fill', current ? 'var(--surface)' : 'var(--foreground)')
+    text.setAttribute('fill', current || visited ? '#071525' : 'var(--foreground)')
     if (current) {
       circle.setAttribute('filter', 'url(#glow)')
       pulse.setAttribute('cx', String(node.x))
       pulse.setAttribute('cy', String(node.y))
-      circle.before(pulse)
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) circle.before(pulse)
     } else circle.removeAttribute('filter')
   }
 
@@ -239,7 +261,7 @@ export function renderGraphVisualizer(root: HTMLElement, step: Step, locale: Loc
       const chip = document.createElement('span')
       chip.className =
         'text-xs font-mono bg-white/6 text-neutral-300 px-2.5 py-1 rounded-md border border-white/8'
-      chip.textContent = String(nodeId)
+      chip.textContent = nodes.find((n) => n.id === nodeId)?.label ?? String(nodeId)
       chips.append(chip)
     }
     row.append(label, chips)
@@ -249,15 +271,16 @@ export function renderGraphVisualizer(root: HTMLElement, step: Step, locale: Loc
   if (distances) {
     const row = document.createElement('div')
     row.className = 'flex items-center gap-2.5 flex-wrap justify-center'
+    const metric = graph.metric === 'key' ? (locale === 'es' ? 'Claves' : 'Keys') : t.distances
     row.setAttribute(
       'aria-label',
-      `Distances: ${Object.entries(distances)
+      `${metric}: ${Object.entries(distances)
         .map(([id, d]) => `${id}:${d}`)
         .join(', ')}`,
     )
     const label = document.createElement('span')
     label.className = 'text-[11px] text-neutral-500 font-medium uppercase tracking-wider'
-    label.textContent = t.distances
+    label.textContent = metric
     const chips = document.createElement('div')
     chips.className = 'flex gap-1 flex-wrap'
     chips.setAttribute('aria-hidden', 'true')

@@ -48,13 +48,14 @@ function renderStack(
   }
 
   const container = document.createElement('div')
-  container.className = 'relative w-40 md:w-56'
+  container.className = 'relative w-40 md:w-56 border-b-4 border-white/15'
 
   if (items.length > 0) {
     const topInd = document.createElement('div')
     topInd.className =
-      'absolute -left-12 md:-left-14 top-0 flex items-center h-12 md:h-14 text-[10px] font-mono text-neutral-400 uppercase tracking-wider'
+      'absolute -left-12 md:-left-14 top-0 flex items-center h-9 text-[10px] font-mono text-neutral-400 uppercase tracking-wider'
     topInd.textContent = 'top →'
+    topInd.style.top = `calc((100% + 8px) * ${(MAX_SLOTS - items.length) / MAX_SLOTS})`
     container.append(topInd)
   }
 
@@ -62,13 +63,13 @@ function renderStack(
   slots.className = 'flex flex-col gap-2'
 
   for (let visualIdx = 0; visualIdx < MAX_SLOTS; visualIdx++) {
-    const logicalIdx = items.length - 1 - visualIdx
+    const logicalIdx = MAX_SLOTS - 1 - visualIdx
     const item = logicalIdx >= 0 ? items[logicalIdx] : null
 
     if (!item) {
       const empty = document.createElement('div')
       empty.className =
-        'h-12 md:h-14 rounded-lg border border-dashed border-white/5 bg-white/1 transition-all duration-300'
+        'h-9 rounded-lg border border-dashed border-white/5 bg-white/1 transition-all duration-300'
       slots.append(empty)
       continue
     }
@@ -76,7 +77,7 @@ function renderStack(
     const colors = ITEM_COLORS[item.state] ?? ITEM_COLORS.normal
     const cell = document.createElement('div')
     cell.className =
-      'h-12 md:h-14 rounded-lg border flex items-center justify-center font-mono text-base md:text-lg font-semibold transition-all duration-400 ease-in-out relative overflow-hidden'
+      'h-9 rounded-lg border flex items-center justify-center font-mono text-base md:text-lg font-semibold transition-all duration-400 ease-in-out relative overflow-hidden'
     applyStyles(cell, {
       backgroundColor: colors.bg,
       borderColor: colors.border,
@@ -88,10 +89,6 @@ function renderStack(
   }
 
   container.append(slots)
-
-  const base = document.createElement('div')
-  base.className = 'mt-2 h-1 rounded-full bg-white/10'
-  container.append(base)
 
   wrap.append(container)
   return wrap
@@ -191,9 +188,9 @@ function renderQueue(
   arrowSvg.append(
     defs,
     svgEl('line', {
-      x1: '10',
+      x1: '105',
       y1: '7',
-      x2: '105',
+      x2: '10',
       y2: '7',
       stroke: 'currentColor',
       strokeWidth: '1.5',

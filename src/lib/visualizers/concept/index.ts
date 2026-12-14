@@ -83,7 +83,22 @@ const loaders: Record<ConceptType, () => Promise<ConceptRenderer>> = {
 const cache = new Map<ConceptType, ConceptRenderer>()
 const pending = new WeakMap<HTMLElement, Step>()
 
+// Measure the natural drawing, independent of the player's zoom transform.
+const observers = new WeakMap<HTMLElement, ResizeObserver>()
+function fitScene(root: HTMLElement) {
+  const scene = root.firstElementChild
+  if (!(scene instanceof HTMLElement) || !scene.dataset.concept) return
+  const scale = Math.min(
+    1,
+    (root.clientWidth - 12) / scene.offsetWidth,
+    (root.clientHeight - 12) / scene.offsetHeight,
+  )
+  scene.style.transform = 'scale(' + Math.max(0, scale) + ')'
+}
+
 export function cancelConceptPaint(root: HTMLElement): void {
+  observers.get(root)?.disconnect()
+  observers.delete(root)
   pending.delete(root)
 }
 
@@ -117,10 +132,18 @@ export async function renderConceptVisualizer(root: HTMLElement, step: Step): Pr
   try {
     const render = await loadRenderer(type)
     if (pending.get(root) !== step) return
-    root.className = 'flex-1 flex min-h-0 w-full'
+    root.className = 'prism-scene flex-1 flex items-center justify-center min-h-0 w-full'
     root.removeAttribute('role')
     root.removeAttribute('aria-label')
-    root.replaceChildren(render(concept as never))
+    const scene = render(concept as never)
+    scene.dataset.concept = type
+    root.replaceChildren(scene)
+    fitScene(root)
+    if (!observers.has(root)) {
+      const observer = new ResizeObserver(() => fitScene(root))
+      observer.observe(root)
+      observers.set(root, observer)
+    }
   } catch (error) {
     if (pending.get(root) !== step) return
     console.error(`Failed to load concept visualizer "${type}"`, error)

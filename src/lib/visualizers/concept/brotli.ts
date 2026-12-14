@@ -272,11 +272,10 @@ export function renderBrotli(state: BrotliState): HTMLElement {
     box.append(
       textEl('span', 'text-neutral-500', `${summary.originalBits} ASCII`),
       textEl('span', 'text-neutral-600', '→'),
-      textEl('span', 'text-lime-400 font-bold', `${summary.brotliBits} Brotli`),
+      textEl('span', 'text-lime-400 font-bold', `${summary.brotliBits} bits · Huffman`),
       textEl('span', 'text-sky-400', `D×${summary.dictHits}`),
       textEl('span', 'text-green-400', `M×${summary.lzHits}`),
       textEl('span', 'text-orange-400', `L×${summary.literals}`),
-      textEl('span', 'text-green-400 font-bold', `${summary.savingPct}%`),
     )
     wrap.append(box)
   }

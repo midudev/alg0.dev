@@ -38,6 +38,7 @@ export interface GraphEdge {
 }
 
 export interface GraphState {
+  directed?: boolean
   nodes: GraphNode[]
   edges: GraphEdge[]
   visitedNodes: number[]
@@ -46,10 +47,14 @@ export interface GraphState {
   currentEdge: [number, number] | null
   queue?: number[]
   stack?: number[]
+  metric?: 'key'
   distances?: Record<number, number | string>
 }
 
 export interface MatrixState {
+  layout?: 'queens' | 'sudoku' | 'maze' | 'hanoi' | 'sieve' | 'knapsack' | 'lcs'
+  rowLabels?: string[]
+  colLabels?: string[]
   rows: number
   cols: number
   values: (number | string)[][]

@@ -811,3 +811,182 @@ details[data-sidebar-category][open] > .site-sidebar-summary .site-sidebar-chevr
 [data-sidebar-resize-hit][data-dragging] {
   background: rgb(59 130 246 / 0.5);
 }
+
+/* The projected floor stays inside the zoom canvas. Keep all labels upright. */
+:root {
+  --block: #7594bc;
+  --tile: #263547;
+  --tile-alt: #354960;
+  --ink-3d: #d3e2f5;
+  --edge-3d: #526785;
+  --track: #202c3b;
+}
+[data-theme='light'] {
+  --block: #5b7ba5;
+  --tile: #cddbee;
+  --tile-alt: #e2ecfa;
+  --ink-3d: #172945;
+  --edge-3d: #869cbb;
+  --track: #ced9e9;
+}
+.prism-scene {
+  position: relative;
+  isolation: isolate;
+  container-type: size;
+  font-family: var(--font-mono);
+}
+.prism-scene::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(30deg, var(--viz-grid) 0 1px, transparent 1px 24px),
+    repeating-linear-gradient(-30deg, var(--viz-grid) 0 1px, transparent 1px 24px),
+    radial-gradient(ellipse, color-mix(in srgb, var(--block) 12%, transparent), transparent 70%);
+  mask-image: radial-gradient(ellipse, black, transparent 75%);
+}
+.prism-chart {
+  display: flex;
+  width: min(92%, 950px, calc(var(--count) * 114px));
+  height: calc(100% - 92px);
+  position: relative;
+  font-size: clamp(11px, 2.4cqw, 16px);
+  line-height: 1;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.prism-chart::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 -7px;
+  height: clamp(18px, 4cqw, 34px);
+  background: linear-gradient(to top, var(--track), var(--tile));
+  box-shadow:
+    0 6px var(--track),
+    0 7px var(--edge-3d);
+  transform: skewX(-38deg);
+  border-radius: 3px;
+  border: 1px solid var(--edge-3d);
+}
+.prism-slot {
+  flex: 1;
+  position: relative;
+  container-type: inline-size;
+  color: var(--ink-3d);
+}
+.prism-slot.is-lit {
+  color: color-mix(in srgb, var(--tone) 78%, var(--foreground));
+}
+.prism-bar {
+  position: absolute;
+  left: 9%;
+  bottom: 0;
+  width: 64%;
+  background: linear-gradient(
+    108deg,
+    color-mix(in srgb, var(--tone) 85%, #07162b),
+    color-mix(in srgb, var(--tone) 48%, #07162b)
+  );
+  box-shadow:
+    inset 1px 0 #ffffff35,
+    inset 0 -1px #0003;
+}
+.prism-bar::before,
+.prism-bar::after {
+  content: '';
+  position: absolute;
+  transform-origin: bottom left;
+}
+.prism-bar::before {
+  bottom: 100%;
+  width: 100%;
+  height: 13cqw;
+  transform: skewX(-50deg);
+  background: color-mix(in srgb, var(--tone) 80%, white);
+  box-shadow: inset 0 1px #fff7;
+}
+.prism-bar::after {
+  left: 100%;
+  height: 100%;
+  width: 15.5cqw;
+  transform: skewY(-40deg);
+  background: color-mix(in srgb, var(--tone) 34%, #091424);
+}
+.prism-bar span,
+.prism-slot small {
+  position: absolute;
+  left: 62%;
+  bottom: calc(100% + 13cqw + 8px);
+  translate: -50% 0;
+}
+.prism-slot small {
+  left: 49%;
+  bottom: -38px;
+  color: var(--ink-3d);
+  font-size: 0.82em;
+  opacity: 0.8;
+}
+.is-lit small {
+  color: inherit;
+  opacity: 1;
+}
+.is-lit .prism-bar {
+  box-shadow:
+    0 0 18px color-mix(in srgb, var(--tone) 22%, transparent),
+    inset 1px 0 #fff6;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .prism-bar {
+    transition: height 0.25s cubic-bezier(0.22, 0.75, 0.22, 1);
+  }
+}
+
+.prism-scene:has(> [data-concept]) {
+  overflow: clip;
+}
+.prism-scene > [data-concept] {
+  flex: none;
+  width: max-content;
+  min-width: 260px;
+  max-width: max(540px, 96cqw);
+  height: max-content;
+  padding: 6px;
+}
+[data-concept] > svg {
+  width: min(94cqw, 550px);
+  max-height: 74cqh !important;
+}
+[data-concept] :is(.rounded-lg, .rounded-md, .rounded-xl).border:not(.border-dashed),
+.prism-scene > div:not(.prism-chart) .rounded-md.border {
+  background-image: linear-gradient(138deg, #ffffff15, transparent 75%);
+  box-shadow:
+    inset 0 1px #ffffff38,
+    1px 2px var(--tile-alt),
+    2px 4px var(--edge-3d),
+    3px 6px var(--track),
+    5px 10px 12px #02061724 !important;
+  border-radius: 6px;
+}
+[data-concept] :is(.text-neutral-500, .text-neutral-600, .text-neutral-700) {
+  color: color-mix(in srgb, var(--ink-3d) 76%, transparent);
+}
+[data-concept] svg circle[r]:not([r='3']) {
+  filter: drop-shadow(0 4px 0 var(--edge-3d)) drop-shadow(0 3px 3px #02061735);
+}
+[data-concept] .border-dashed {
+  border-color: var(--edge-3d);
+}
+
+[data-theme='light'] .prism-slot.is-lit {
+  color: color-mix(in srgb, var(--tone) 48%, #071525);
+}
+[data-theme='light'] [data-concept] .border:not(.border-dashed) {
+  color: var(--ink-3d) !important;
+}
+[data-theme='light']
+  [data-concept]
+  :is(.text-green-400, .text-blue-400, .text-purple-400, .text-amber-400, .text-red-400) {
+  filter: brightness(0.58);
+}
