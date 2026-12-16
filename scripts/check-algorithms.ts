@@ -346,6 +346,29 @@ function checkDemo(a: Algorithm, steps: Step[]) {
       if (c.type === 'deflate') strictEqual(encoded.bits, c.encodedBits)
       return
     }
+    case 'adjacencyMatrix':
+      deepStrictEqual(
+        fn(
+          c.nodes.length,
+          c.edges.map((e) => [e.from, e.to]),
+        ),
+        c.matrix,
+      )
+      strictEqual(c.matrix.flat().filter(Boolean).length, c.edges.length)
+      return
+    case 'coinChangeDp':
+      ok(c.selected)
+      strictEqual(fn(c.coins, c.target), c.result)
+      strictEqual(c.selected.length, c.result)
+      strictEqual(
+        c.selected.reduce((a, b) => a + b, 0),
+        c.target,
+      )
+      for (const [amount, value] of c.dp.entries()) strictEqual(fn(c.coins, amount), value)
+      // Greedy would take 4 + 1 + 1 here.
+      strictEqual(fn([1, 3, 4], 6), 2)
+      strictEqual(fn([2], 3), -1)
+      return
     case 'lzw':
       deepStrictEqual(
         fn(c.text),

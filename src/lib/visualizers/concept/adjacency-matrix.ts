@@ -2,7 +2,6 @@
  * Concept visualizer: directed graph alongside its labeled adjacency matrix.
  */
 import type { AdjacencyMatrixState, GraphNode } from '@lib/types'
-import { highlightStyles } from '@lib/highlight-colors'
 import { applyStyles, svgEl } from '@lib/visualizers/concept/dom'
 
 const NODE_RADIUS = 18
@@ -18,6 +17,9 @@ const COLORS = {
   nodeCurrentText: 'var(--foreground)',
   edge: 'var(--viz-label)',
   edgeCurrent: 'var(--foreground)',
+  cell: 'var(--viz-cell)',
+  cellPlaced: 'rgba(34,197,94,0.12)',
+  cellCurrent: 'var(--subtle-strong)',
 }
 
 let instanceCount = 0
@@ -159,13 +161,12 @@ function renderMatrix(state: AdjacencyMatrixState): HTMLElement {
     for (let column = 0; column < nodes.length; column++) {
       const value = matrix[row]?.[column] ?? 0
       const current = highlightCells.some(([r, c]) => r === row && c === column)
-      const styles = current ? highlightStyles.current : value ? highlightStyles.placed : null
       const cell = document.createElement('div')
       cell.className = `${cellClass} rounded border font-semibold transition-colors duration-200`
       applyStyles(cell, {
-        backgroundColor: styles?.bg || 'var(--viz-cell)',
+        backgroundColor: current ? COLORS.cellCurrent : value ? COLORS.cellPlaced : COLORS.cell,
         borderColor: current ? 'var(--foreground)' : 'var(--viz-label)',
-        color: current ? highlightStyles.current.text : 'var(--viz-text)',
+        color: current ? 'var(--foreground)' : 'var(--viz-text)',
       })
       cell.textContent = String(value)
       grid.append(cell)

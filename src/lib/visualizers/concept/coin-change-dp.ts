@@ -27,13 +27,11 @@ const CANDIDATE_COLORS = {
   best: { bg: 'rgba(250,204,21,0.14)', border: 'rgba(250,204,21,0.42)', text: '#eab308' },
 }
 
-function makeCell(
-  value: string,
-  colors: { bg: string; border: string; text: string },
-  wide = false,
-) {
+function makeCell(value: string, colors: { bg: string; border: string; text: string }) {
   const cell = document.createElement('div')
-  cell.className = `${wide ? 'w-16 md:w-18' : 'w-14 md:w-16'} h-12 rounded-lg border flex items-center justify-center font-mono text-sm md:text-base font-bold transition-all duration-300`
+  // The whole table, 12 cells, has to fit the width of the scene.
+  cell.className =
+    'w-10 h-10 rounded-lg border flex items-center justify-center font-mono text-sm font-bold transition-all duration-300'
   applyStyles(cell, {
     backgroundColor: colors.bg,
     borderColor: colors.border,
@@ -44,12 +42,12 @@ function makeCell(
   return cell
 }
 
-function makeIndexRow(length: number, wide = false) {
+function makeIndexRow(length: number) {
   const row = document.createElement('div')
   row.className = 'flex gap-1'
   for (let i = 0; i < length; i++) {
     const idx = document.createElement('div')
-    idx.className = `${wide ? 'w-16 md:w-18' : 'w-14 md:w-16'} text-center text-[9px] font-mono text-neutral-600`
+    idx.className = 'w-10 text-center text-[9px] font-mono text-neutral-600'
     idx.textContent = String(i)
     row.append(idx)
   }
