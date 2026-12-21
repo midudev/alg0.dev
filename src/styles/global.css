@@ -35,6 +35,29 @@ html[data-compact-mono] {
   font-display: swap;
 }
 
+/* Geist Pixel only ships weight 400, whose strokes are about 1px wide at body sizes
+   and look faint on 1x displays. `font-weight: 500` has no effect and 600 is a heavy
+   synthetic bold, so thicken it slightly. Text that is already bold or monospace
+   doesn't need it. */
+@media (max-resolution: 1.49dppx) {
+  body {
+    -webkit-text-stroke: 0.2px;
+  }
+
+  :where(
+    .font-mono,
+    .font-semibold,
+    .font-bold,
+    .prism-scene,
+    .code-viewer,
+    .skip-link,
+    .header-lang-link.is-active,
+    strong
+  ) {
+    -webkit-text-stroke: 0;
+  }
+}
+
 :root {
   --surface: #000;
   --foreground: #fff;

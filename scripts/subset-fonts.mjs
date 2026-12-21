@@ -49,18 +49,21 @@ const FONTS = [
       },
     },
   },
-  { file: 'GeistPixel-Square.woff2' },
+  // Its automatic hinting distorts the pixel grid, and only Windows applies it:
+  // at 14px the x-height grows a whole pixel and the strokes look too thin.
+  { file: 'GeistPixel-Square.woff2', noHinting: true },
 ]
 
 const kb = (bytes) => `${(bytes / 1024).toFixed(1)} KB`
 
 await mkdir(OUT_DIR, { recursive: true })
 
-for (const { file, output = file, charset = CHARSET, variationAxes } of FONTS) {
+for (const { file, output = file, charset = CHARSET, variationAxes, noHinting } of FONTS) {
   const original = await readFile(join(SRC_DIR, file))
   const subset = await subsetFont(original, charset, {
     targetFormat: 'woff2',
     variationAxes,
+    noHinting,
   })
   await writeFile(join(OUT_DIR, output), subset)
 
