@@ -1,3 +1,4 @@
+import { $$ } from '@lib/dom'
 import { svgEl } from './concept/dom'
 
 export function caption(
@@ -75,4 +76,43 @@ export function disc(
   )
   parent.append(g)
   return g
+}
+
+/** Tree or graph vertex: a raised disc with its label. Without a tone it stays neutral. */
+export function vertex(
+  parent: SVGElement,
+  x: number,
+  y: number,
+  r: number,
+  label: string | number,
+  tone?: string,
+  size = 14,
+) {
+  if (tone)
+    parent.append(
+      svgEl('ellipse', { cx: x, cy: y + 4, rx: r + 8, ry: r + 2, fill: tone, opacity: 0.16 }),
+    )
+  const g = disc(parent, x, y, r + 3, r * 0.82, 8, tone ?? 'var(--tile-alt)')
+  g.append(caption(0, 0, label, size, tone ? '#071525' : 'var(--ink-3d)'))
+  return g
+}
+
+/**
+ * Turn the flat cells of a concept scene into solids (see `.iso-block` in global.css).
+ * A cell takes its tone from its inline text color; theme variables mean "idle".
+ * Bordered boxes without an inline color are panels and stay flat.
+ */
+export function solidify(scene: HTMLElement) {
+  for (const el of $$<HTMLElement>('.border:not(.border-dashed, .truncate)', scene)) {
+    const { color } = el.style
+    const coin = el.matches('.rounded-full.w-8, .rounded-full.w-10')
+    if (coin) el.classList.add('iso-coin')
+    else if (color && el.matches('.rounded, .rounded-md, .rounded-lg')) el.classList.add('iso-block')
+    else continue
+    el.classList.toggle('is-base', color === 'var(--block)')
+    el.classList.toggle(
+      'is-idle',
+      color.startsWith('var(--viz') || (!color && el.matches('.text-neutral-400')),
+    )
+  }
 }

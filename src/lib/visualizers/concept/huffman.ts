@@ -3,6 +3,7 @@
  */
 import type { HuffmanState } from '@lib/types'
 import { applyStyles, svgEl } from '@lib/visualizers/concept/dom'
+import { vertex } from '@lib/visualizers/solids'
 
 type HuffmanNode = HuffmanState['nodes'][number]
 type NodeState = NonNullable<HuffmanState['nodeStates']>[number]
@@ -102,7 +103,7 @@ function renderTree(
   const top = 26
   const levelHeight = 62
   const maxColumn = Math.max(0, ...Object.values(positions).map((position) => position.column))
-  const height = top + maxDepth * levelHeight + radius + 22
+  const height = top + maxDepth * levelHeight + radius + 26
   const xOf = (value: number) =>
     maxColumn === 0
       ? width / 2
@@ -147,8 +148,8 @@ function renderTree(
         y1,
         x2,
         y2,
-        stroke: highlighted ? 'rgba(250,204,21,0.6)' : 'var(--viz-border)',
-        strokeWidth: highlighted ? 2 : 1.5,
+        stroke: highlighted ? '#facc15' : 'var(--edge-3d)',
+        strokeWidth: highlighted ? 3 : 2,
       })
 
       const label = svgEl('text', {
@@ -178,46 +179,12 @@ function renderTree(
     const isLeaf = node.left == null && node.right == null
     const group = svgEl('g')
 
-    if (state !== 'normal') {
-      group.append(
-        svgEl('circle', {
-          cx: x,
-          cy: y,
-          r: radius + 4,
-          fill: colors.stroke,
-          opacity: 0.18,
-        }),
-      )
-    }
-
-    group.append(
-      svgEl('circle', {
-        cx: x,
-        cy: y,
-        r: radius,
-        fill: colors.fill,
-        stroke: colors.stroke,
-        strokeWidth: 1.5,
-      }),
-    )
-
-    const frequency = svgEl('text', {
-      x,
-      y: y + 1,
-      textAnchor: 'middle',
-      dominantBaseline: 'central',
-      fill: colors.text,
-      fontSize: 13,
-      fontFamily: 'monospace',
-      fontWeight: 'bold',
-    })
-    frequency.textContent = String(node.freq)
-    group.append(frequency)
+    vertex(group, x, y, radius, node.freq, state === 'normal' ? undefined : colors.text)
 
     if (isLeaf && node.char != null) {
       const character = svgEl('text', {
         x,
-        y: y + radius + 13,
+        y: y + radius + 17,
         textAnchor: 'middle',
         fill: 'var(--viz-label)',
         fontSize: 12,

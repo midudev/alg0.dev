@@ -10,7 +10,7 @@ import type { LruCacheState, LruEntry } from '@lib/types'
 import { svgEl, applyStyles } from '@lib/visualizers/concept/dom'
 
 const LRU_COLORS: Record<string, { bg: string; border: string; text: string }> = {
-  normal: { bg: 'rgba(96,165,250,0.1)', border: 'rgba(96,165,250,0.25)', text: '#60a5fa' },
+  normal: { bg: 'rgba(96,165,250,0.1)', border: 'rgba(96,165,250,0.25)', text: 'var(--block)' },
   new: { bg: 'rgba(74,222,128,0.15)', border: 'rgba(74,222,128,0.4)', text: '#4ade80' },
   hit: { bg: 'rgba(250,204,21,0.15)', border: 'rgba(250,204,21,0.45)', text: '#facc15' },
   moving: { bg: 'rgba(192,132,252,0.15)', border: 'rgba(192,132,252,0.45)', text: '#c084fc' },

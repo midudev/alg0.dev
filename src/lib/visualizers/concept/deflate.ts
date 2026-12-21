@@ -13,7 +13,7 @@ const CHAR_COLORS: Record<
   lookAhead: { bg: 'rgba(167,139,250,0.12)', border: 'rgba(167,139,250,0.35)', text: '#a78bfa' },
   current: { bg: 'rgba(251,146,60,0.18)', border: 'rgba(251,146,60,0.5)', text: '#fb923c' },
   match: { bg: 'rgba(74,222,128,0.15)', border: 'rgba(74,222,128,0.45)', text: '#4ade80' },
-  encoded: { bg: 'rgba(255,255,255,0.03)', border: 'rgba(255,255,255,0.06)', text: '#525252' },
+  encoded: { bg: 'rgba(255,255,255,0.03)', border: 'rgba(255,255,255,0.06)', text: 'var(--viz-muted)' },
 }
 
 function textEl(tag: string, className: string, text: string): HTMLElement {

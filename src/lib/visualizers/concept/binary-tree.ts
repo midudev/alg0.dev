@@ -3,6 +3,7 @@
  */
 import type { BinaryTreeState } from '@lib/types'
 import { svgEl, applyStyles } from '@lib/visualizers/concept/dom'
+import { vertex } from '@lib/visualizers/solids'
 
 const TREE_COLORS: Record<string, { fill: string; stroke: string; text: string }> = {
   normal: { fill: 'rgba(96,165,250,0.12)', stroke: 'rgba(96,165,250,0.3)', text: '#60a5fa' },
@@ -61,7 +62,7 @@ export function renderBinaryTree(state: BinaryTreeState): HTMLElement {
     empty.textContent = 'empty tree'
     wrap.append(empty)
   } else {
-    const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}` })
+    const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H + 10}` })
     svg.classList.add('w-full', 'max-w-3xl')
     applyStyles(svg, { maxHeight: 'min(52vh, 460px)', height: 'auto' })
 
@@ -80,8 +81,8 @@ export function renderBinaryTree(state: BinaryTreeState): HTMLElement {
           y1: parentPos.y,
           x2: childPos.x,
           y2: childPos.y,
-          stroke: 'var(--viz-border)',
-          strokeWidth: '1.5',
+          stroke: 'var(--edge-3d)',
+          strokeWidth: '2',
         })
         line.classList.add('transition-all', 'duration-300')
         svg.append(line)
@@ -93,47 +94,7 @@ export function renderBinaryTree(state: BinaryTreeState): HTMLElement {
       const pos = getPos(idx)
       if (!pos) return
       const colors = TREE_COLORS[node.state] ?? TREE_COLORS.normal
-      const isHighlighted = node.state !== 'normal'
-
-      const g = svgEl('g')
-      g.classList.add('transition-all', 'duration-300')
-
-      if (isHighlighted) {
-        g.append(
-          svgEl('circle', {
-            cx: pos.x,
-            cy: pos.y,
-            r: R + 4,
-            fill: colors.stroke,
-            opacity: '0.15',
-          }),
-        )
-      }
-
-      g.append(
-        svgEl('circle', {
-          cx: pos.x,
-          cy: pos.y,
-          r: R,
-          fill: colors.fill,
-          stroke: colors.stroke,
-          strokeWidth: '1.5',
-        }),
-      )
-
-      const text = svgEl('text', {
-        x: pos.x,
-        y: pos.y + 1,
-        textAnchor: 'middle',
-        dominantBaseline: 'central',
-        fill: colors.text,
-        fontSize: '13',
-        fontFamily: 'monospace',
-        fontWeight: 'bold',
-      })
-      text.textContent = String(node.value)
-      g.append(text)
-      svg.append(g)
+      vertex(svg, pos.x, pos.y, R, node.value, node.state === 'normal' ? undefined : colors.text)
     })
 
     wrap.append(svg)
@@ -163,7 +124,7 @@ export function renderBinaryTree(state: BinaryTreeState): HTMLElement {
       applyStyles(box, {
         backgroundColor: colors.fill,
         borderColor: colors.stroke,
-        color: colors.text,
+        color: node.state === 'normal' ? 'var(--viz-text)' : colors.text,
       })
       box.textContent = String(node.value)
 

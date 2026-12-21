@@ -3,18 +3,13 @@
  */
 import type { AdjacencyMatrixState, GraphNode } from '@lib/types'
 import { applyStyles, svgEl } from '@lib/visualizers/concept/dom'
+import { vertex } from '@lib/visualizers/solids'
 
 const NODE_RADIUS = 18
 const GRAPH_WIDTH = 360
 const GRAPH_HEIGHT = 220
 
 const COLORS = {
-  nodeFill: 'var(--subtle)',
-  nodeStroke: 'var(--viz-label)',
-  nodeText: 'var(--viz-text)',
-  nodeCurrentFill: 'rgba(251,146,60,0.16)',
-  nodeCurrentStroke: 'var(--foreground)',
-  nodeCurrentText: 'var(--foreground)',
   edge: 'var(--viz-label)',
   edgeCurrent: 'var(--foreground)',
   cell: 'var(--viz-cell)',
@@ -96,30 +91,7 @@ function renderGraph(
 
   for (const node of nodes) {
     const active = currentEdge != null && (currentEdge[0] === node.id || currentEdge[1] === node.id)
-    const group = svgEl('g')
-    const circle = svgEl('circle', {
-      cx: node.x,
-      cy: node.y,
-      r: NODE_RADIUS,
-      fill: active ? COLORS.nodeCurrentFill : COLORS.nodeFill,
-      stroke: active ? COLORS.nodeCurrentStroke : COLORS.nodeStroke,
-      strokeWidth: active ? 2 : 1.5,
-    })
-    circle.style.transition = 'fill 200ms ease, stroke 200ms ease'
-
-    const text = svgEl('text', {
-      x: node.x,
-      y: node.y + 1,
-      textAnchor: 'middle',
-      dominantBaseline: 'central',
-      fill: active ? COLORS.nodeCurrentText : COLORS.nodeText,
-      fontSize: 13,
-      fontFamily: 'monospace',
-      fontWeight: 'bold',
-    })
-    text.textContent = node.label
-    group.append(circle, text)
-    svg.append(group)
+    vertex(svg, node.x, node.y, NODE_RADIUS, node.label, active ? '#fb923c' : undefined)
   }
 
   section.append(svg)
@@ -166,7 +138,7 @@ function renderMatrix(state: AdjacencyMatrixState): HTMLElement {
       applyStyles(cell, {
         backgroundColor: current ? COLORS.cellCurrent : value ? COLORS.cellPlaced : COLORS.cell,
         borderColor: current ? 'var(--foreground)' : 'var(--viz-label)',
-        color: current ? 'var(--foreground)' : 'var(--viz-text)',
+        color: current ? '#fbbf24' : value ? '#34d399' : 'var(--viz-text)',
       })
       cell.textContent = String(value)
       grid.append(cell)

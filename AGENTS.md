@@ -60,6 +60,7 @@ const tabs = $$<HTMLButtonElement>('[role="tab"]', panel)
 - **Concept**: split under `src/lib/visualizers/concept/` (one file per type: `big-o`, `linked-list`, …).
   - Entry `concept/index.ts` **dynamic-imports** only `step.concept.type` (cached after first use).
   - Shared SVG/DOM helpers: `concept/dom.ts`.
+  - Solids: `solidify()` in `solids.ts` turns bordered cells with an inline `color` into `.iso-block` (the color is the tone; `var(--viz-*)` means idle). Bordered boxes without one are flat panels. Tree nodes use `vertex()`.
 - Stage: `bindStepVisualizer` → `renderStepVisualizer` (async for concept) on `[data-step-viz]`.
 - Home showcase: same path via `showcase.ts` (loads concept chunks only for concept demos in the cycle).
 

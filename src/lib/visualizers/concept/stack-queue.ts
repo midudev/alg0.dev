@@ -5,7 +5,7 @@ import type { StackQueueState } from '@lib/types'
 import { svgEl, applyStyles } from '@lib/visualizers/concept/dom'
 
 const ITEM_COLORS: Record<string, { bg: string; border: string; text: string }> = {
-  normal: { bg: 'rgba(96,165,250,0.1)', border: 'rgba(96,165,250,0.25)', text: '#60a5fa' },
+  normal: { bg: 'rgba(96,165,250,0.1)', border: 'rgba(96,165,250,0.25)', text: 'var(--block)' },
   entering: { bg: 'rgba(74,222,128,0.15)', border: 'rgba(74,222,128,0.4)', text: '#4ade80' },
   leaving: { bg: 'rgba(248,113,113,0.15)', border: 'rgba(248,113,113,0.4)', text: '#f87171' },
 }
@@ -48,19 +48,19 @@ function renderStack(
   }
 
   const container = document.createElement('div')
-  container.className = 'relative w-40 md:w-56 border-b-4 border-white/15'
+  container.className = 'iso-tower relative w-40 md:w-56'
 
   if (items.length > 0) {
     const topInd = document.createElement('div')
     topInd.className =
       'absolute -left-12 md:-left-14 top-0 flex items-center h-9 text-[10px] font-mono text-neutral-400 uppercase tracking-wider'
     topInd.textContent = 'top →'
-    topInd.style.top = `calc((100% + 8px) * ${(MAX_SLOTS - items.length) / MAX_SLOTS})`
+    topInd.style.top = `calc(100% * ${(MAX_SLOTS - items.length) / MAX_SLOTS})`
     container.append(topInd)
   }
 
   const slots = document.createElement('div')
-  slots.className = 'flex flex-col gap-2'
+  slots.className = 'flex flex-col'
 
   for (let visualIdx = 0; visualIdx < MAX_SLOTS; visualIdx++) {
     const logicalIdx = MAX_SLOTS - 1 - visualIdx
@@ -69,7 +69,7 @@ function renderStack(
     if (!item) {
       const empty = document.createElement('div')
       empty.className =
-        'h-9 rounded-lg border border-dashed border-white/5 bg-white/1 transition-all duration-300'
+        'h-9'
       slots.append(empty)
       continue
     }
@@ -77,13 +77,15 @@ function renderStack(
     const colors = ITEM_COLORS[item.state] ?? ITEM_COLORS.normal
     const cell = document.createElement('div')
     cell.className =
-      'h-9 rounded-lg border flex items-center justify-center font-mono text-base md:text-lg font-semibold transition-all duration-400 ease-in-out relative overflow-hidden'
+      'h-9 rounded-lg border flex items-center justify-center font-mono text-base md:text-lg font-semibold transition-all duration-400 ease-in-out relative'
     applyStyles(cell, {
       backgroundColor: colors.bg,
       borderColor: colors.border,
       color: colors.text,
       boxShadow: item.state === 'entering' ? `0 0 16px ${colors.border}` : 'none',
     })
+    // Upper items cover the top face of the one below.
+    cell.style.zIndex = String(logicalIdx)
     cell.textContent = String(item.value)
     slots.append(cell)
   }
@@ -140,7 +142,7 @@ function renderQueue(
   container.append(labels)
 
   const slots = document.createElement('div')
-  slots.className = 'flex gap-2'
+  slots.className = 'flex items-end gap-2'
 
   for (let i = 0; i < MAX_SLOTS; i++) {
     const item = i < items.length ? items[i] : null
@@ -156,7 +158,7 @@ function renderQueue(
     const colors = ITEM_COLORS[item.state] ?? ITEM_COLORS.normal
     const cell = document.createElement('div')
     cell.className =
-      'w-16 h-16 md:w-20 md:h-20 rounded-lg border flex items-center justify-center font-mono text-lg md:text-xl font-semibold transition-all duration-400 ease-in-out relative overflow-hidden'
+      'w-16 h-16 md:w-20 md:h-20 rounded-lg border flex items-center justify-center font-mono text-lg md:text-xl font-semibold transition-all duration-400 ease-in-out relative'
     applyStyles(cell, {
       backgroundColor: colors.bg,
       borderColor: colors.border,

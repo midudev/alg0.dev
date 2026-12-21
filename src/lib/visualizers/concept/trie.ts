@@ -7,6 +7,7 @@
  */
 import type { TrieState, TrieNodeData } from '@lib/types'
 import { svgEl, applyStyles } from '@lib/visualizers/concept/dom'
+import { vertex } from '@lib/visualizers/solids'
 
 const TRIE_COLORS: Record<string, { fill: string; stroke: string; text: string }> = {
   normal: { fill: 'rgba(96,165,250,0.12)', stroke: 'rgba(96,165,250,0.3)', text: '#60a5fa' },
@@ -17,8 +18,6 @@ const TRIE_COLORS: Record<string, { fill: string; stroke: string; text: string }
   subtree: { fill: 'rgba(45,212,191,0.15)', stroke: 'rgba(45,212,191,0.4)', text: '#2dd4bf' },
   missing: { fill: 'rgba(248,113,113,0.15)', stroke: 'rgba(248,113,113,0.45)', text: '#f87171' },
 }
-
-const ROOT_COLORS = { fill: 'var(--subtle)', stroke: 'var(--viz-border)', text: 'var(--viz-label)' }
 
 interface Layout {
   x: number
@@ -180,8 +179,8 @@ export function renderTrie(state: TrieState): HTMLElement {
           y1: py(from) + R,
           x2: px(to),
           y2: py(to) - R,
-          stroke: highlighted ? 'rgba(192,132,252,0.5)' : 'var(--viz-border)',
-          strokeWidth: highlighted ? '2' : '1.5',
+          stroke: highlighted ? '#c084fc' : 'var(--edge-3d)',
+          strokeWidth: highlighted ? '3' : '2',
         })
         line.classList.add('transition-all', 'duration-300')
         svg.append(line)
@@ -194,62 +193,32 @@ export function renderTrie(state: TrieState): HTMLElement {
       if (!pos) continue
 
       const isRoot = id === 0
-      const colors = isRoot ? ROOT_COLORS : (TRIE_COLORS[node.state] ?? TRIE_COLORS.normal)
-      const isHighlighted = !isRoot && node.state !== 'normal'
+      const { text } = TRIE_COLORS[node.state] ?? TRIE_COLORS.normal
+      const tone = isRoot || node.state === 'normal' ? undefined : text
 
-      const g = svgEl('g')
-      g.classList.add('transition-all', 'duration-300')
-
-      if (isHighlighted) {
-        g.append(
-          svgEl('circle', {
-            cx: px(pos),
-            cy: py(pos),
-            r: R + 5,
-            fill: colors.stroke,
-            opacity: '0.18',
-          }),
-        )
-      }
+      const disk = vertex(
+        svg,
+        px(pos),
+        py(pos),
+        R,
+        isRoot ? 'root' : node.char,
+        tone,
+        isRoot ? 10 : 14,
+      )
 
       // Words ending here get a second ring — the isEnd flag made visible.
       if (node.isEnd) {
-        g.append(
-          svgEl('circle', {
-            cx: px(pos),
-            cy: py(pos),
-            r: R + 3,
+        disk.append(
+          svgEl('ellipse', {
+            rx: R - 1,
+            ry: R * 0.82 - 3.5,
             fill: 'none',
-            stroke: colors.stroke,
-            strokeWidth: '1.5',
+            stroke: tone ? '#071525' : 'var(--ink-3d)',
+            strokeWidth: 1.2,
+            opacity: 0.6,
           }),
         )
       }
-
-      g.append(
-        svgEl('circle', {
-          cx: px(pos),
-          cy: py(pos),
-          r: R,
-          fill: colors.fill,
-          stroke: colors.stroke,
-          strokeWidth: '1.5',
-        }),
-      )
-
-      const text = svgEl('text', {
-        x: px(pos),
-        y: py(pos) + 1,
-        textAnchor: 'middle',
-        dominantBaseline: 'central',
-        fill: colors.text,
-        fontSize: isRoot ? '10' : '14',
-        fontFamily: 'monospace',
-        fontWeight: 'bold',
-      })
-      text.textContent = isRoot ? 'root' : node.char
-      g.append(text)
-      svg.append(g)
     }
 
     wrap.append(svg)

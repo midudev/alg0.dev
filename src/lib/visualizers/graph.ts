@@ -46,7 +46,16 @@ function buildGraph({ nodes, edges, directed }: GraphState) {
   svg.setAttribute('aria-hidden', 'true')
 
   const defs = svgEl('defs')
-  const filter = svgEl('filter', { id: 'glow' })
+  // User-space units: the default bounding box is empty for horizontal and vertical edges,
+  // which would make the highlighted edge disappear.
+  const filter = svgEl('filter', {
+    id: 'glow',
+    filterUnits: 'userSpaceOnUse',
+    x: '-10%',
+    y: '-10%',
+    width: '120%',
+    height: '120%',
+  })
   const blur = svgEl('feGaussianBlur', { stdDeviation: '3', result: 'coloredBlur' })
   const merge = svgEl('feMerge')
   merge.append(
@@ -260,7 +269,7 @@ export function renderGraphVisualizer(root: HTMLElement, step: Step, locale: Loc
     for (const nodeId of values) {
       const chip = document.createElement('span')
       chip.className =
-        'text-xs font-mono bg-white/6 text-neutral-300 px-2.5 py-1 rounded-md border border-white/8'
+        'text-xs font-mono iso-block is-idle px-2.5 py-1 rounded-md'
       chip.textContent = nodes.find((n) => n.id === nodeId)?.label ?? String(nodeId)
       chips.append(chip)
     }
@@ -287,7 +296,7 @@ export function renderGraphVisualizer(root: HTMLElement, step: Step, locale: Loc
     for (const [nodeId, dist] of Object.entries(distances)) {
       const chip = document.createElement('span')
       chip.className =
-        'text-xs font-mono bg-white/6 text-neutral-300 px-2 py-1 rounded-md border border-white/8'
+        'text-xs font-mono iso-block is-idle px-2 py-1 rounded-md'
       const nodeLabel = nodes.find((n) => n.id === Number(nodeId))?.label ?? nodeId
       chip.textContent = `${nodeLabel}: ${dist === Infinity ? '∞' : dist}`
       chips.append(chip)

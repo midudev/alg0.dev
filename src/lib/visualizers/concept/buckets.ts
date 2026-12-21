@@ -11,11 +11,11 @@ function getBucketHighlightStyles(highlight: string | undefined): {
 } {
   switch (highlight) {
     case 'comparing':
-      return { bg: 'rgba(59,130,246,0.3)', border: '#3b82f6', text: '#fff' }
+      return { bg: 'rgba(59,130,246,0.3)', border: '#3b82f6', text: '#3b82f6' }
     case 'active':
-      return { bg: 'rgba(234,179,8,0.3)', border: '#eab308', text: '#fff' }
+      return { bg: 'rgba(234,179,8,0.3)', border: '#eab308', text: '#eab308' }
     case 'current':
-      return { bg: 'rgba(168,85,247,0.3)', border: '#a855f7', text: '#fff' }
+      return { bg: 'rgba(168,85,247,0.3)', border: '#a855f7', text: '#a855f7' }
     case 'found':
       return { bg: 'rgba(74,222,128,0.2)', border: '#4ade80', text: '#4ade80' }
     default:
@@ -226,7 +226,7 @@ export function renderBuckets(state: BucketsState): HTMLElement {
           ? 'rgba(74,222,128,0.1)'
           : 'var(--subtle)',
       borderColor: isProcessing ? '#3b82f6' : isCollected ? '#4ade8050' : 'var(--viz-border)',
-      color: isProcessing ? '#fff' : isCollected ? '#4ade80' : 'var(--viz-label)',
+      color: isProcessing ? '#60a5fa' : isCollected ? '#4ade80' : 'var(--viz-label)',
       transform: isProcessing ? 'translateY(-4px)' : 'none',
       boxShadow: isProcessing ? '0 4px 12px rgba(59,130,246,0.3)' : 'none',
       opacity: isCollected ? 0.6 : 1,
@@ -294,7 +294,7 @@ export function renderBuckets(state: BucketsState): HTMLElement {
 
       const item = document.createElement('div')
       item.className =
-        'w-full h-8 flex items-center justify-center font-mono text-xs font-bold rounded shadow-sm transition-all duration-300 hover:scale-105'
+        'w-full h-8 flex items-center justify-center font-mono text-xs font-bold rounded border shadow-sm transition-all duration-300 hover:scale-105'
       applyStyles(item, {
         backgroundColor: styles.bg,
         borderColor: styles.border,

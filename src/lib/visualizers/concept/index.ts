@@ -2,6 +2,7 @@
  * Concept visualizer entry — lazy-loads only the renderer for the active concept type.
  */
 import type { Step } from '@lib/types'
+import { solidify } from '@lib/visualizers/solids'
 
 export type ConceptType =
   | 'bigO'
@@ -147,6 +148,7 @@ export async function renderConceptVisualizer(root: HTMLElement, step: Step): Pr
     root.removeAttribute('aria-label')
     const scene = render(concept as never)
     scene.dataset.concept = type
+    solidify(scene)
     root.replaceChildren(scene)
     fitScene(root)
     if (!observers.has(root)) {

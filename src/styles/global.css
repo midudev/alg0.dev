@@ -981,35 +981,121 @@ details[data-sidebar-category][open] > .site-sidebar-summary .site-sidebar-chevr
   width: min(94cqw, 550px);
   max-height: 74cqh !important;
 }
-[data-concept] :is(.rounded-lg, .rounded-md, .rounded-xl).border:not(.border-dashed),
-.prism-scene > div:not(.prism-chart) .rounded-md.border {
-  background-image: linear-gradient(138deg, #ffffff15, transparent 75%);
+
+/* Solid cells: an upright front face plus extruded top and right faces. `solidify()`
+   sets the class; the inline text color is the tone, so labels use text-fill. */
+.iso-block,
+.iso-coin {
+  --tone: currentColor;
+  --ink: #071525;
+  -webkit-text-fill-color: var(--ink);
+  background: linear-gradient(
+    115deg,
+    color-mix(in srgb, var(--tone) 94%, white),
+    color-mix(in srgb, var(--tone) 84%, #07162b)
+  ) !important;
+}
+:is(.iso-block, .iso-coin).is-idle {
+  --tone: var(--tile-alt);
+  --ink: var(--ink-3d);
+}
+.iso-block {
+  --depth: 9px;
+  border-width: 0 !important;
+  border-radius: 1px;
   box-shadow:
-    inset 0 1px #ffffff38,
-    1px 2px var(--tile-alt),
-    2px 4px var(--edge-3d),
-    3px 6px var(--track),
-    5px 10px 12px #02061724 !important;
-  border-radius: 6px;
+    inset 0 1px #ffffff40,
+    inset 0 -1px #0003 !important;
+}
+.iso-block:not(.absolute) {
+  position: relative;
+  /* Room for the top face, so it never covers the label above. */
+  margin-top: var(--depth);
+}
+.iso-block.rounded-md {
+  --depth: 7px;
+}
+.iso-block.rounded {
+  --depth: 5px;
+}
+.iso-block::before,
+.iso-block::after {
+  content: '';
+  position: absolute;
+  transform-origin: bottom left;
+}
+.iso-block::before {
+  bottom: 100%;
+  left: 0;
+  width: 100%;
+  height: var(--depth);
+  transform: skewX(-45deg);
+  background: color-mix(in srgb, var(--tone) 76%, white);
+}
+.iso-block::after {
+  left: 100%;
+  bottom: 0;
+  width: var(--depth);
+  height: 100%;
+  transform: skewY(-45deg);
+  background: color-mix(in srgb, var(--tone) 44%, #08172c);
+}
+.iso-coin {
+  border-color: color-mix(in srgb, var(--tone) 70%, white) !important;
+  box-shadow: 0 5px color-mix(in srgb, var(--tone) 50%, #08172c) !important;
+}
+
+/* Stacked blocks touch each other and stand on a floor plate. */
+.iso-tower {
+  position: relative;
+  isolation: isolate;
+  margin-top: 16px;
+}
+.iso-tower .iso-block {
+  --depth: 18px;
+  margin-top: 0;
+}
+.iso-tower::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: auto var(--floor-right, -4px) -8px var(--floor-left, -14px);
+  height: 34px;
+  transform: skewX(-45deg);
+  transform-origin: bottom left;
+  background: linear-gradient(to top, var(--track), var(--tile));
+  border: 1px solid var(--edge-3d);
+  box-shadow: 0 5px var(--track);
+}
+/* The scene is scaled to fit, so rows never scroll; clipping would cut the top faces. */
+[data-concept] .overflow-x-auto {
+  overflow: visible;
+}
+
+/* Panels and small chips stay flat. */
+[data-concept] :is(.rounded-lg, .rounded-xl).border:not(.border-dashed, .iso-block) {
+  background-image: linear-gradient(138deg, #ffffff0d, transparent 75%);
+  box-shadow: 0 4px var(--track) !important;
+  border-color: var(--tile-alt) !important;
 }
 [data-concept] :is(.text-neutral-500, .text-neutral-600, .text-neutral-700) {
   color: color-mix(in srgb, var(--ink-3d) 76%, transparent);
-}
-[data-concept] svg circle[r]:not([r='3']) {
-  filter: drop-shadow(0 4px 0 var(--edge-3d)) drop-shadow(0 3px 3px #02061735);
 }
 [data-concept] .border-dashed {
   border-color: var(--edge-3d);
 }
 
+[data-theme='light'] .iso-block.is-base {
+  --ink: #fff;
+}
 [data-theme='light'] .prism-slot.is-lit {
   color: color-mix(in srgb, var(--tone) 48%, #071525);
 }
-[data-theme='light'] [data-concept] .border:not(.border-dashed) {
+[data-theme='light'] [data-concept] .border:not(.border-dashed, .iso-block, .iso-coin) {
   color: var(--ink-3d) !important;
 }
 [data-theme='light']
   [data-concept]
-  :is(.text-green-400, .text-blue-400, .text-purple-400, .text-amber-400, .text-red-400) {
+  :is(.text-green-400, .text-blue-400, .text-purple-400, .text-amber-400, .text-red-400):not(.iso-coin) {
   filter: brightness(0.58);
 }

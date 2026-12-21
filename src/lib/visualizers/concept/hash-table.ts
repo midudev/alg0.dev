@@ -5,7 +5,7 @@ import type { HashTableState } from '@lib/types'
 import { svgEl, applyStyles } from '@lib/visualizers/concept/dom'
 
 const HT_COLORS: Record<string, { bg: string; border: string; text: string }> = {
-  normal: { bg: 'rgba(96,165,250,0.08)', border: 'rgba(96,165,250,0.2)', text: '#60a5fa' },
+  normal: { bg: 'rgba(96,165,250,0.08)', border: 'rgba(96,165,250,0.2)', text: 'var(--block)' },
   new: { bg: 'rgba(74,222,128,0.15)', border: 'rgba(74,222,128,0.4)', text: '#4ade80' },
   found: { bg: 'rgba(250,204,21,0.15)', border: 'rgba(250,204,21,0.4)', text: '#facc15' },
   collision: { bg: 'rgba(251,146,60,0.15)', border: 'rgba(251,146,60,0.4)', text: '#fb923c' },

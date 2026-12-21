@@ -13,7 +13,7 @@ const CHAR_COLORS: Record<
   dict: { bg: 'rgba(56,189,248,0.15)', border: 'rgba(56,189,248,0.45)', text: '#38bdf8' },
   match: { bg: 'rgba(74,222,128,0.15)', border: 'rgba(74,222,128,0.45)', text: '#4ade80' },
   literal: { bg: 'rgba(251,146,60,0.12)', border: 'rgba(251,146,60,0.35)', text: '#fb923c' },
-  done: { bg: 'rgba(255,255,255,0.03)', border: 'rgba(255,255,255,0.06)', text: '#525252' },
+  done: { bg: 'rgba(255,255,255,0.03)', border: 'rgba(255,255,255,0.06)', text: 'var(--viz-muted)' },
 }
 
 const CMD_COLORS: Record<

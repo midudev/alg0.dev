@@ -5,7 +5,7 @@ import type { LinkedListState } from '@lib/types'
 import { svgEl, applyStyles } from '@lib/visualizers/concept/dom'
 
 const LL_COLORS: Record<string, { bg: string; border: string; text: string }> = {
-  normal: { bg: 'rgba(96,165,250,0.1)', border: 'rgba(96,165,250,0.25)', text: '#60a5fa' },
+  normal: { bg: 'rgba(96,165,250,0.1)', border: 'rgba(96,165,250,0.25)', text: 'var(--block)' },
   current: { bg: 'rgba(251,146,60,0.15)', border: 'rgba(251,146,60,0.4)', text: '#fb923c' },
   new: { bg: 'rgba(74,222,128,0.15)', border: 'rgba(74,222,128,0.4)', text: '#4ade80' },
   removing: { bg: 'rgba(248,113,113,0.15)', border: 'rgba(248,113,113,0.4)', text: '#f87171' },
