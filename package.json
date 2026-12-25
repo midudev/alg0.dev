@@ -13,7 +13,7 @@
     "og:generate": "node scripts/generate-og.mjs",
     "fonts:subset": "node scripts/subset-fonts.mjs",
     "format": "bun fmt",
-    "lint": "oxlint --fix"
+    "lint": "bun lint --no-script --fix"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.8",
@@ -23,8 +23,7 @@
   },
   "devDependencies": {
     "@resvg/resvg-js": "2.6.2",
-    "cf": "1.1.0",
-    "oxlint": "1.97.0",
+    "cf": "1.2.0",
     "shiki": "4.6.1",
     "subset-font": "2.10.0"
   }
