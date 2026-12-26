@@ -29,12 +29,11 @@ export function getAlgorithmMetaTitle(
   description: string,
 ): string {
   const firstLine = description.split('\n')[0].trim()
-  const name = firstLine || fallbackName
-  const brand = locale === 'es' ? 'Visualizador de algoritmos' : 'Algorithm Visualizer'
-  const title = `${name} — ${brand}`
-  if (title.length <= 60) return title
-  const short = locale === 'es' ? `${name} — Visualizador` : `${name} Visualizer`
-  return short.length <= 60 ? short : name
+  const name = (firstLine || fallbackName).split(' (')[0]
+  const short = locale === 'es' ? `${name}: visualización` : `${name} Visualization`
+  const full = short + (locale === 'es' ? ' paso a paso' : ' — Step by Step')
+  const title = full.length <= 60 ? full : short
+  return title.length <= 53 ? title + ' | alg0' : title
 }
 
 export function getAlgorithmMetaDescription(locale: Locale, algorithm: AlgorithmSummary): string {

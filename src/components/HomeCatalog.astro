@@ -113,4 +113,14 @@ const popular = POPULAR_IDS.map((id) => algorithmCatalog.find((a) => a.id === id
         : `${t.algorithmsCount.replace("{count}", String(algorithmCatalog.length))} with interactive step-by-step visualizations.`
     }
   </p>
+  <div class="my-8 space-y-3 text-sm leading-relaxed text-neutral-400">
+    <h2 class="font-semibold text-white">{isEs ? "Cómo visualizar un algoritmo" : "How to use the algorithm visualizer"}</h2>
+    <p>{isEs ? "Elige un algoritmo en las categorías de arriba. Reproduce la animación, pausa antes de cada comparación y predice qué valores cambiarán. Avanza un paso para comprobarlo y busca la instrucción correspondiente en el código." : "Choose an algorithm from the categories above. Play the animation, pause before a comparison and predict which values will move. Advance one step to check your answer against the highlighted line of code."}</p>
+    <details><summary class="cursor-pointer text-white">{isEs ? "¿Por dónde empiezo?" : "Which algorithm should I try first?"}</summary>
+      <p>{isEs ? "Empieza con " : "Start with "}<a class="underline" href={getAlgorithmPath(locale,"insertion-sort")}>Insertion Sort</a>{isEs ? ". Fíjate en cómo crece la parte ordenada. Después compara los saltos de Shell Sort." : ". Watch the sorted prefix grow, then compare it with the longer jumps in Shell Sort."}</p>
+    </details>
+    <details><summary class="cursor-pointer text-white">{isEs ? "¿Cómo comparo la eficiencia?" : "How can I compare efficiency?"}</summary>
+      <p>{isEs ? "La velocidad de reproducción la eliges tú. Para comparar algoritmos, mira cómo crecen las operaciones y la memoria con el tamaño de la entrada en la explicación." : "Playback speed is adjustable. To compare algorithms, use the explanation to see how operation counts and extra memory grow with input size."}</p>
+    </details>
+  </div>
 </section>

@@ -23,7 +23,7 @@
   },
   "devDependencies": {
     "@resvg/resvg-js": "2.6.2",
-    "cf": "1.2.0",
+    "cf": "1.4.0",
     "shiki": "4.6.1",
     "subset-font": "2.10.0"
   }

@@ -1,0 +1,26 @@
+---
+import { loadAlgorithm, loadLanguageImplementation } from "@lib/algorithms/loaders"
+import { getAlgorithmPath } from "@lib/locale-url"
+import type { Locale } from "@i18n/translations"
+interface Props { id: string; locale: Locale }
+const {id, locale} = Astro.props
+const es = locale === "es"
+const notes: Record<string, string[]> = {
+  "insertion-sort": ["O(n)", "O(n²)", "O(1)", "Úsalo en listas cortas o casi ordenadas. Si el menor valor está al final, tendrá que recorrer toda la lista. Para moverlo en saltos prueba", "Use it for short or nearly sorted lists. A minimum at the end must travel the entire list. To move it in larger jumps try", "shell-sort","Shell Sort"],
+  "shell-sort": ["O(n log n)", "O(n²)", "O(1)", "Al dividir el salto por dos, las primeras pasadas acercan los valores a su destino. Si los datos se reparten uniformemente en un intervalo conocido, compara con", "With halving gaps, early passes move values close to their final positions. For uniform values in a known range compare with", "bucket-sort","Bucket Sort"],
+  "bucket-sort": ["O(n + k)", "O(n² + k)", "O(n + k)", "Reparte valores uniformes en k cubetas. Si todos caen en la misma, el coste depende del algoritmo interno, en este ejemplo", "Spread uniform values across k buckets. If all values land in one bucket the cost depends on the inner sort, here", "insertion-sort","Insertion Sort"],
+  lz77: ["O(n)", "O(n · W)", "O(W)", "Busca repeticiones dentro de una ventana W. Un bloque repetido se puede representar con una distancia y una longitud. Para codificar por frecuencia de símbolos compara con", "Look for phrases repeated within a window W. A repeated block can be stored as a distance and length. For symbol frequency coding compare with", "huffman-coding","Huffman Coding"]
+}
+const note = notes[id]
+const js = note && (await loadAlgorithm(id)).code
+const python = note && (await loadLanguageImplementation(id, "python"))?.code
+---
+{note && <section class="my-5 space-y-3 text-sm text-neutral-300">
+  <h3 class="font-semibold text-white">{es ? "Cuándo usarlo" : "When to use it"}</h3>
+  <p>{note[es ? 3 : 4]} <a class="underline" href={getAlgorithmPath(locale,note[5])}>{note[6]}</a>.</p>
+  <table class="w-full text-left"><thead><tr>{(es ? ["Mejor caso","Peor caso","Espacio extra"] : ["Best case","Worst case","Extra space"]).map(label => <th>{label}</th>)}</tr></thead>
+  <tbody><tr>{note.slice(0,3).map(value => <td class="py-2 font-mono">{value}</td>)}</tr></tbody></table>
+  {[["JavaScript", js], ["Python", python]].map(([label, code]) => code && <details>
+    <summary class="cursor-pointer">{label}</summary><pre class="overflow-auto py-3"><code>{code}</code></pre>
+  </details>)}
+</section>}

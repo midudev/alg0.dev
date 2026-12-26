@@ -1,4 +1,5 @@
 ---
+import AlgorithmComparison from "./AlgorithmComparison.astro"
 import ComplexityChart from "@components/ComplexityChart.astro"
 import type { Locale } from "@i18n/translations"
 import { buildAlgorithmFaqs } from "@lib/algorithm-seo"
@@ -98,6 +99,7 @@ const isEs = locale === "es"
     )
   }
 
+  {algorithm && <AlgorithmComparison id={algorithm.id} locale={locale} />}
   <ComplexityChart description={description} locale={locale} />
 
   {
