@@ -102,7 +102,7 @@ Run-Length Encoding · LZ77 · LZW · Huffman Coding · DEFLATE · Brotli
 
 ## Checking the examples
 
-Run `pnpm check:algorithms` with Bun installed to check both locales, the five code listings and the JavaScript examples against their visualizations. Run `pnpm build && node scripts/check-site.mjs` to validate the generated pages.
+Run `bun run check:algorithms` with Bun installed to check both locales, the five code listings and the JavaScript examples against their visualizations. Run `bun run build && node scripts/check-site.mjs` to validate the generated pages.
 
 ## Keyboard shortcuts
 

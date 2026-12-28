@@ -7,7 +7,7 @@
  * 3. Submit the changed URLs to IndexNow (Bing, Yandex, Seznam, Naver…), so they
  *    recrawl them soon instead of guessing. Failures here never fail the deploy.
  *
- * Expects a fresh `astro build`. Used by `pnpm run deploy` and the Workers Builds
+ * Expects a fresh `astro build`. Used by `bun run deploy` and the Workers Builds
  * production trigger; preview branches use `wrangler versions upload` instead.
  * `--dry-run` only prints the changed URLs.
  */

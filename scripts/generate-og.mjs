@@ -1,5 +1,5 @@
 /**
- * Generate the site icons and social previews locally with pnpm og:generate.
+ * Generate the site icons and social previews locally with bun run og:generate.
  * Requires ImageMagick for ICO and JPEG encoding and the site fonts as TTF.
  */
 import { execFileSync } from 'node:child_process'

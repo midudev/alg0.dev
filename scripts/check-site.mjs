@@ -1,4 +1,4 @@
-/** Run after pnpm build. Check the actual static output, including the SPA fragments. */
+/** Run after bun run build. Check the actual static output, including the SPA fragments. */
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'

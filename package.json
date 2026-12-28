@@ -2,7 +2,7 @@
   "name": "alg0.dev",
   "type": "module",
   "version": "0.0.2",
-  "packageManager": "pnpm@12.29.0",
+  "packageManager": "bun@1.5.0",
   "scripts": {
     "dev": "astro dev",
     "check:algorithms": "bun scripts/check-algorithms.ts",
@@ -26,5 +26,15 @@
     "cf": "1.4.0",
     "shiki": "4.6.1",
     "subset-font": "2.10.0"
+  },
+  "trustedDependencies": [
+    "esbuild",
+    "sharp",
+    "unrs-resolver",
+    "workerd"
+  ],
+  "overrides": {
+    "domutils@3": "4.1.2",
+    "css-what@7": "8.1.0"
   }
 }

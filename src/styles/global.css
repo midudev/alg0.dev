@@ -1,7 +1,7 @@
 @import 'tailwindcss' source('../');
 
 /* Fonts are subset to the Latin characters this site actually renders.
-   Regenerate with `pnpm fonts:subset` (sources live in `fonts-src/`). */
+   Regenerate with `bun run fonts:subset` (sources live in `fonts-src/`). */
 
 /* Geist Mono — variable weight, for the code viewer */
 @font-face {

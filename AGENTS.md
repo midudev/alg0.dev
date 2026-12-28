@@ -79,14 +79,14 @@ Packs load on demand through `loaders.ts`.
 
 ## Fonts
 
-- Originals in `fonts-src/`; `src/assets/fonts/` is generated — `pnpm fonts:subset`. Vite hashes them into `/_astro/` (immutable cache).
+- Originals in `fonts-src/`; `src/assets/fonts/` is generated — `bun run fonts:subset`. Vite hashes them into `/_astro/` (immutable cache).
 - Faces: Geist Pixel Square + Geist Mono.
 
 ## Hosting
 
 - Cloudflare Workers Static Assets, assets-only (no Worker script): `wrangler.jsonc` serves `dist/`.
-- `pnpm preview` = build + `wrangler dev` (production routing). Manual deploy: `pnpm run deploy` (`pnpm deploy` is a pnpm built-in).
-- Production deploys (Workers Builds on `main` and `pnpm run deploy`) run `scripts/deploy.mjs`: diffs built pages against the live site, `wrangler deploy`, then pings IndexNow with the changed URLs (key file `public/<key>.txt`).
+- `bun run preview` = build + `wrangler dev` (production routing). Manual deploy: `bun run deploy`.
+- Production deploys (Workers Builds on `main` and `bun run deploy`) run `scripts/deploy.mjs`: diffs built pages against the live site, `wrangler deploy`, then pings IndexNow with the changed URLs (key file `public/<key>.txt`).
 - Response headers live in `public/_headers`. `scripts/cloudflare-routing.mjs` (Astro integration) appends Early Hints `Link` preloads for the hashed CSS/fonts and writes `dist/_redirects` (301 `/slug` → `/slug/`) after each build.
 - Canonical URLs end in `/`; internal links, `pushState` and fragment fetches use trailing slashes.
 - `www.alg0.dev` → `alg0.dev` is a zone Redirect Rule, not app code.

@@ -5,7 +5,7 @@
  *
  * The site only ships English and Spanish copy plus code samples, so the full
  * fonts (Cyrillic, Greek, Vietnamese, thousands of symbols) are mostly dead
- * weight. Run `pnpm fonts:subset` after replacing a font or after adding
+ * weight. Run `bun run fonts:subset` after replacing a font or after adding
  * characters to the site copy, code samples or visualizations.
  */
 import { mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises'
