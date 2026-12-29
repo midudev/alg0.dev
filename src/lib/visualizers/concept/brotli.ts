@@ -42,7 +42,7 @@ function renderStageBar(stages: BrotliState['stages']): HTMLElement {
     }
     const chip = document.createElement('span')
     chip.className =
-      'font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full border transition-all duration-300'
+      'font-mono text-[10px] px-2 py-0.5 rounded-full border transition-[color,background-color,border-color,opacity,transform] duration-300'
     const styles =
       stage.state === 'active'
         ? {
@@ -80,7 +80,7 @@ export function renderBrotli(state: BrotliState): HTMLElement {
   wrap.append(
     textEl(
       'div',
-      'text-neutral-500 font-mono text-[11px] uppercase tracking-widest',
+      'text-neutral-500 font-mono text-[11px]',
       'Brotli · Content-Encoding: br',
     ),
   )
@@ -122,7 +122,7 @@ export function renderBrotli(state: BrotliState): HTMLElement {
     const colors = CHAR_COLORS[st]
     const cell = document.createElement('div')
     cell.className =
-      'min-w-[1.1rem] h-8 px-0.5 rounded border flex items-center justify-center font-mono text-[11px] font-bold transition-all duration-300'
+      'min-w-[1.1rem] h-8 px-0.5 rounded border flex items-center justify-center font-mono text-[11px] font-semibold transition-[color,background-color,border-color,opacity,transform] duration-300'
     applyStyles(cell, {
       backgroundColor: colors.bg,
       borderColor: colors.border,
@@ -147,7 +147,7 @@ export function renderBrotli(state: BrotliState): HTMLElement {
   dictPanel.append(
     textEl(
       'div',
-      'text-[10px] font-mono text-neutral-500 uppercase tracking-wider text-center',
+      'text-[10px] font-mono text-neutral-500 text-center',
       'Static dictionary',
     ),
   )
@@ -157,7 +157,7 @@ export function renderBrotli(state: BrotliState): HTMLElement {
   for (const row of dictionary) {
     const item = document.createElement('div')
     item.className =
-      'font-mono text-[11px] px-2 py-0.5 rounded truncate transition-all duration-300'
+      'font-mono text-[11px] px-2 py-0.5 rounded truncate transition-[color,background-color,border-color,opacity,transform] duration-300'
     applyStyles(item, {
       backgroundColor: row.active
         ? 'rgba(56,189,248,0.15)'
@@ -178,7 +178,7 @@ export function renderBrotli(state: BrotliState): HTMLElement {
   cmdPanel.append(
     textEl(
       'div',
-      'text-[10px] font-mono text-neutral-500 uppercase tracking-wider text-center',
+      'text-[10px] font-mono text-neutral-500 text-center',
       `Commands · ${commands.length}`,
     ),
   )
@@ -213,7 +213,7 @@ export function renderBrotli(state: BrotliState): HTMLElement {
     tableWrap.append(
       textEl(
         'div',
-        'text-[10px] font-mono text-neutral-500 uppercase tracking-wider text-center mb-1',
+        'text-[10px] font-mono text-neutral-500 text-center mb-1',
         'Entropy codes',
       ),
     )
@@ -238,7 +238,7 @@ export function renderBrotli(state: BrotliState): HTMLElement {
       for (const [val, cls] of [
         [row.symbol, ''],
         [String(row.freq), ''],
-        [row.code, ' text-amber-300 tracking-wider'],
+        [row.code, ' text-amber-300'],
       ] as const) {
         const td = document.createElement('td')
         td.className = `px-2 py-0.5${cls}`
@@ -255,7 +255,7 @@ export function renderBrotli(state: BrotliState): HTMLElement {
     const bits = document.createElement('div')
     bits.className = 'w-full max-w-md text-center'
     bits.append(
-      textEl('div', 'text-[10px] font-mono text-neutral-500 uppercase tracking-wider', 'bitstream'),
+      textEl('div', 'text-[10px] font-mono text-neutral-500', 'bitstream'),
       textEl(
         'div',
         'font-mono text-[11px] text-amber-300/90 break-all leading-relaxed mt-0.5',
@@ -272,7 +272,7 @@ export function renderBrotli(state: BrotliState): HTMLElement {
     box.append(
       textEl('span', 'text-neutral-500', `${summary.originalBits} ASCII`),
       textEl('span', 'text-neutral-600', '→'),
-      textEl('span', 'text-lime-400 font-bold', `${summary.brotliBits} bits · Huffman`),
+      textEl('span', 'text-lime-400 font-semibold', `${summary.brotliBits} bits · Huffman`),
       textEl('span', 'text-sky-400', `D×${summary.dictHits}`),
       textEl('span', 'text-green-400', `M×${summary.lzHits}`),
       textEl('span', 'text-orange-400', `L×${summary.literals}`),

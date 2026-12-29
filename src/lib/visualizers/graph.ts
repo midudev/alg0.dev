@@ -16,10 +16,10 @@ const colors = {
   edgeVisited: '#46c9ae',
   edgeCurrent: '#ffbc55',
   strokeDefault: 'var(--edge-3d)',
-  strokeVisited: '#3ad5a6',
-  strokeCurrent: '#e59127',
-  weightText: 'var(--ink-3d)',
-  weightBg: 'var(--surface)',
+  strokeVisited: '#22a382',
+  strokeCurrent: 'var(--warning)',
+  weightText: 'var(--text-primary)',
+  weightBg: 'var(--surface-card)',
 }
 
 const SVG_NS = 'http://www.w3.org/2000/svg'
@@ -44,27 +44,6 @@ function buildGraph({ nodes, edges, directed }: GraphState) {
   svg.style.maxHeight = 'min(55vh, 480px)'
   svg.style.height = 'auto'
   svg.setAttribute('aria-hidden', 'true')
-
-  const defs = svgEl('defs')
-  // User-space units: the default bounding box is empty for horizontal and vertical edges,
-  // which would make the highlighted edge disappear.
-  const filter = svgEl('filter', {
-    id: 'glow',
-    filterUnits: 'userSpaceOnUse',
-    x: '-10%',
-    y: '-10%',
-    width: '120%',
-    height: '120%',
-  })
-  const blur = svgEl('feGaussianBlur', { stdDeviation: '3', result: 'coloredBlur' })
-  const merge = svgEl('feMerge')
-  merge.append(
-    svgEl('feMergeNode', { in: 'coloredBlur' }),
-    svgEl('feMergeNode', { in: 'SourceGraphic' }),
-  )
-  filter.append(blur, merge)
-  defs.append(filter)
-  svg.append(defs)
 
   const byId = new Map(nodes.map((node) => [node.id, node]))
   const lines = edges.map(({ from, to, weight }) => {
@@ -91,13 +70,13 @@ function buildGraph({ nodes, edges, directed }: GraphState) {
     if (weight == null) return { line }
     const x = (start.x + end.x) / 2
     const y = (start.y + end.y) / 2
-    const badge = svgEl('circle', { cx: x, cy: y, r: 10, fill: colors.weightBg, 'stroke-width': 1 })
+    const badge = svgEl('circle', { cx: x, cy: y, r: 11, fill: colors.weightBg, 'stroke-width': 1.25 })
     const text = svgEl('text', {
       x,
       y,
       'text-anchor': 'middle',
       'dominant-baseline': 'central',
-      'font-size': '9',
+      'font-size': '10',
       'font-weight': '600',
       'font-family': 'var(--font-mono)',
     })
@@ -106,27 +85,15 @@ function buildGraph({ nodes, edges, directed }: GraphState) {
     return { line, badge, text }
   })
 
-  const pulse = svgEl('circle', {
-    r: NODE_RADIUS + 4,
+  // Crisp static selection ring on the active node (no looping pulse)
+  const activeRing = svgEl('ellipse', {
+    rx: NODE_RADIUS + 8,
+    ry: 25,
     fill: 'none',
     stroke: colors.nodeCurrent,
-    'stroke-width': 2,
-    opacity: 0.25,
+    'stroke-width': 1.5,
+    opacity: 0.55,
   })
-  pulse.append(
-    svgEl('animate', {
-      attributeName: 'r',
-      values: `${NODE_RADIUS + 3};${NODE_RADIUS + 10};${NODE_RADIUS + 3}`,
-      dur: '1.5s',
-      repeatCount: 'indefinite',
-    }),
-    svgEl('animate', {
-      attributeName: 'opacity',
-      values: '0.3;0;0.3',
-      dur: '1.5s',
-      repeatCount: 'indefinite',
-    }),
-  )
   const vertices = nodes.map(({ x, y, label }) => {
     disc(svg, x, y, NODE_RADIUS + 3, 20, 9, 'var(--tile)')
     const circle = svgEl('ellipse', {
@@ -149,7 +116,7 @@ function buildGraph({ nodes, edges, directed }: GraphState) {
     svg.append(circle, text)
     return { circle, text }
   })
-  return { svg, lines, vertices, pulse }
+  return { svg, lines, vertices, activeRing }
 }
 
 const graphs = new WeakMap<HTMLElement, ReturnType<typeof buildGraph> & { key: string }>()
@@ -206,7 +173,7 @@ export function renderGraphVisualizer(root: HTMLElement, step: Step, locale: Loc
     graphs.set(root, chart)
     root.replaceChildren(chart.svg)
   }
-  const { svg, lines, vertices, pulse } = chart
+  const { svg, lines, vertices, activeRing } = chart
   while (svg.nextSibling) svg.nextSibling.remove()
 
   for (const [i, edge] of edges.entries()) {
@@ -220,16 +187,11 @@ export function renderGraphVisualizer(root: HTMLElement, step: Step, locale: Loc
     line.setAttribute('stroke', color)
     parts.arrow?.setAttribute('fill', color)
     line.setAttribute('stroke-width', current ? '3' : '2')
-    if (current) line.setAttribute('filter', 'url(#glow)')
-    else line.removeAttribute('filter')
     badge?.setAttribute('stroke', visited || current ? color : colors.strokeDefault)
-    text?.setAttribute(
-      'fill',
-      current ? colors.strokeCurrent : visited ? colors.strokeVisited : colors.weightText,
-    )
+    text?.setAttribute('fill', 'var(--text-primary)')
   }
 
-  if (!currentNodeLabel) pulse.remove()
+  if (!currentNodeLabel) activeRing.remove()
   for (const [i, node] of nodes.entries()) {
     const { circle, text } = vertices[i]
     const current = node.id === currentNode
@@ -239,37 +201,36 @@ export function renderGraphVisualizer(root: HTMLElement, step: Step, locale: Loc
     circle.setAttribute('fill', fill)
     circle.setAttribute(
       'stroke',
-      current ? colors.strokeCurrent : visited ? colors.strokeVisited : colors.strokeDefault,
+      current ? '#b45309' : visited ? colors.strokeVisited : colors.strokeDefault,
     )
-    text.setAttribute('fill', current || visited ? '#071525' : 'var(--foreground)')
+    circle.setAttribute('stroke-width', current ? '2' : '1.5')
+    text.setAttribute('fill', current || visited ? '#071525' : 'var(--ink-3d)')
     if (current) {
-      circle.setAttribute('filter', 'url(#glow)')
-      pulse.setAttribute('cx', String(node.x))
-      pulse.setAttribute('cy', String(node.y))
-      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) circle.before(pulse)
-    } else circle.removeAttribute('filter')
+      activeRing.setAttribute('cx', String(node.x))
+      activeRing.setAttribute('cy', String(node.y))
+      circle.before(activeRing)
+    }
   }
 
   for (const type of ['queue', 'stack'] as const) {
     const values = graph[type]
     if (!values) continue
     const row = document.createElement('div')
-    row.className = 'flex items-center gap-2.5'
+    row.className = 'flex items-center gap-3'
     row.setAttribute('aria-label', `${t[type]}: ${values.join(', ') || t.empty}`)
     const label = document.createElement('span')
-    label.className = 'text-[11px] text-neutral-500 font-medium uppercase tracking-wider'
+    label.className = 'text-xs text-[var(--text-secondary)] font-mono font-medium'
     label.textContent = t[type]
     const chips = document.createElement('div')
     chips.className = 'flex gap-1'
     chips.setAttribute('aria-hidden', 'true')
     if (!values.length) {
-      chips.className = 'text-xs text-neutral-600 italic'
+      chips.className = 'text-xs text-[var(--text-muted)] font-mono'
       chips.textContent = t.empty
     }
     for (const nodeId of values) {
       const chip = document.createElement('span')
-      chip.className =
-        'text-xs font-mono iso-block is-idle px-2.5 py-1 rounded-md'
+      chip.className = 'text-xs font-mono iso-block is-idle px-2.5 py-1 rounded-md'
       chip.textContent = nodes.find((n) => n.id === nodeId)?.label ?? String(nodeId)
       chips.append(chip)
     }
@@ -279,7 +240,7 @@ export function renderGraphVisualizer(root: HTMLElement, step: Step, locale: Loc
 
   if (distances) {
     const row = document.createElement('div')
-    row.className = 'flex items-center gap-2.5 flex-wrap justify-center'
+    row.className = 'flex items-center gap-3 flex-wrap justify-center'
     const metric = graph.metric === 'key' ? (locale === 'es' ? 'Claves' : 'Keys') : t.distances
     row.setAttribute(
       'aria-label',
@@ -288,15 +249,14 @@ export function renderGraphVisualizer(root: HTMLElement, step: Step, locale: Loc
         .join(', ')}`,
     )
     const label = document.createElement('span')
-    label.className = 'text-[11px] text-neutral-500 font-medium uppercase tracking-wider'
+    label.className = 'text-xs text-[var(--text-secondary)] font-mono font-medium'
     label.textContent = metric
     const chips = document.createElement('div')
     chips.className = 'flex gap-1 flex-wrap'
     chips.setAttribute('aria-hidden', 'true')
     for (const [nodeId, dist] of Object.entries(distances)) {
       const chip = document.createElement('span')
-      chip.className =
-        'text-xs font-mono iso-block is-idle px-2 py-1 rounded-md'
+      chip.className = 'text-xs font-mono tabular-nums iso-block is-idle px-2 py-1 rounded-md'
       const nodeLabel = nodes.find((n) => n.id === Number(nodeId))?.label ?? nodeId
       chip.textContent = `${nodeLabel}: ${dist === Infinity ? '∞' : dist}`
       chips.append(chip)

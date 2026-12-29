@@ -27,7 +27,7 @@ export function renderCallStack(state: CallStackState): HTMLElement {
   wrap.className = 'flex-1 flex flex-col items-center justify-center gap-3 w-full'
 
   const title = document.createElement('div')
-  title.className = 'text-neutral-500 font-mono text-[11px] uppercase tracking-widest mb-1'
+  title.className = 'text-neutral-500 font-mono text-[11px] mb-1'
   title.textContent = 'Call Stack'
   wrap.append(title)
 
@@ -45,7 +45,7 @@ export function renderCallStack(state: CallStackState): HTMLElement {
     const isTop = logicalIdx === frames.length - 1
 
     const row = document.createElement('div')
-    row.className = 'relative flex items-center transition-all duration-400 ease-in-out'
+    row.className = 'relative flex items-center transition-[color,background-color,border-color,opacity,transform] duration-400'
     // Upper frames cover the top face of the one below.
     row.style.zIndex = String(logicalIdx)
 
@@ -56,7 +56,7 @@ export function renderCallStack(state: CallStackState): HTMLElement {
 
     const box = document.createElement('div')
     box.className =
-      'flex-1 rounded-lg px-4 py-2.5 font-mono text-sm border transition-all duration-400 ease-in-out relative'
+      'flex-1 rounded-lg px-4 py-2.5 font-mono text-sm border transition-[color,background-color,border-color,opacity,transform] duration-400 relative'
     applyStyles(box, {
       backgroundColor: colors.bg,
       borderColor: colors.border,
@@ -85,7 +85,7 @@ export function renderCallStack(state: CallStackState): HTMLElement {
 
     const top = document.createElement('div')
     top.className =
-      'ml-7 text-[10px] font-mono uppercase tracking-wider transition-colors duration-300'
+      'ml-7 text-[10px] font-mono transition-colors duration-300'
     // Every row reserves the label's space so all frames share the same width.
     applyStyles(top, { color: colors.text, visibility: isTop ? 'visible' : 'hidden' })
     top.textContent = '← top'

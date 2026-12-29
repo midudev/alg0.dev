@@ -16,7 +16,7 @@ export function renderCoinChange(state: CoinChangeState): HTMLElement {
   wrap.className = 'flex-1 flex flex-col items-center justify-center gap-4 w-full'
 
   const title = document.createElement('div')
-  title.className = 'text-neutral-500 font-mono text-[11px] uppercase tracking-widest'
+  title.className = 'text-neutral-500 font-mono text-[11px]'
   title.textContent = 'Greedy vs DP'
   wrap.append(title)
 
@@ -29,7 +29,7 @@ export function renderCoinChange(state: CoinChangeState): HTMLElement {
   }
 
   const approachBadge = document.createElement('div')
-  approachBadge.className = 'font-mono text-xs font-bold px-3 py-1 rounded'
+  approachBadge.className = 'font-mono text-xs font-semibold px-3 py-1 rounded'
   applyStyles(approachBadge, {
     color: approachColor,
     backgroundColor: `${approachColor}15`,
@@ -42,7 +42,7 @@ export function renderCoinChange(state: CoinChangeState): HTMLElement {
   targetLine.className = 'font-mono text-sm text-neutral-400'
   targetLine.append(document.createTextNode('target = '))
   const targetVal = document.createElement('span')
-  targetVal.className = 'text-white font-bold text-lg'
+  targetVal.className = 'text-white font-semibold text-lg'
   targetVal.textContent = String(target)
   targetLine.append(targetVal)
   if (remaining > 0 && remaining < target) {
@@ -60,14 +60,14 @@ export function renderCoinChange(state: CoinChangeState): HTMLElement {
   const coinsRow = document.createElement('div')
   coinsRow.className = 'flex items-center gap-2'
   const coinsLabel = document.createElement('span')
-  coinsLabel.className = 'text-[10px] font-mono text-neutral-500 uppercase'
+  coinsLabel.className = 'text-[10px] font-mono text-neutral-500'
   coinsLabel.textContent = 'coins:'
   const coinsList = document.createElement('div')
   coinsList.className = 'flex gap-1.5'
   coins.forEach((c) => {
     const coin = document.createElement('div')
     coin.className =
-      'w-10 h-10 rounded-full border border-white/15 bg-white/5 flex items-center justify-center font-mono text-sm font-bold text-neutral-400'
+      'w-10 h-10 rounded-full border border-white/15 bg-white/5 flex items-center justify-center font-mono text-sm font-semibold text-neutral-400'
     coin.textContent = String(c)
     coinsList.append(coin)
   })
@@ -78,14 +78,14 @@ export function renderCoinChange(state: CoinChangeState): HTMLElement {
     const pickedRow = document.createElement('div')
     pickedRow.className = 'flex items-center gap-2'
     const pickedLabel = document.createElement('span')
-    pickedLabel.className = 'text-[10px] font-mono text-neutral-500 uppercase'
+    pickedLabel.className = 'text-[10px] font-mono text-neutral-500'
     pickedLabel.textContent = 'picked:'
     const pickedList = document.createElement('div')
     pickedList.className = 'flex gap-1.5'
     selected.forEach((c) => {
       const coin = document.createElement('div')
       coin.className =
-        'w-10 h-10 rounded-full border flex items-center justify-center font-mono text-sm font-bold transition-all duration-300'
+        'w-10 h-10 rounded-full border flex items-center justify-center font-mono text-sm font-semibold transition-[color,background-color,border-color,opacity,transform] duration-300'
       applyStyles(coin, {
         backgroundColor: `${approachColor}18`,
         borderColor: `${approachColor}50`,
@@ -110,14 +110,14 @@ export function renderCoinChange(state: CoinChangeState): HTMLElement {
     greedyBox.className =
       'flex flex-col items-center gap-1 px-4 py-3 rounded-lg border border-orange-400/20 bg-orange-400/5'
     const greedyTitle = document.createElement('span')
-    greedyTitle.className = 'text-[10px] font-mono text-orange-400 uppercase font-bold'
+    greedyTitle.className = 'text-[10px] font-mono text-orange-400 font-semibold'
     greedyTitle.textContent = 'Greedy'
     const greedyCoins = document.createElement('div')
     greedyCoins.className = 'flex gap-1'
     greedyResult.forEach((c) => {
       const coin = document.createElement('div')
       coin.className =
-        'w-8 h-8 rounded-full bg-orange-400/15 border border-orange-400/30 flex items-center justify-center font-mono text-xs font-bold text-orange-400'
+        'w-8 h-8 rounded-full bg-orange-400/15 border border-orange-400/30 flex items-center justify-center font-mono text-xs font-semibold text-orange-400'
       coin.textContent = String(c)
       greedyCoins.append(coin)
     })
@@ -130,14 +130,14 @@ export function renderCoinChange(state: CoinChangeState): HTMLElement {
     dpBox.className =
       'flex flex-col items-center gap-1 px-4 py-3 rounded-lg border border-blue-400/20 bg-blue-400/5'
     const dpTitle = document.createElement('span')
-    dpTitle.className = 'text-[10px] font-mono text-blue-400 uppercase font-bold'
+    dpTitle.className = 'text-[10px] font-mono text-blue-400 font-semibold'
     dpTitle.textContent = 'DP (optimal)'
     const dpCoins = document.createElement('div')
     dpCoins.className = 'flex gap-1'
     dpResult.forEach((c) => {
       const coin = document.createElement('div')
       coin.className =
-        'w-8 h-8 rounded-full bg-blue-400/15 border border-blue-400/30 flex items-center justify-center font-mono text-xs font-bold text-blue-400'
+        'w-8 h-8 rounded-full bg-blue-400/15 border border-blue-400/30 flex items-center justify-center font-mono text-xs font-semibold text-blue-400'
       coin.textContent = String(c)
       dpCoins.append(coin)
     })

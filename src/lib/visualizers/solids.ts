@@ -88,10 +88,6 @@ export function vertex(
   tone?: string,
   size = 14,
 ) {
-  if (tone)
-    parent.append(
-      svgEl('ellipse', { cx: x, cy: y + 4, rx: r + 8, ry: r + 2, fill: tone, opacity: 0.16 }),
-    )
   const g = disc(parent, x, y, r + 3, r * 0.82, 8, tone ?? 'var(--tile-alt)')
   g.append(caption(0, 0, label, size, tone ? '#071525' : 'var(--ink-3d)'))
   return g

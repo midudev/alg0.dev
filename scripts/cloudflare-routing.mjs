@@ -56,11 +56,11 @@ async function preparePage(file, imports) {
  * @param {URL} dir
  */
 async function getPagePaths(dir) {
-  const root = fileURLToPath(dir).replace(/\/$/, '')
+  const root = fileURLToPath(dir).replace(/[\\/]+$/, '')
   const entries = await readdir(root, { recursive: true, withFileTypes: true })
   return entries
     .filter((entry) => entry.isFile() && entry.name === 'index.html')
-    .map((entry) => entry.parentPath.slice(root.length))
+    .map((entry) => entry.parentPath.slice(root.length).replaceAll('\\', '/'))
     .filter((path) => path !== '' && !NON_PAGE_DIRS.has(path.split('/')[1]))
     .sort()
 }

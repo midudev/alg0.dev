@@ -94,7 +94,7 @@ export const playbackLabels: Record<
   Pick<Translations, 'step' | 'queue' | 'stack' | 'empty' | 'distances' | 'categories'>
 > = {
   en: {
-    step: 'Step {n}:',
+    step: 'Step {n}',
     queue: 'Queue',
     stack: 'Stack',
     empty: 'empty',
@@ -114,7 +114,7 @@ export const playbackLabels: Record<
     },
   },
   es: {
-    step: 'Paso {n}:',
+    step: 'Paso {n}',
     queue: 'Cola',
     stack: 'Pila',
     empty: 'vacía',
@@ -141,13 +141,13 @@ export const translations: Record<Locale, Translations> = {
     siteDescription:
       'Free interactive algorithm visualizer. Learn sorting, searching, graphs, dynamic programming, and data structures with step-by-step animations.',
 
-    welcomeTitle: 'Algorithm Visualizer',
+    welcomeTitle: 'Step through algorithms, line by line',
     welcomeDescription:
-      'Learn algorithms through step-by-step visualizations — sorting, graphs, dynamic programming, data structures, and more. Pick one from the sidebar to begin.',
+      'Interactive visualizations for sorting, graphs, dynamic programming, and data structures. Pick an algorithm from the sidebar to begin.',
     playPauseShortcut: 'Play / Pause',
     stepShortcut: 'Step',
 
-    searchPlaceholder: 'Search algorithms...',
+    searchPlaceholder: 'Search',
     algorithmsCount: '{count} algorithms',
     algorithmCountLabel: '{count} algorithms',
     expandSidebar: 'Expand sidebar',
@@ -191,13 +191,13 @@ export const translations: Record<Locale, Translations> = {
     notFoundDescription:
       "That URL didn't match any algorithm or page. Search below or jump to a popular visualization.",
     backToHome: 'Back to home',
-    notFoundHint: 'No match · O(1) not found',
+    notFoundHint: '404',
     notFoundSearchLabel: 'Search algorithms',
-    notFoundSearchPlaceholder: 'Try bubble sort, dijkstra, binary search…',
-    notFoundDidYouMean: 'Did you mean?',
+    notFoundSearchPlaceholder: 'Search algorithms',
+    notFoundDidYouMean: 'Closest matches',
     notFoundPopular: 'Popular visualizations',
     notFoundBrowseCategories: 'Browse by category',
-    notFoundNoResults: 'No algorithms match that search.',
+    notFoundNoResults: 'No matching algorithms',
     notFoundViewAll: 'View all algorithms',
 
     ...playbackLabels.en,
@@ -208,13 +208,13 @@ export const translations: Record<Locale, Translations> = {
     siteDescription:
       'Visualizador de algoritmos gratuito. Aprende ordenamiento, búsqueda, grafos, programación dinámica y estructuras de datos con animaciones paso a paso.',
 
-    welcomeTitle: 'Visualizador de algoritmos',
+    welcomeTitle: 'Visualiza algoritmos, línea a línea',
     welcomeDescription:
-      'Aprende algoritmos con visualizaciones paso a paso: ordenamiento, grafos, programación dinámica, estructuras de datos y más. Elige uno en la barra lateral para empezar.',
+      'Visualizaciones interactivas de ordenamiento, grafos, programación dinámica y estructuras de datos. Elige un algoritmo en la barra lateral para empezar.',
     playPauseShortcut: 'Reproducir / Pausar',
     stepShortcut: 'Paso',
 
-    searchPlaceholder: 'Buscar algoritmos...',
+    searchPlaceholder: 'Buscar',
     algorithmsCount: '{count} algoritmos',
     algorithmCountLabel: '{count} algoritmos',
     expandSidebar: 'Expandir barra lateral',
@@ -258,13 +258,13 @@ export const translations: Record<Locale, Translations> = {
     notFoundDescription:
       'Esa URL no coincide con ningún algoritmo ni página. Busca abajo o ve a una visualización popular.',
     backToHome: 'Volver al inicio',
-    notFoundHint: 'Sin coincidencias · O(1) not found',
+    notFoundHint: '404',
     notFoundSearchLabel: 'Buscar algoritmos',
-    notFoundSearchPlaceholder: 'Prueba bubble sort, dijkstra, búsqueda binaria…',
-    notFoundDidYouMean: '¿Quisiste decir?',
+    notFoundSearchPlaceholder: 'Buscar algoritmos',
+    notFoundDidYouMean: 'Coincidencias cercanas',
     notFoundPopular: 'Visualizaciones populares',
     notFoundBrowseCategories: 'Explorar por categoría',
-    notFoundNoResults: 'Ningún algoritmo coincide con esa búsqueda.',
+    notFoundNoResults: 'No hay algoritmos que coincidan',
     notFoundViewAll: 'Ver todos los algoritmos',
 
     ...playbackLabels.es,

@@ -32,8 +32,12 @@ for (const path of await readdir(source, { recursive: true })) {
 }
 const CHARSET = [...characters].sort().join('')
 
-/** The UI only uses weights 400–700, so the variable axis is clipped to that. */
+/** The UI only uses weights 400–600 (code up to 700), so variable axes are clipped. */
 const FONTS = [
+  {
+    file: 'Geist-Variable.woff2',
+    variationAxes: { wght: { min: 400, max: 600 } },
+  },
   {
     file: 'GeistMono-Variable.woff2',
     output: 'GeistMono-Numbers.woff2',

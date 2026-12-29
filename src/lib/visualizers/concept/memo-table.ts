@@ -17,7 +17,7 @@ export function renderMemoTable(state: MemoTableState): HTMLElement {
   wrap.className = 'flex-1 flex flex-col items-center justify-center gap-4 w-full'
 
   const title = document.createElement('div')
-  title.className = 'text-neutral-500 font-mono text-[11px] uppercase tracking-widest'
+  title.className = 'text-neutral-500 font-mono text-[11px]'
   title.textContent = 'Memoization'
   wrap.append(title)
 
@@ -53,7 +53,7 @@ export function renderMemoTable(state: MemoTableState): HTMLElement {
 
     const cell = document.createElement('div')
     cell.className =
-      'w-12 h-12 md:w-14 md:h-14 rounded-lg border flex items-center justify-center font-mono text-sm md:text-base font-bold transition-all duration-300'
+      'w-12 h-12 md:w-14 md:h-14 rounded-lg border flex items-center justify-center font-mono text-sm md:text-base font-semibold transition-[color,background-color,border-color,opacity,transform] duration-300'
     applyStyles(cell, {
       backgroundColor: colors.bg,
       borderColor: colors.border,

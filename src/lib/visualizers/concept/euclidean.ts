@@ -16,7 +16,7 @@ function tile(value: number, variant: 'a' | 'b' | 'result'): HTMLElement {
   }[variant]
   const el = document.createElement('div')
   el.className =
-    'min-w-16 h-16 px-3 rounded-lg border flex items-center justify-center font-mono text-2xl font-bold transition-all duration-300'
+    'min-w-16 h-16 px-3 rounded-lg border flex items-center justify-center font-mono text-2xl font-semibold transition-[color,background-color,border-color,opacity,transform] duration-300'
   applyStyles(el, {
     backgroundColor: colors.bg,
     borderColor: colors.border,
@@ -34,7 +34,7 @@ export function renderEuclidean(state: EuclideanState): HTMLElement {
   wrap.className = 'flex-1 flex flex-col items-center justify-center gap-4 w-full'
 
   const title = document.createElement('div')
-  title.className = 'text-neutral-500 font-mono text-[11px] uppercase tracking-widest'
+  title.className = 'text-neutral-500 font-mono text-[11px]'
   title.textContent = 'Euclidean Algorithm'
   wrap.append(title)
 
@@ -53,14 +53,14 @@ export function renderEuclidean(state: EuclideanState): HTMLElement {
   const aGroup = document.createElement('div')
   aGroup.className = 'flex flex-col items-center gap-1'
   const aLabel = document.createElement('span')
-  aLabel.className = 'text-[10px] font-mono font-bold text-blue-400'
+  aLabel.className = 'text-[10px] font-mono font-semibold text-blue-400'
   aLabel.textContent = 'a'
   aGroup.append(aLabel, tile(a, 'a'))
 
   const bGroup = document.createElement('div')
   bGroup.className = 'flex flex-col items-center gap-1'
   const bLabel = document.createElement('span')
-  bLabel.className = 'text-[10px] font-mono font-bold text-purple-400'
+  bLabel.className = 'text-[10px] font-mono font-semibold text-purple-400'
   bLabel.textContent = 'b'
   bGroup.append(bLabel, tile(b, 'b'))
 
@@ -76,7 +76,7 @@ export function renderEuclidean(state: EuclideanState): HTMLElement {
 
     const rSpan = document.createElement('span')
     const solved = remainder === 0
-    rSpan.className = solved ? 'text-green-400 font-bold' : 'text-amber-300 font-bold'
+    rSpan.className = solved ? 'text-green-400 font-semibold' : 'text-amber-300 font-semibold'
     rSpan.textContent = String(remainder)
     eq.append(rSpan)
 
@@ -124,7 +124,7 @@ export function renderEuclidean(state: EuclideanState): HTMLElement {
   // ── Result ──
   if (phase === 'done' && gcd != null) {
     const result = document.createElement('div')
-    result.className = 'font-mono text-lg font-bold text-green-400 mt-1'
+    result.className = 'font-mono text-lg font-semibold text-green-400 mt-1'
     result.textContent = `gcd = ${gcd}`
     wrap.append(result)
   }

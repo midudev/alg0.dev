@@ -23,12 +23,12 @@ const preview = sampleSteps(firstDemo.generateSteps(locale)).map(({ array, highl
 ---
 
 <div
-  class="flex-1 flex flex-col min-h-0 overflow-auto"
+  class="flex-1 flex flex-col min-h-0 overflow-auto bg-[var(--surface)]"
   data-welcome-home
 >
-  <!-- Hero: vertically centered when space allows -->
+  <!-- Hero: fills the viewport cleanly so the guide below never clips at the edge -->
   <div
-    class="grow shrink-0 flex flex-col items-center justify-center gap-4 md:gap-5 px-3 py-4 md:px-5 md:py-6"
+    class="min-h-full shrink-0 flex flex-col items-center justify-center gap-6 px-4 py-6 md:px-8 md:py-8 hero-enter"
     data-welcome-hero
   >
     <WelcomeChrome locale={locale} />
@@ -41,22 +41,22 @@ const preview = sampleSteps(firstDemo.generateSteps(locale)).map(({ array, highl
     >
       <div
         data-showcase-stage
-        class="relative w-full max-w-2xl rounded-xl md:rounded-2xl border border-white/6 bg-white/2 overflow-hidden group hover:border-white/12 hover:bg-white/4 transition-colors duration-300 is-loading"
-        style="height: clamp(220px, 38vh, 340px)"
+        class="relative w-full max-w-3xl rounded-2xl border border-[var(--border)] bg-[var(--surface-card)] overflow-hidden group hover:border-[var(--border-strong)] transition-colors duration-200 is-loading"
+        style="height: clamp(240px, 36vh, 336px)"
       >
         <div
           data-showcase-fade
-          class="absolute inset-0 flex flex-col p-3 md:p-6 transition-opacity ease-in-out"
+          class="absolute inset-0 flex flex-col p-4 md:p-6 transition-opacity"
           style="opacity: 1"
         >
-          <div class="text-center mb-2 shrink-0">
+          <div class="text-center mb-3 shrink-0">
             <span
               data-showcase-category
-              class="text-[11px] font-medium text-neutral-500 uppercase tracking-wider"
+              class="text-xs font-mono text-[var(--text-muted)]"
             >{getCategoryName(locale, firstDemo.category)}</span>
             <p
               data-showcase-name
-              class="text-sm font-semibold text-white font-heading mt-0.5"
+              class="text-sm font-normal text-[var(--text-primary)] font-heading mt-1"
             >{firstDemo.name}</p>
           </div>
           <div
@@ -67,24 +67,24 @@ const preview = sampleSteps(firstDemo.generateSteps(locale)).map(({ array, highl
         </div>
 
         <div
-          class="absolute inset-x-0 bottom-0 h-14 z-20 bg-gradient-to-t from-black/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-center pb-3 pointer-events-none"
+          class="absolute inset-x-0 bottom-0 h-16 z-20 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity duration-200 flex items-end justify-center pb-4 pointer-events-none"
         >
           <a
             data-showcase-open
             href={getLocaleUrl(locale, firstDemo.id)}
-            class="pointer-events-auto px-3 py-1.5 text-[11px] font-medium rounded-md bg-white text-black hover:bg-neutral-200 transition-colors active:scale-[0.97]"
+            class="pointer-events-auto inline-flex items-center h-8 px-4 text-xs font-medium rounded-lg bg-[var(--controls-play-bg)] text-[var(--controls-play-fg)] border border-[var(--border)] hover:opacity-90 transition-[opacity,transform] duration-150 active:scale-[0.98]"
           >
             {locale === "es" ? "Abrir" : "Open"}
           </a>
         </div>
 
         <div
-          class="absolute bottom-2 left-1/2 -translate-x-1/2 w-32 h-0.5 bg-white/6 rounded-full overflow-hidden transition-opacity ease-in-out"
+          class="absolute bottom-3 left-1/2 -translate-x-1/2 w-32 h-0.5 bg-[var(--subtle-strong)] rounded-full overflow-hidden transition-opacity"
           style="opacity: 1"
         >
           <div
             data-showcase-progress
-            class="h-full bg-white/20 rounded-full origin-left transition-transform ease-linear"
+            class="h-full bg-[var(--text-muted)] rounded-full origin-left transition-transform ease-linear"
             style="transform: scaleX(0)"
           >
           </div>
@@ -94,20 +94,18 @@ const preview = sampleSteps(firstDemo.generateSteps(locale)).map(({ array, highl
 
     <!-- Keyboard shortcuts — desktop only -->
     <div
-      class="hidden md:flex items-center justify-center gap-3 text-xs text-neutral-600 shrink-0"
+      class="hidden md:flex items-center justify-center gap-6 text-xs text-[var(--text-secondary)] shrink-0"
       data-welcome-shortcuts
     >
       <div class="flex items-center gap-2">
-        <kbd
-          class="w-8 h-8 flex items-center justify-center bg-white/6 rounded-lg border border-white/10 text-white/80"
-        >
+        <kbd class="alg0-kbd">
           <svg
-            width="24"
-            height="24"
+            width="16"
+            height="16"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            stroke-width="1"
+            stroke-width="1.5"
             stroke-linecap="round"
             stroke-linejoin="round"
             aria-hidden="true"
@@ -119,54 +117,52 @@ const preview = sampleSteps(firstDemo.generateSteps(locale)).map(({ array, highl
       </div>
       <div class="flex items-center gap-2">
         <div class="flex items-center gap-1">
-          <kbd
-            class="w-8 h-8 flex items-center justify-center bg-white/6 rounded-lg border border-white/10 text-white/80"
-          >
+          <kbd class="alg0-kbd">
             <svg
               width="16"
               height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
               stroke-linejoin="round"
-              viewBox="0 0 16 16"
-              style="color: currentcolor"
               aria-hidden="true"
             >
-              <path
-                fill-rule="evenodd"
-                clip-rule="evenodd"
-                d="M6.46966 13.7803L6.99999 14.3107L8.06065 13.25L7.53032 12.7197L3.56065 8.75001H14.25H15V7.25001H14.25H3.56065L7.53032 3.28034L8.06065 2.75001L6.99999 1.68935L6.46966 2.21968L1.39644 7.2929C1.00592 7.68342 1.00592 8.31659 1.39644 8.70711L6.46966 13.7803Z"
-                fill="currentColor"></path>
+              <path d="M19 12H5m6-6-6 6 6 6"></path>
             </svg>
           </kbd>
-          <kbd
-            class="w-8 h-8 flex items-center justify-center bg-white/6 rounded-lg border border-white/10 text-white/80"
-          >
+          <kbd class="alg0-kbd">
             <svg
               width="16"
               height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
               stroke-linejoin="round"
-              viewBox="0 0 16 16"
-              style="color: currentcolor"
               aria-hidden="true"
             >
-              <path
-                fill-rule="evenodd"
-                clip-rule="evenodd"
-                d="M9.53033 2.21968L9 1.68935L7.93934 2.75001L8.46967 3.28034L12.4393 7.25001H1.75H1V8.75001H1.75H12.4393L8.46967 12.7197L7.93934 13.25L9 14.3107L9.53033 13.7803L14.6036 8.70711C14.9941 8.31659 14.9941 7.68342 14.6036 7.2929L9.53033 2.21968Z"
-                fill="currentColor"></path>
+              <path d="M5 12h14m-6-6 6 6-6 6"></path>
             </svg>
           </kbd>
         </div>
         <span>{t.stepShortcut}</span>
       </div>
     </div>
+
+    <div class="w-full max-w-[1060px] pt-2">
+      <HomeCatalog locale={locale} showGuide={false} />
+    </div>
   </div>
 
-  <!-- SEO / discovery strip — stays under the hero, never overlaps the viz -->
+  <!-- SEO guide sits cleanly below the fold -->
   <div
-    class="shrink-0 border-t border-white/[0.06] px-3 py-4 md:px-5 md:py-5"
+    class="shrink-0 border-t border-[var(--border)] px-4 py-8 md:px-8 md:py-12"
     data-welcome-footer
   >
-    <HomeCatalog locale={locale} />
+    <HomeCatalog locale={locale} showCatalog={false} />
   </div>
 </div>
 

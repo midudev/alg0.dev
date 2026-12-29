@@ -25,7 +25,7 @@ function colorsFor(entry: LruEntry) {
 /** The ⇄ link between two nodes — two arrowheads, because prev matters as much as next. */
 function doubleArrow(active: boolean): SVGElement {
   const svg = svgEl('svg', { width: '30', height: '14', viewBox: '0 0 30 14' })
-  svg.classList.add('shrink-0', 'transition-all', 'duration-300')
+  svg.classList.add('shrink-0', 'transition-opacity', 'duration-300')
   applyStyles(svg, { color: active ? '#c084fc' : 'var(--viz-muted)' })
   svg.append(
     svgEl('line', {
@@ -48,7 +48,7 @@ function sentinel(label: string, caption: string): HTMLElement {
 
   const chip = document.createElement('div')
   chip.className =
-    'px-2 py-3 rounded-lg border border-dashed border-white/[0.14] bg-white/[0.02] font-mono text-[10px] text-neutral-500 uppercase tracking-wider'
+    'px-2 py-3 rounded-lg border border-dashed border-white/[0.14] bg-white/[0.02] font-mono text-[10px] text-neutral-500'
   chip.textContent = label
   box.append(chip)
 
@@ -67,7 +67,7 @@ export function renderLruCache(state: LruCacheState): HTMLElement {
   wrap.className = 'flex-1 flex flex-col items-center justify-center gap-3 w-full'
 
   const title = document.createElement('div')
-  title.className = 'text-neutral-500 font-mono text-[11px] uppercase tracking-widest'
+  title.className = 'text-neutral-500 font-mono text-[11px]'
   title.textContent = 'LRU Cache'
   wrap.append(title)
 
@@ -110,7 +110,7 @@ export function renderLruCache(state: LruCacheState): HTMLElement {
   mapPanel.className = 'flex flex-col items-center gap-1.5 w-full'
 
   const mapLabel = document.createElement('div')
-  mapLabel.className = 'text-[9px] font-mono text-neutral-500 uppercase tracking-wider'
+  mapLabel.className = 'text-[9px] font-mono text-neutral-500'
   mapLabel.textContent = 'hash map — key → node (O(1) access, no order)'
   mapPanel.append(mapLabel)
 
@@ -131,7 +131,7 @@ export function renderLruCache(state: LruCacheState): HTMLElement {
 
       const chip = document.createElement('div')
       chip.className =
-        'px-2 py-1 rounded border font-mono text-[11px] transition-all duration-300 flex items-center gap-1'
+        'px-2 py-1 rounded border font-mono text-[11px] transition-[color,background-color,border-color,opacity,transform] duration-300 flex items-center gap-1'
       applyStyles(chip, {
         backgroundColor: colors.bg,
         borderColor: colors.border,
@@ -162,7 +162,7 @@ export function renderLruCache(state: LruCacheState): HTMLElement {
   listPanel.className = 'flex flex-col items-center gap-1.5 w-full mt-1'
 
   const listLabel = document.createElement('div')
-  listLabel.className = 'text-[9px] font-mono text-neutral-500 uppercase tracking-wider'
+  listLabel.className = 'text-[9px] font-mono text-neutral-500'
   listLabel.textContent = 'doubly linked list — recency order'
   listPanel.append(listLabel)
 
@@ -186,7 +186,7 @@ export function renderLruCache(state: LruCacheState): HTMLElement {
 
       const box = document.createElement('div')
       box.className =
-        'w-16 h-14 rounded-lg border flex flex-col items-center justify-center font-mono transition-all duration-300'
+        'w-16 h-14 rounded-lg border flex flex-col items-center justify-center font-mono transition-[color,background-color,border-color,opacity,transform] duration-300'
       applyStyles(box, {
         backgroundColor: colors.bg,
         borderColor: colors.border,
@@ -196,7 +196,7 @@ export function renderLruCache(state: LruCacheState): HTMLElement {
       })
 
       const key = document.createElement('span')
-      key.className = 'text-sm font-bold'
+      key.className = 'text-sm font-semibold'
       key.textContent = entry.key
       box.append(key)
 

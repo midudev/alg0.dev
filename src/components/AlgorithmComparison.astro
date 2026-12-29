@@ -15,12 +15,12 @@ const note = notes[id]
 const js = note && (await loadAlgorithm(id)).code
 const python = note && (await loadLanguageImplementation(id, "python"))?.code
 ---
-{note && <section class="my-5 space-y-3 text-sm text-neutral-300">
-  <h3 class="font-semibold text-white">{es ? "Cuándo usarlo" : "When to use it"}</h3>
-  <p>{note[es ? 3 : 4]} <a class="underline" href={getAlgorithmPath(locale,note[5])}>{note[6]}</a>.</p>
-  <table class="w-full text-left"><thead><tr>{(es ? ["Mejor caso","Peor caso","Espacio extra"] : ["Best case","Worst case","Extra space"]).map(label => <th>{label}</th>)}</tr></thead>
-  <tbody><tr>{note.slice(0,3).map(value => <td class="py-2 font-mono">{value}</td>)}</tr></tbody></table>
-  {[["JavaScript", js], ["Python", python]].map(([label, code]) => code && <details>
-    <summary class="cursor-pointer">{label}</summary><pre class="overflow-auto py-3"><code>{code}</code></pre>
+{note && <section class="my-5 space-y-3 text-sm text-[var(--text-secondary)]">
+  <h3 class="font-medium text-[var(--text-primary)]">{es ? "Cuándo usarlo" : "When to use it"}</h3>
+  <p>{note[es ? 3 : 4]} <a class="underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--text-primary)]" href={getAlgorithmPath(locale,note[5])}>{note[6]}</a>.</p>
+  <table class="w-full text-left border-collapse"><thead><tr class="border-b border-[var(--border)] text-xs font-medium text-[var(--text-muted)]">{(es ? ["Mejor caso","Peor caso","Espacio extra"] : ["Best case","Worst case","Extra space"]).map(label => <th class="py-2 font-medium">{label}</th>)}</tr></thead>
+  <tbody><tr>{note.slice(0,3).map(value => <td class="py-2 font-mono text-xs tabular-nums text-[var(--text-primary)]">{value}</td>)}</tr></tbody></table>
+  {[["JavaScript", js], ["Python", python]].map(([label, code]) => code && <details class="rounded-lg border border-[var(--border)] bg-[var(--surface-card)] px-4 py-2">
+    <summary class="cursor-pointer text-xs font-medium text-[var(--text-primary)]">{label}</summary><pre class="overflow-auto py-3 text-xs font-mono text-[var(--text-secondary)]"><code>{code}</code></pre>
   </details>)}
 </section>}

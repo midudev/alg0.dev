@@ -33,7 +33,7 @@ function renderStageBar(stages: DeflateState['stages']): HTMLElement {
     }
     const chip = document.createElement('span')
     chip.className =
-      'font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full border transition-all duration-300'
+      'font-mono text-[10px] px-2 py-0.5 rounded-full border transition-[color,background-color,border-color,opacity,transform] duration-300'
     const styles =
       stage.state === 'active'
         ? {
@@ -82,7 +82,7 @@ export function renderDeflate(state: DeflateState): HTMLElement {
   wrap.append(
     textEl(
       'div',
-      'text-neutral-500 font-mono text-[11px] uppercase tracking-widest',
+      'text-neutral-500 font-mono text-[11px]',
       'DEFLATE · gzip engine',
     ),
   )
@@ -108,7 +108,7 @@ export function renderDeflate(state: DeflateState): HTMLElement {
       const colors = CHAR_COLORS[st]
       const cell = document.createElement('div')
       cell.className =
-        'w-7 h-9 rounded-md border flex items-center justify-center font-mono text-sm font-bold transition-all duration-300'
+        'w-7 h-9 rounded-md border flex items-center justify-center font-mono text-sm font-semibold transition-[color,background-color,border-color,opacity,transform] duration-300'
       applyStyles(cell, {
         backgroundColor: colors.bg,
         borderColor: colors.border,
@@ -155,7 +155,7 @@ export function renderDeflate(state: DeflateState): HTMLElement {
     symSection.append(
       textEl(
         'div',
-        'text-[10px] font-mono text-neutral-500 uppercase tracking-wider',
+        'text-[10px] font-mono text-neutral-500',
         'Symbol stream',
       ),
     )
@@ -192,7 +192,7 @@ export function renderDeflate(state: DeflateState): HTMLElement {
     tableWrap.append(
       textEl(
         'div',
-        'text-[10px] font-mono text-neutral-500 uppercase tracking-wider text-center mb-1',
+        'text-[10px] font-mono text-neutral-500 text-center mb-1',
         'Huffman on symbols',
       ),
     )
@@ -217,7 +217,7 @@ export function renderDeflate(state: DeflateState): HTMLElement {
       for (const val of [row.symbol, String(row.freq), row.code ?? '—']) {
         const td = document.createElement('td')
         td.className = 'px-2 py-0.5'
-        if (val === row.code && row.code) td.className += ' text-amber-300 tracking-wider'
+        if (val === row.code && row.code) td.className += ' text-amber-300'
         td.textContent = val
         tr.append(td)
       }
@@ -231,7 +231,7 @@ export function renderDeflate(state: DeflateState): HTMLElement {
     const bits = document.createElement('div')
     bits.className = 'w-full max-w-md text-center'
     bits.append(
-      textEl('div', 'text-[10px] font-mono text-neutral-500 uppercase tracking-wider', 'bitstream'),
+      textEl('div', 'text-[10px] font-mono text-neutral-500', 'bitstream'),
       textEl(
         'div',
         'font-mono text-[11px] text-amber-300/90 break-all leading-relaxed mt-0.5',
@@ -250,7 +250,7 @@ export function renderDeflate(state: DeflateState): HTMLElement {
       textEl('span', 'text-neutral-600', '→'),
       textEl('span', 'text-violet-400', `${summary.fixedBits} fixed`),
       textEl('span', 'text-neutral-600', '→'),
-      textEl('span', 'text-lime-400 font-bold', `${summary.deflateBits} bits · Huffman`),
+      textEl('span', 'text-lime-400 font-semibold', `${summary.deflateBits} bits · Huffman`),
     )
     wrap.append(box)
   }

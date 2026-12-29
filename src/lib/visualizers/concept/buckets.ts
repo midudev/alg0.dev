@@ -47,7 +47,7 @@ export function renderBuckets(state: BucketsState): HTMLElement {
     'flex-1 flex flex-col items-center justify-center gap-6 w-full py-4 scale-90 md:scale-100'
 
   const title = document.createElement('div')
-  title.className = 'text-neutral-500 font-mono text-[11px] uppercase tracking-widest'
+  title.className = 'text-neutral-500 font-mono text-[11px]'
   title.textContent = 'Bucket Sort Visualization'
   wrap.append(title)
 
@@ -71,10 +71,10 @@ export function renderBuckets(state: BucketsState): HTMLElement {
     minBox.className =
       'flex flex-col items-center px-4 py-2 bg-rose-500/10 border border-rose-500/20 rounded-lg'
     const minLabel = document.createElement('span')
-    minLabel.className = 'text-[9px] font-mono text-rose-400 uppercase font-bold'
+    minLabel.className = 'text-[9px] font-mono text-rose-400 font-semibold'
     minLabel.textContent = 'Current Min'
     const minVal = document.createElement('span')
-    minVal.className = 'text-xl font-mono font-bold text-rose-500'
+    minVal.className = 'text-xl font-mono font-semibold text-rose-500'
     minVal.textContent = min !== undefined ? String(min) : '—'
     minBox.append(minLabel, minVal)
 
@@ -82,10 +82,10 @@ export function renderBuckets(state: BucketsState): HTMLElement {
     maxBox.className =
       'flex flex-col items-center px-4 py-2 bg-blue-500/10 border border-blue-500/20 rounded-lg'
     const maxLabel = document.createElement('span')
-    maxLabel.className = 'text-[9px] font-mono text-blue-400 uppercase font-bold'
+    maxLabel.className = 'text-[9px] font-mono text-blue-400 font-semibold'
     maxLabel.textContent = 'Current Max'
     const maxVal = document.createElement('span')
-    maxVal.className = 'text-xl font-mono font-bold text-blue-500'
+    maxVal.className = 'text-xl font-mono font-semibold text-blue-500'
     maxVal.textContent = max !== undefined ? String(max) : '—'
     maxBox.append(maxLabel, maxVal)
 
@@ -98,7 +98,7 @@ export function renderBuckets(state: BucketsState): HTMLElement {
         'bg-neutral-900/50 border border-white/10 rounded-xl px-6 py-4 flex flex-col items-center gap-2 shadow-2xl'
 
       const formulaTitle = document.createElement('div')
-      formulaTitle.className = 'text-[10px] font-mono text-neutral-500 uppercase tracking-widest'
+      formulaTitle.className = 'text-[10px] font-mono text-neutral-500'
       formulaTitle.textContent = 'Bucket Count Calculation'
       formulaBox.append(formulaTitle)
 
@@ -153,7 +153,7 @@ export function renderBuckets(state: BucketsState): HTMLElement {
       eq.textContent = '='
 
       const result = document.createElement('span')
-      result.className = 'text-2xl font-bold text-green-400'
+      result.className = 'text-2xl font-semibold text-green-400'
       result.textContent = String(buckets.length)
 
       formulaExpr.append(floorL, frac, floorR, plus, eq, result)
@@ -162,7 +162,7 @@ export function renderBuckets(state: BucketsState): HTMLElement {
       formulaBox.append(formulaRow)
 
       const hint = document.createElement('div')
-      hint.className = 'text-[10px] text-neutral-500 italic mt-1'
+      hint.className = 'text-[10px] text-neutral-500 mt-1'
       hint.textContent = `Each bucket covers a range of ${bucketSize} values`
       formulaBox.append(hint)
 
@@ -181,7 +181,7 @@ export function renderBuckets(state: BucketsState): HTMLElement {
   arrayHeader.className = 'flex items-center justify-between w-full mb-1'
 
   const arrayTitle = document.createElement('span')
-  arrayTitle.className = 'text-[10px] font-mono text-neutral-500 uppercase tracking-wider'
+  arrayTitle.className = 'text-[10px] font-mono text-neutral-500'
   arrayTitle.textContent = phase === 'collecting' ? 'Result Array' : 'Input Array'
   arrayHeader.append(arrayTitle)
 
@@ -190,7 +190,7 @@ export function renderBuckets(state: BucketsState): HTMLElement {
     processing.className = 'text-[10px] font-mono text-blue-400'
     processing.append(document.createTextNode('Processing: '))
     const val = document.createElement('span')
-    val.className = 'font-bold'
+    val.className = 'font-semibold'
     val.textContent = String(array[currentElementIndex])
     processing.append(val)
     arrayHeader.append(processing)
@@ -218,7 +218,7 @@ export function renderBuckets(state: BucketsState): HTMLElement {
 
     const cell = document.createElement('div')
     cell.className =
-      'absolute inset-0 rounded border flex items-center justify-center font-mono text-sm transition-all duration-500'
+      'absolute inset-0 rounded border flex items-center justify-center font-mono text-sm transition-[color,background-color,border-color,opacity,transform] duration-500'
     applyStyles(cell, {
       backgroundColor: isProcessing
         ? 'rgba(59,130,246,0.25)'
@@ -281,7 +281,7 @@ export function renderBuckets(state: BucketsState): HTMLElement {
 
     const bucketBody = document.createElement('div')
     bucketBody.className =
-      'w-20 min-h-[120px] rounded-t-xl border-x-2 border-t-2 flex flex-col items-center p-2 gap-1.5 transition-all duration-500'
+      'w-20 min-h-[120px] rounded-t-xl border-x-2 border-t-2 flex flex-col items-center p-2 gap-1.5 transition-[color,background-color,border-color,opacity,transform] duration-500'
     applyStyles(bucketBody, {
       backgroundColor: isActive ? 'rgba(59,130,246,0.08)' : 'var(--subtle)',
       borderColor: isActive ? 'rgba(59,130,246,0.5)' : 'var(--viz-border)',
@@ -294,7 +294,7 @@ export function renderBuckets(state: BucketsState): HTMLElement {
 
       const item = document.createElement('div')
       item.className =
-        'w-full h-8 flex items-center justify-center font-mono text-xs font-bold rounded border shadow-sm transition-all duration-300 hover:scale-105'
+        'w-full h-8 flex items-center justify-center font-mono text-xs font-semibold rounded border shadow-sm transition-[color,background-color,border-color,opacity,transform] duration-300 hover:scale-105'
       applyStyles(item, {
         backgroundColor: styles.bg,
         borderColor: styles.border,
@@ -326,7 +326,7 @@ export function renderBuckets(state: BucketsState): HTMLElement {
 
     const bucketBottom = document.createElement('div')
     bucketBottom.className =
-      'w-20 h-3 rounded-b-xl border-x-2 border-b-2 transition-all duration-500'
+      'w-20 h-3 rounded-b-xl border-x-2 border-b-2 transition-[color,background-color,border-color,opacity,transform] duration-500'
     applyStyles(bucketBottom, {
       backgroundColor: isActive ? 'rgba(59,130,246,0.2)' : 'var(--subtle)',
       borderColor: isActive ? 'rgba(59,130,246,0.5)' : 'var(--viz-border)',
@@ -338,7 +338,7 @@ export function renderBuckets(state: BucketsState): HTMLElement {
       activeInd.className = 'absolute -bottom-6 left-1/2 -translate-x-1/2 whitespace-nowrap'
       const activeSpan = document.createElement('span')
       activeSpan.className =
-        'text-[10px] font-bold text-blue-400 uppercase tracking-tighter animate-pulse'
+        'text-[10px] font-semibold text-blue-400 tracking-tighter'
       activeSpan.textContent = 'Active'
       activeInd.append(activeSpan)
       bucketGroup.append(activeInd)
@@ -347,7 +347,7 @@ export function renderBuckets(state: BucketsState): HTMLElement {
     col.append(bucketGroup)
 
     const bucketIndex = document.createElement('div')
-    bucketIndex.className = 'mt-7 text-[10px] font-mono text-neutral-500 font-bold'
+    bucketIndex.className = 'mt-7 text-[10px] font-mono text-neutral-500 font-semibold'
     bucketIndex.textContent = `Bucket ${bIdx}`
     col.append(bucketIndex)
 

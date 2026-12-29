@@ -13,7 +13,7 @@ const { locale } = Astro.props
 const t = translations[locale]
 ---
 
-<div class="controls flex items-center gap-5 min-w-0" role="toolbar" aria-label={t.controlsLabel} data-controls>
+<div class="controls flex items-center gap-4 min-w-0" role="toolbar" aria-label={t.controlsLabel} data-controls>
   <!-- Transport -->
   <div class="flex items-center shrink-0" role="group" aria-label={t.controlsLabel}>
     <button
@@ -121,7 +121,7 @@ const t = translations[locale]
     </div>
 
     <div
-      class="tabular-nums font-mono text-[11px] select-none whitespace-nowrap"
+      class="tabular-nums font-mono text-xs select-none whitespace-nowrap"
       aria-hidden="true"
     >
       <span class="controls-step-current font-medium" data-controls-step-current>—</span>
@@ -131,9 +131,9 @@ const t = translations[locale]
   </div>
 
   <!-- Speed -->
-  <div class="hidden sm:flex items-center gap-1.5 shrink-0">
+  <div class="hidden sm:flex items-center gap-2 shrink-0">
     <span
-      class="controls-speed-label text-[11px] font-mono tabular-nums whitespace-nowrap"
+      class="controls-speed-label text-xs font-mono tabular-nums whitespace-nowrap"
       id="speed-label"
       data-controls-speed-label>0.75×</span
     >

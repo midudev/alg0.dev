@@ -18,7 +18,7 @@ export function renderTwoPointers(state: TwoPointersState): HTMLElement {
   wrap.className = 'flex-1 flex flex-col items-center justify-center gap-4 w-full'
 
   const title = document.createElement('div')
-  title.className = 'text-neutral-500 font-mono text-[11px] uppercase tracking-widest'
+  title.className = 'text-neutral-500 font-mono text-[11px]'
   title.textContent = 'Two Pointers'
   wrap.append(title)
 
@@ -42,12 +42,12 @@ export function renderTwoPointers(state: TwoPointersState): HTMLElement {
     const isRight = i === right
     if (isLeft) {
       const span = document.createElement('span')
-      span.className = 'text-[10px] font-mono font-bold text-blue-400'
+      span.className = 'text-[10px] font-mono font-semibold text-blue-400'
       span.textContent = 'L ↓'
       cell.append(span)
     } else if (isRight) {
       const span = document.createElement('span')
-      span.className = 'text-[10px] font-mono font-bold text-purple-400'
+      span.className = 'text-[10px] font-mono font-semibold text-purple-400'
       span.textContent = 'R ↓'
       cell.append(span)
     }
@@ -62,7 +62,7 @@ export function renderTwoPointers(state: TwoPointersState): HTMLElement {
     const colors = TP_COLORS[hl] ?? TP_COLORS.default
     const cell = document.createElement('div')
     cell.className =
-      'w-14 h-14 md:w-16 md:h-16 rounded-lg border flex items-center justify-center font-mono text-base md:text-lg font-bold transition-all duration-300'
+      'w-14 h-14 md:w-16 md:h-16 rounded-lg border flex items-center justify-center font-mono text-base md:text-lg font-semibold transition-[color,background-color,border-color,opacity,transform] duration-300'
     applyStyles(cell, {
       backgroundColor: colors.bg,
       borderColor: colors.border,
@@ -107,7 +107,7 @@ export function renderTwoPointers(state: TwoPointersState): HTMLElement {
     sumLine.append(document.createTextNode(' = '))
 
     const sumSpan = document.createElement('span')
-    sumSpan.className = sum === target ? 'text-green-400 font-bold' : 'text-amber-300'
+    sumSpan.className = sum === target ? 'text-green-400 font-semibold' : 'text-amber-300'
     sumSpan.textContent = String(sum)
     sumLine.append(sumSpan)
 

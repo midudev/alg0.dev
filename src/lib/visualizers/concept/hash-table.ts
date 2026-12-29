@@ -17,7 +17,7 @@ export function renderHashTable(state: HashTableState): HTMLElement {
   wrap.className = 'flex-1 flex flex-col items-center justify-center gap-3 w-full'
 
   const title = document.createElement('div')
-  title.className = 'text-neutral-500 font-mono text-[11px] uppercase tracking-widest'
+  title.className = 'text-neutral-500 font-mono text-[11px]'
   title.textContent = 'Hash Table'
   wrap.append(title)
 
@@ -60,7 +60,7 @@ export function renderHashTable(state: HashTableState): HTMLElement {
 
     const indexBox = document.createElement('div')
     indexBox.className =
-      'w-8 h-8 rounded flex items-center justify-center font-mono text-xs font-bold shrink-0 border transition-all duration-300'
+      'w-8 h-8 rounded flex items-center justify-center font-mono text-xs font-semibold shrink-0 border transition-[color,background-color,border-color,opacity,transform] duration-300'
     applyStyles(indexBox, {
       backgroundColor: isTarget ? 'rgba(251,146,60,0.12)' : 'var(--subtle)',
       borderColor: isTarget ? 'rgba(251,146,60,0.4)' : 'var(--viz-border)',
@@ -100,7 +100,7 @@ export function renderHashTable(state: HashTableState): HTMLElement {
 
         const chip = document.createElement('div')
         chip.className =
-          'px-2.5 py-1 rounded border font-mono text-[11px] transition-all duration-300'
+          'px-2.5 py-1 rounded border font-mono text-[11px] transition-[color,background-color,border-color,opacity,transform] duration-300'
         applyStyles(chip, {
           backgroundColor: colors.bg,
           borderColor: colors.border,

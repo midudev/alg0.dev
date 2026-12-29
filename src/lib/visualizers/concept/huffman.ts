@@ -51,7 +51,7 @@ function renderInputText(text: string, highlightChar: string | null | undefined)
     const active = highlightChar != null && char === highlightChar
     const cell = textElement(
       'div',
-      'w-7 h-9 rounded-md border flex items-center justify-center font-mono text-sm font-bold',
+      'w-7 h-9 rounded-md border flex items-center justify-center font-mono text-sm font-semibold',
       char,
     )
     applyStyles(cell, {
@@ -252,7 +252,7 @@ function renderNodeTable(
   wrapper.append(
     textElement(
       'div',
-      'text-[10px] font-mono text-neutral-500 uppercase tracking-wider',
+      'text-[10px] font-mono text-neutral-500',
       'Node table · left = 0, right = 1',
     ),
   )
@@ -261,7 +261,7 @@ function renderNodeTable(
   table.className = 'font-mono text-xs border-collapse'
   const head = document.createElement('thead')
   const headRow = document.createElement('tr')
-  headRow.className = 'text-neutral-500 text-[10px] uppercase tracking-wider'
+  headRow.className = 'text-neutral-500 text-[10px]'
   const headers: [string, string][] = [
     ['#', 'text-right'],
     ['Status', 'text-left'],
@@ -301,13 +301,13 @@ function renderNodeTable(
 
     appendCell(
       row,
-      'px-2.5 py-1 text-center font-bold text-neutral-200',
+      'px-2.5 py-1 text-center font-semibold text-neutral-200',
       node.char != null ? `'${node.char}'` : '—',
     )
     appendCell(row, 'px-2.5 py-1 text-right text-neutral-300', String(node.freq))
     appendCell(
       row,
-      'px-2.5 py-1 text-center tracking-wider text-amber-300',
+      'px-2.5 py-1 text-center text-amber-300',
       node.char != null ? (codeByChar[node.char] ?? '—') : '—',
     )
 
@@ -343,12 +343,12 @@ function renderSummary(summary: NonNullable<HuffmanState['summary']>): HTMLEleme
   ascii.append(
     textElement(
       'span',
-      'text-[9px] font-mono text-neutral-500 uppercase tracking-wider',
+      'text-[9px] font-mono text-neutral-500',
       'ASCII · 8-bit',
     ),
     textElement(
       'span',
-      'font-mono text-lg font-bold text-neutral-400',
+      'font-mono text-lg font-semibold text-neutral-400',
       String(summary.originalBits),
     ),
     textElement('span', 'text-[9px] font-mono text-neutral-600', 'bits'),
@@ -361,12 +361,12 @@ function renderSummary(summary: NonNullable<HuffmanState['summary']>): HTMLEleme
   huffman.append(
     textElement(
       'span',
-      'text-[9px] font-mono text-green-500/80 uppercase tracking-wider',
+      'text-[9px] font-mono text-green-500/80',
       'Huffman',
     ),
     textElement(
       'span',
-      'font-mono text-lg font-bold text-green-400',
+      'font-mono text-lg font-semibold text-green-400',
       String(summary.compressedBits),
     ),
     textElement('span', 'text-[9px] font-mono text-green-600/70', 'bits'),
@@ -387,7 +387,7 @@ function renderSummary(summary: NonNullable<HuffmanState['summary']>): HTMLEleme
   ratioLabels.className = 'flex justify-between mt-1 text-[10px] font-mono text-neutral-500'
   ratioLabels.append(
     textElement('span', '', `~${summary.avgBits.toFixed(2)} bits/char`),
-    textElement('span', 'text-green-400 font-bold', `${summary.savingPct}% smaller`),
+    textElement('span', 'text-green-400 font-semibold', `${summary.savingPct}% smaller`),
   )
   ratio.append(track, ratioLabels)
 
@@ -396,7 +396,7 @@ function renderSummary(summary: NonNullable<HuffmanState['summary']>): HTMLEleme
   encoded.append(
     textElement(
       'span',
-      'text-[10px] font-mono text-neutral-500 uppercase tracking-wider',
+      'text-[10px] font-mono text-neutral-500',
       'encoded',
     ),
     textElement(
@@ -430,7 +430,7 @@ export function renderHuffman(state: HuffmanState): HTMLElement {
   wrapper.append(
     textElement(
       'div',
-      'text-neutral-500 font-mono text-[11px] uppercase tracking-widest',
+      'text-neutral-500 font-mono text-[11px]',
       'Huffman Coding',
     ),
   )

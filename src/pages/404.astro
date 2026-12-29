@@ -59,16 +59,16 @@ const catalogJson = JSON.stringify(
   compactMono={false}
   robots="noindex, nofollow"
 >
-  <div class="h-full flex flex-col bg-black text-white" data-not-found data-locale={locale}>
+  <div class="h-full flex flex-col bg-[var(--surface)] text-[var(--text-primary)]" data-not-found data-locale={locale}>
     <!-- Minimal brand chrome -->
-    <header class="shrink-0 h-12 flex items-center px-4 md:px-6 border-b border-white/[0.06]">
+    <header class="shrink-0 h-14 flex items-center justify-between px-4 md:px-6 bg-[var(--bg-deepest)] border-b border-[var(--border)]">
       <a
         href={homeHref}
         class="flex items-center gap-2 hover:opacity-80 transition-opacity duration-150"
         aria-label={isEs ? "Visualizador de algoritmos — Inicio" : "Algorithm Visualizer — Home"}
       >
         <span class="header-logo size-6 shrink-0" aria-hidden="true"></span>
-        <span class="text-sm font-semibold tracking-tight font-heading">
+        <span class="text-sm font-medium font-heading">
           {isEs ? "Visualizador de algoritmos" : "Algorithm Visualizer"}
         </span>
       </a>
@@ -76,58 +76,58 @@ const catalogJson = JSON.stringify(
 
     <main
       id="main-content"
-      class="flex-1 overflow-auto px-4 py-10 md:px-6 md:py-14"
+      class="flex-1 overflow-auto px-4 py-8 md:px-6 md:py-10"
       aria-labelledby="not-found-title"
     >
-      <div class="max-w-2xl mx-auto w-full">
+      <div class="max-w-3xl mx-auto w-full">
         <!-- Status -->
-        <div class="mb-8 md:mb-10">
+        <div class="mb-6">
           <p
-            class="text-[11px] text-neutral-600 font-mono tracking-[0.2em] uppercase mb-3"
+            class="text-xs text-[var(--text-muted)] font-mono tabular-nums mb-2"
             data-not-found-hint
           >
             {t.notFoundHint}
           </p>
           <h1
             id="not-found-title"
-            class="text-2xl md:text-3xl font-semibold text-white font-heading mb-3 text-balance"
+            class="text-2xl md:text-[32px] leading-[1.15] font-normal text-[var(--text-primary)] font-heading mb-2 tracking-[-0.02em] text-balance"
           >
             {t.notFoundTitle}
           </h1>
-          <p class="text-sm text-neutral-500 leading-relaxed max-w-lg text-pretty">
+          <p class="text-sm text-[var(--text-secondary)] leading-relaxed max-w-lg text-pretty">
             {t.notFoundDescription}
           </p>
           <p
-            class="mt-2 text-xs font-mono text-neutral-700 truncate hidden"
+            class="mt-2 text-xs font-mono text-[var(--text-muted)] truncate hidden"
             data-not-found-path
             aria-hidden="true"
           >
           </p>
         </div>
 
-        <!-- Did you mean? (filled client-side from pathname) -->
+        <!-- Closest matches (filled client-side from pathname) -->
         <section
-          class="mb-8 hidden"
+          class="mb-6 hidden"
           data-not-found-suggestions
           aria-label={t.notFoundDidYouMean}
         >
-          <h2 class="text-[11px] font-semibold uppercase tracking-wider text-neutral-500 mb-3">
+          <h2 class="text-xs font-medium text-[var(--text-secondary)] mb-3">
             {t.notFoundDidYouMean}
           </h2>
-          <ul class="flex flex-col gap-1.5 list-none m-0 p-0" data-not-found-suggestions-list>
+          <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 list-none m-0 p-0" data-not-found-suggestions-list>
           </ul>
         </section>
 
         <!-- Search -->
-        <section class="mb-10" aria-label={t.notFoundSearchLabel}>
+        <section class="mb-8" aria-label={t.notFoundSearchLabel}>
           <label for="not-found-search" class="sr-only">{t.notFoundSearchLabel}</label>
           <div class="relative">
             <svg
-              class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-600 pointer-events-none"
+              class="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-[var(--text-muted)] pointer-events-none"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
-              stroke-width="2"
+              stroke-width="1.5"
               aria-hidden="true"
             >
               <path
@@ -143,7 +143,7 @@ const catalogJson = JSON.stringify(
               autocomplete="off"
               spellcheck="false"
               placeholder={t.notFoundSearchPlaceholder}
-              class="not-found-search w-full h-11 pl-10 pr-3 rounded-xl bg-white/[0.04] border border-white/10 text-sm text-white placeholder:text-neutral-600 focus:outline-none focus:border-white/25 focus:bg-white/[0.06] transition-[border-color,background-color] duration-150"
+              class="not-found-search w-full h-11 pl-10 pr-4 rounded-xl bg-[var(--surface-card)] border border-[var(--border)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] focus:bg-[var(--surface-raised)] transition-[border-color,background-color] duration-150"
             />
           </div>
           <div
@@ -153,45 +153,45 @@ const catalogJson = JSON.stringify(
             aria-label={t.notFoundSearchLabel}
           >
           </div>
-          <p class="mt-3 text-xs text-neutral-600 hidden" data-not-found-empty>
+          <p class="mt-3 text-xs text-[var(--text-muted)] hidden" data-not-found-empty>
             {t.notFoundNoResults}
           </p>
         </section>
 
         <!-- Popular -->
-        <section class="mb-10" data-not-found-popular aria-labelledby="not-found-popular-heading">
+        <section class="mb-8" data-not-found-popular aria-labelledby="not-found-popular-heading">
           <div class="flex items-baseline justify-between gap-3 mb-3">
             <h2
               id="not-found-popular-heading"
-              class="text-[11px] font-semibold uppercase tracking-wider text-neutral-500"
+              class="text-xs font-medium text-[var(--text-secondary)]"
             >
               {t.notFoundPopular}
             </h2>
             <a
               href={homeHref}
-              class="text-[11px] text-neutral-600 hover:text-neutral-300 transition-colors duration-150"
+              class="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors duration-150"
             >
               {t.notFoundViewAll}
             </a>
           </div>
-          <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 list-none m-0 p-0">
+          <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 list-none m-0 p-0">
             {
               popular.map((algo) => (
                 <li>
                   <a
                     href={getAlgorithmPath(locale, algo.id)}
-                    class="not-found-link group flex items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-white/[0.02] px-3.5 py-3 hover:border-white/16 hover:bg-white/[0.04] transition-[border-color,background-color,transform] duration-150 active:scale-[0.98]"
+                    class="not-found-link group flex items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface-card)] px-4 py-3 hover:border-[var(--border-strong)] hover:bg-[var(--surface-raised)] transition-[border-color,background-color,transform] duration-150 active:scale-[0.98]"
                   >
                     <span class="min-w-0">
-                      <span class="block text-sm font-medium text-neutral-200 group-hover:text-white font-heading truncate">
+                      <span class="block text-sm font-medium text-[var(--text-primary)] truncate">
                         {algo.name}
                       </span>
-                      <span class="block text-[11px] text-neutral-600 mt-0.5">
+                      <span class="block text-xs text-[var(--text-muted)] mt-0.5">
                         {getCategoryName(locale, algo.category)}
                       </span>
                     </span>
                     <span
-                      class="text-neutral-700 group-hover:text-neutral-400 shrink-0 transition-colors"
+                      class="text-[var(--text-muted)] group-hover:text-[var(--text-primary)] shrink-0 transition-colors"
                       aria-hidden="true"
                     >
                       →
@@ -204,14 +204,14 @@ const catalogJson = JSON.stringify(
         </section>
 
         <!-- Categories -->
-        <section class="mb-10" aria-labelledby="not-found-categories-heading">
+        <section class="mb-8" aria-labelledby="not-found-categories-heading">
           <h2
             id="not-found-categories-heading"
-            class="text-[11px] font-semibold uppercase tracking-wider text-neutral-500 mb-3"
+            class="text-xs font-medium text-[var(--text-secondary)] mb-3"
           >
             {t.notFoundBrowseCategories}
           </h2>
-          <ul class="flex flex-wrap gap-1.5 list-none m-0 p-0">
+          <ul class="flex flex-wrap gap-2 list-none m-0 p-0">
             {
               catalogCategories.map((category) => {
                 const slug = getCategorySlug(category.name)
@@ -220,10 +220,10 @@ const catalogJson = JSON.stringify(
                   <li>
                     <a
                       href={getCategoryPath(locale, slug)}
-                      class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-white/[0.08] text-[12px] text-neutral-400 hover:text-white hover:border-white/16 hover:bg-white/[0.04] transition-[color,border-color,background-color,transform] duration-150 active:scale-[0.97]"
+                      class="inline-flex items-center gap-2 h-8 px-3 rounded-lg border border-[var(--border)] bg-[var(--surface-card)] text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-raised)] transition-[color,border-color,background-color,transform] duration-150 active:scale-[0.98]"
                     >
                       {getCategoryName(locale, category.name)}
-                      <span class="text-neutral-700 tabular-nums text-[10px]">
+                      <span class="text-[var(--text-muted)] font-mono tabular-nums text-xs">
                         {category.algorithms.length}
                       </span>
                     </a>
@@ -235,17 +235,17 @@ const catalogJson = JSON.stringify(
         </section>
 
         <!-- Home CTA -->
-        <div class="pt-2 border-t border-white/[0.06]">
+        <div class="pt-6 border-t border-[var(--border)]">
           <a
             href={homeHref}
-            class="inline-flex items-center gap-2 mt-5 px-4 py-2.5 rounded-lg bg-white text-black text-sm font-medium hover:bg-neutral-200 transition-colors duration-150 active:scale-[0.97]"
+            class="inline-flex items-center gap-2 h-10 px-4 rounded-lg bg-[var(--controls-play-bg)] text-[var(--controls-play-fg)] text-sm font-medium hover:bg-[var(--controls-play-hover)] transition-[background-color,transform] duration-150 active:scale-[0.98]"
           >
             <svg
-              class="w-4 h-4"
+              class="size-4"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
-              stroke-width="2"
+              stroke-width="1.5"
               aria-hidden="true"
             >
               <path
@@ -284,7 +284,6 @@ const catalogJson = JSON.stringify(
     if (id === q || name === q) return 100
     if (id.startsWith(q) || name.startsWith(q)) return 80
     if (id.includes(q) || name.includes(q)) return 60
-    // token overlap
     const tokens = q.split(' ').filter(Boolean)
     let hits = 0
     for (const token of tokens) {
@@ -310,26 +309,25 @@ const catalogJson = JSON.stringify(
       const a = document.createElement('a')
       a.href = entry.href
       a.className =
-        'not-found-link group flex items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-white/[0.02] px-3.5 py-3 hover:border-white/16 hover:bg-white/[0.04] transition-[border-color,background-color,transform] duration-150 active:scale-[0.98]'
+        'not-found-link group flex items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface-card)] px-4 py-3 hover:border-[var(--border-strong)] hover:bg-[var(--surface-raised)] transition-[border-color,background-color,transform] duration-150 active:scale-[0.98]'
       a.setAttribute('role', 'option')
 
       const left = document.createElement('span')
       left.className = 'min-w-0'
       const title = document.createElement('span')
-      title.className =
-        'block text-sm font-medium text-neutral-200 group-hover:text-white font-heading truncate'
+      title.className = 'block text-sm font-medium text-[var(--text-primary)] truncate'
       title.textContent = entry.name
       left.append(title)
       if (showCategory) {
         const cat = document.createElement('span')
-        cat.className = 'block text-[11px] text-neutral-600 mt-0.5'
+        cat.className = 'block text-xs text-[var(--text-muted)] mt-0.5'
         cat.textContent = entry.category
         left.append(cat)
       }
 
       const arrow = document.createElement('span')
       arrow.className =
-        'text-neutral-700 group-hover:text-neutral-400 shrink-0 transition-colors'
+        'text-[var(--text-muted)] group-hover:text-[var(--text-primary)] shrink-0 transition-colors'
       arrow.setAttribute('aria-hidden', 'true')
       arrow.textContent = '→'
 
@@ -350,7 +348,6 @@ const catalogJson = JSON.stringify(
       catalog = []
     }
 
-    // Show attempted path
     const pathEl = root.querySelector<HTMLElement>('[data-not-found-path]')
     if (pathEl && location.pathname && location.pathname !== '/404' && location.pathname !== '/404/') {
       pathEl.textContent = location.pathname
@@ -358,7 +355,6 @@ const catalogJson = JSON.stringify(
       pathEl.removeAttribute('aria-hidden')
     }
 
-    // Did you mean?
     const slug = pathSlug(location.pathname)
     if (slug && catalog.length > 0) {
       const suggestions = catalog
@@ -376,7 +372,6 @@ const catalogJson = JSON.stringify(
       }
     }
 
-    // Search
     const input = root.querySelector<HTMLInputElement>('[data-not-found-search]')
     const results = root.querySelector<HTMLElement>('[data-not-found-search-results]')
     const empty = root.querySelector<HTMLElement>('[data-not-found-empty]')
@@ -411,12 +406,11 @@ const catalogJson = JSON.stringify(
       empty?.classList.add('hidden')
       results.classList.remove('hidden')
       results.className =
-        'mt-2 flex flex-col gap-1.5 rounded-xl border border-white/[0.08] bg-black/40 p-1.5'
+        'mt-2 flex flex-col gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-card)] p-2'
       renderLinks(results, matches)
     }
 
     input.addEventListener('input', runSearch)
-    // Autofocus on desktop only
     if (window.matchMedia('(pointer: fine)').matches) {
       requestAnimationFrame(() => input.focus())
     }

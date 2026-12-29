@@ -105,14 +105,19 @@ function parseTimeComplexity(description: string): ComplexityEntry[] {
           label: isSpanish ? 'Mejor' : 'Best',
           raw: best[1],
           key: k,
-          color: '#34d399',
+          color: 'var(--positive)',
         })
       }
     }
     if (avg) {
       const k = normalizeToKey(avg[1])
       if (k) {
-        entries.push({ label: isSpanish ? 'Prom' : 'Avg', raw: avg[1], key: k, color: '#fbbf24' })
+        entries.push({
+          label: isSpanish ? 'Prom' : 'Avg',
+          raw: avg[1],
+          key: k,
+          color: 'var(--warning)',
+        })
       }
     }
     if (worst) {
@@ -122,7 +127,7 @@ function parseTimeComplexity(description: string): ComplexityEntry[] {
           label: isSpanish ? 'Peor' : 'Worst',
           raw: worst[1],
           key: k,
-          color: '#f87171',
+          color: 'var(--negative)',
         })
       }
     }
@@ -130,7 +135,7 @@ function parseTimeComplexity(description: string): ComplexityEntry[] {
     const single = block.match(O_RE)
     if (single) {
       const k = normalizeToKey(single[0])
-      if (k) entries.push({ label: '', raw: single[0], key: k, color: '#60a5fa' })
+      if (k) entries.push({ label: '', raw: single[0], key: k, color: 'var(--accent)' })
     }
   }
 
@@ -174,14 +179,6 @@ function buildPath(fn: (n: number) => number): string {
   return kept.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`).join('')
 }
 
-function buildAreaPath(fn: (n: number) => number): string {
-  return (
-    buildPath(fn) +
-    `V${(PAD.top + plotH).toFixed(1)}` +
-    `L${PAD.left.toFixed(1)},${(PAD.top + plotH).toFixed(1)}Z`
-  )
-}
-
 function endY(fn: (n: number) => number): number {
   return toScreenY(fn(N_MAX))
 }
@@ -211,22 +208,11 @@ function resolveOverlaps(labels: ChartLabel[], minGap: number): ChartLabel[] {
   return sorted
 }
 
-/** Stable, collision-free gradient id per curve (`O(n log n)` → `cg-onlogn`). */
-function slugify(key: ComplexityKey): string {
-  return `cg-${key
-    .toLowerCase()
-    .replace('²', '2')
-    .replace('√', 'sqrt')
-    .replace('!', 'factorial')
-    .replace(/[^a-z0-9]/g, '')}`
-}
-
 export interface ComplexitySeries {
   key: ComplexityKey
-  gradientId: string
   color: string
   linePath: string
-  areaPath: string
+  dash?: string
 }
 
 export interface ComplexityChartModel {
@@ -262,8 +248,8 @@ export function buildComplexityChart(
       labels.push({
         y: endY(COMPLEXITY_FNS[key]),
         text: key,
-        color: 'var(--foreground)',
-        opacity: 0.18,
+        color: 'var(--text-muted)',
+        opacity: 0.85,
       })
     }
   }
@@ -279,20 +265,34 @@ export function buildComplexityChart(
   const isSpanish = locale === 'es'
   const chartTitle = isSpanish ? 'Complejidad temporal' : 'Time complexity'
 
+  const series: ComplexitySeries[] = []
+  for (const [key, group] of grouped) {
+    const linePath = buildPath(COMPLEXITY_FNS[key])
+    series.push({
+      key,
+      color: group[group.length - 1].color,
+      linePath,
+    })
+    // When two cases share a curve (e.g. Avg & Worst both O(n²)), draw the
+    // earlier case dashed on top so both colors stay visible.
+    if (group.length > 1) {
+      series.push({
+        key,
+        color: group[group.length - 2].color,
+        linePath,
+        dash: '5 5',
+      })
+    }
+  }
+
   return {
     entries,
     referencePaths: REFERENCE_KEYS.filter((key) => !highlightedKeys.has(key)).map((key) =>
       buildPath(COMPLEXITY_FNS[key]),
     ),
-    series: [...grouped].map(([key, group]) => ({
-      key,
-      gradientId: slugify(key),
-      color: group[group.length - 1].color,
-      linePath: buildPath(COMPLEXITY_FNS[key]),
-      areaPath: buildAreaPath(COMPLEXITY_FNS[key]),
-    })),
+    series,
     labels: resolveOverlaps(labels, 11),
-    heading: isSpanish ? 'Complejidad Temporal' : 'Time Complexity',
+    heading: chartTitle,
     ariaLabel: `${chartTitle}: ${entries
       .map((e) => (e.label ? `${e.label} ${e.raw}` : e.raw))
       .join(', ')}`,

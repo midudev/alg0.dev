@@ -70,14 +70,14 @@ function chipRow(
   row.className = 'flex items-center gap-1.5 flex-wrap justify-center'
 
   const tag = document.createElement('span')
-  tag.className = 'text-[9px] font-mono text-neutral-500 uppercase tracking-wider'
+  tag.className = 'text-[9px] font-mono text-neutral-500'
   tag.textContent = label
   row.append(tag)
 
   for (const value of values) {
     const chip = document.createElement('span')
     const active = highlight?.(value) ?? false
-    chip.className = `px-2 py-0.5 rounded font-mono text-[11px] border transition-all duration-300 ${
+    chip.className = `px-2 py-0.5 rounded font-mono text-[11px] border transition-[color,background-color,border-color,opacity,transform] duration-300 ${
       active ? colorClass : 'border-white/[0.08] bg-white/[0.03] text-neutral-500'
     }`
     chip.textContent = value
@@ -94,7 +94,7 @@ export function renderTrie(state: TrieState): HTMLElement {
   wrap.className = 'flex-1 flex flex-col items-center justify-center gap-3 w-full'
 
   const title = document.createElement('div')
-  title.className = 'text-neutral-500 font-mono text-[11px] uppercase tracking-widest'
+  title.className = 'text-neutral-500 font-mono text-[11px]'
   title.textContent = 'Trie'
   wrap.append(title)
 
@@ -115,7 +115,7 @@ export function renderTrie(state: TrieState): HTMLElement {
     Array.from(probe).forEach((char, i) => {
       const cell = document.createElement('div')
       cell.className =
-        'w-6 h-6 rounded border flex items-center justify-center font-mono text-[11px] font-bold transition-all duration-300'
+        'w-6 h-6 rounded border flex items-center justify-center font-mono text-[11px] font-semibold transition-[color,background-color,border-color,opacity,transform] duration-300'
       const isMatched = i < matchedCount
       applyStyles(cell, {
         backgroundColor: isMatched ? 'rgba(192,132,252,0.18)' : 'var(--subtle)',
@@ -182,7 +182,7 @@ export function renderTrie(state: TrieState): HTMLElement {
           stroke: highlighted ? '#c084fc' : 'var(--edge-3d)',
           strokeWidth: highlighted ? '3' : '2',
         })
-        line.classList.add('transition-all', 'duration-300')
+        line.classList.add('transition-opacity', 'duration-300')
         svg.append(line)
       }
     }

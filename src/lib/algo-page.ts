@@ -165,12 +165,13 @@ function syncStepDescription(
     box = document.createElement('div')
     box.setAttribute('data-step-description', '')
     box.className =
-      'text-xs md:text-sm text-neutral-300 bg-white/5 rounded-lg px-3 py-2 md:px-5 md:py-3 border border-white/12'
+      'flex items-baseline gap-3 text-sm text-[var(--text-primary)] bg-[var(--surface-card)] rounded-lg px-4 py-3 border border-[var(--border)]'
     const label = document.createElement('span')
     label.setAttribute('data-step-label', '')
-    label.className = 'text-amber-300/90 font-medium mr-2'
+    label.className = 'text-[var(--warning)] font-mono text-xs font-medium shrink-0 tabular-nums'
     const text = document.createElement('span')
     text.setAttribute('data-step-text', '')
+    text.className = 'text-[var(--text-secondary)]'
     box.append(label, text)
     host.append(box)
   }
@@ -207,9 +208,9 @@ function syncExplanationHeader(
 
   if (badge) {
     badge.dataset.algorithmDifficulty = algorithm.difficulty
-    badge.className = `inline-flex shrink-0 items-center gap-1.5 px-2 py-0.5 text-[10px] font-semibold rounded-full border ${difficulty.background} ${difficulty.color}`
+    badge.className = `inline-flex shrink-0 items-center gap-2 px-2 h-6 text-xs font-medium rounded-md border ${difficulty.background} ${difficulty.color}`
   }
-  if (dot) dot.className = `w-1.5 h-1.5 rounded-full ${difficulty.dot}`
+  if (dot) dot.className = `size-1.5 rounded-full ${difficulty.dot}`
   if (label) label.textContent = difficulty.label[locale]
 }
 

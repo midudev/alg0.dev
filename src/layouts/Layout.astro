@@ -1,6 +1,7 @@
 ---
 import "@styles/global.css"
 import { serializeSchema } from "@lib/seo"
+import geistSansUrl from "@assets/fonts/Geist-Variable.woff2?url"
 import geistPixelUrl from "@assets/fonts/GeistPixel-Square.woff2?url"
 import geistNumbersUrl from "@assets/fonts/GeistMono-Numbers.woff2?url&no-inline"
 import geistMonoUrl from "@assets/fonts/GeistMono-Variable.woff2?url"
@@ -80,7 +81,14 @@ const speculationRules = {
     <link rel="icon" type="image/svg+xml" sizes="any" id="favicon" href="/favicon.svg?v=3" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=3" />
 
-    <!-- Fonts (Latin subsets) — both paint above the fold -->
+    <!-- Fonts (Latin subsets) — all paint above the fold -->
+    <link
+      rel="preload"
+      href={geistSansUrl}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <link
       rel="preload"
       href={geistPixelUrl}
@@ -101,7 +109,7 @@ const speculationRules = {
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="robots" content={robots} />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#141415" />
     <script is:inline>
       const savedTheme = document.cookie
         .split('; ')
@@ -126,7 +134,7 @@ const speculationRules = {
       window.addEventListener('themechange', (event) => syncLogo(event.detail))
       document.querySelector('meta[name="theme-color"]')?.setAttribute(
         'content',
-        theme === 'light' ? '#ffffff' : '#000000',
+        theme === 'light' ? '#fafafa' : '#141415',
       )
     </script>
     {indexable && <link rel="canonical" href={canonicalURL} />}
@@ -168,7 +176,7 @@ const speculationRules = {
     )}
     <script type="speculationrules" set:html={JSON.stringify(speculationRules)} />
   </head>
-  <body class="bg-black text-gray-100 font-sans antialiased">
+  <body class="bg-[var(--surface)] text-[var(--text-primary)] font-sans antialiased">
     <!-- Skip to main content link for keyboard/screen reader users -->
     <a href="#main-content" class="skip-link">
       {locale === "es" ? "Ir al contenido principal" : "Skip to main content"}
@@ -200,23 +208,23 @@ const speculationRules = {
     left: 16px;
     z-index: 100;
     padding: 8px 16px;
-    background: #fff;
-    color: #000;
+    background: var(--text-primary);
+    color: var(--bg-deepest);
     border-radius: 0 0 8px 8px;
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 500;
     text-decoration: none;
-    transition: top 0.2s ease;
+    transition: top 180ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   .skip-link:focus {
     top: 0;
-    outline: 2px solid #888;
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
 
   /* Visible focus rings for keyboard navigation */
   :focus-visible {
-    outline: 2px solid #888;
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
 

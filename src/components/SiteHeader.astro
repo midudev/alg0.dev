@@ -18,9 +18,9 @@ const homeUrl = getHomeUrl(locale)
 const hasAlgorithm = algorithm != null
 ---
 
-<header class="site-header h-12 shrink-0 flex items-center justify-between px-3 md:px-5 z-10" role="banner">
+<header class="site-header h-14 shrink-0 flex items-center justify-between px-4 md:px-6 z-10" role="banner">
   <!-- Left: sidebar toggle (mobile drawer + desktop expand) + logo + breadcrumb -->
-  <div class="flex items-center gap-2 md:gap-2.5 min-w-0 shrink-0">
+  <div class="flex items-center gap-2 min-w-0 shrink-0">
     <button
       type="button"
       data-sidebar-toggle
@@ -46,7 +46,7 @@ const hasAlgorithm = algorithm != null
       <span class="header-logo size-6 shrink-0" aria-hidden="true"></span>
       <span
         data-header-title
-        class="header-title font-semibold text-sm tracking-tight font-heading max-md:hidden"
+        class="header-title font-medium text-sm font-heading max-md:hidden whitespace-nowrap"
         hidden={hasAlgorithm}
       >
         {locale === "es" ? "Visualizador de algoritmos" : "Algorithm Visualizer"}
@@ -63,7 +63,7 @@ const hasAlgorithm = algorithm != null
       <a
         href={algorithm ? getLocaleUrl(locale, getCategorySlug(algorithm.category)) : undefined}
         data-header-crumb-category
-        class="header-crumb-muted text-xs hidden md:inline shrink-0"
+        class="header-crumb-muted text-xs hidden md:inline shrink-0 hover:text-[var(--text-primary)] transition-colors"
       >
         {algorithm ? getCategoryName(locale, algorithm.category) : ""}
       </a>
@@ -78,13 +78,20 @@ const hasAlgorithm = algorithm != null
     </nav>
   </div>
 
-  <!-- Center: static playback controls (desktop) -->
-  <div class="flex-1 flex justify-center min-w-0 mx-2 max-md:hidden">
+  <!-- Center: static playback controls (desktop, algorithm screens only) -->
+  <div
+    data-header-controls-slot
+    class:list={[
+      "flex-1 flex justify-center min-w-0 mx-4 max-md:hidden",
+      { "invisible pointer-events-none": !hasAlgorithm },
+    ]}
+    aria-hidden={!hasAlgorithm || undefined}
+  >
     <HeaderControls locale={locale} />
   </div>
 
   <!-- Right: theme + code panel toggles + language (all static) -->
-  <div class="flex items-center justify-end gap-1.5 min-w-0 shrink-0">
+  <div class="flex items-center justify-end gap-1 min-w-0 shrink-0">
     <button
       type="button"
       data-theme-toggle
@@ -92,11 +99,11 @@ const hasAlgorithm = algorithm != null
       aria-label={locale === "es" ? "Cambiar tema de color" : "Toggle color theme"}
     >
       <svg
-        class="theme-icon-dark w-4 h-4"
+        class="theme-icon-dark size-4"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
-        stroke-width="1.75"
+        stroke-width="1.5"
         aria-hidden="true"
       >
         <path
@@ -105,11 +112,11 @@ const hasAlgorithm = algorithm != null
           d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.7 6.7 0 0 0 9.8 9.8Z"></path>
       </svg>
       <svg
-        class="theme-icon-light w-4 h-4"
+        class="theme-icon-light size-4"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
-        stroke-width="1.75"
+        stroke-width="1.5"
         aria-hidden="true"
       >
         <circle cx="12" cy="12" r="3.5"></circle>
@@ -144,7 +151,7 @@ const hasAlgorithm = algorithm != null
         locales.map((l, i) => (
           <>
             {i > 0 && (
-              <span class="header-lang-sep text-[10px] px-0.5" aria-hidden="true">
+              <span class="header-lang-sep text-xs" aria-hidden="true">
                 /
               </span>
             )}

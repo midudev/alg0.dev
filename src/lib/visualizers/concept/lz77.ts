@@ -32,7 +32,7 @@ export function renderLz77(state: Lz77State): HTMLElement {
   wrap.className = 'flex-1 flex flex-col items-center justify-center gap-4 w-full'
 
   wrap.append(
-    textEl('div', 'text-neutral-500 font-mono text-[11px] uppercase tracking-widest', 'LZ77'),
+    textEl('div', 'text-neutral-500 font-mono text-[11px]', 'LZ77'),
   )
 
   if (operation) {
@@ -75,7 +75,7 @@ export function renderLz77(state: Lz77State): HTMLElement {
     const colors = CHAR_COLORS[st]
     const cell = document.createElement('div')
     cell.className =
-      'w-8 h-10 rounded-md border flex items-center justify-center font-mono text-sm font-bold transition-all duration-300'
+      'w-8 h-10 rounded-md border flex items-center justify-center font-mono text-sm font-semibold transition-[color,background-color,border-color,opacity,transform] duration-300'
     applyStyles(cell, {
       backgroundColor: colors.bg,
       borderColor: colors.border,
@@ -117,10 +117,10 @@ export function renderLz77(state: Lz77State): HTMLElement {
     card.className =
       'flex items-center gap-3 px-4 py-2 rounded-lg border border-green-400/25 bg-green-400/8 font-mono text-sm'
     card.append(
-      textEl('span', 'text-[10px] text-neutral-500 uppercase tracking-wider', 'match'),
+      textEl('span', 'text-[10px] text-neutral-500', 'match'),
       textEl(
         'span',
-        'text-green-400 font-bold',
+        'text-green-400 font-semibold',
         `(${match.offset}, ${match.length}, '${match.next || '∅'}')`,
       ),
     )
@@ -135,7 +135,7 @@ export function renderLz77(state: Lz77State): HTMLElement {
     tokenSection.append(
       textEl(
         'div',
-        'text-[10px] font-mono text-neutral-500 uppercase tracking-wider',
+        'text-[10px] font-mono text-neutral-500',
         'Output · (offset, length, next)',
       ),
     )
@@ -146,7 +146,7 @@ export function renderLz77(state: Lz77State): HTMLElement {
     for (const token of tokens) {
       const chip = document.createElement('div')
       chip.className =
-        'font-mono text-[11px] px-2 py-1 rounded-md border transition-all duration-300 tabular-nums'
+        'font-mono text-[11px] px-2 py-1 rounded-md border transition-[color,background-color,border-color,opacity,transform] duration-300 tabular-nums'
       applyStyles(chip, {
         backgroundColor: token.active ? 'rgba(167,139,250,0.12)' : 'rgba(255,255,255,0.03)',
         borderColor: token.active ? 'rgba(167,139,250,0.4)' : 'rgba(255,255,255,0.08)',
@@ -167,7 +167,7 @@ export function renderLz77(state: Lz77State): HTMLElement {
     summaryBox.append(
       textEl('span', 'text-neutral-500', `${summary.originalLen} chars`),
       textEl('span', 'text-neutral-600', '→'),
-      textEl('span', 'text-violet-400 font-bold', `${summary.tokenCount} triples`),
+      textEl('span', 'text-violet-400 font-semibold', `${summary.tokenCount} triples`),
       textEl('span', 'text-green-400', `${summary.matches} matches`),
     )
     wrap.append(summaryBox)

@@ -21,7 +21,7 @@ let instanceCount = 0
 
 function makeLabel(text: string): HTMLDivElement {
   const label = document.createElement('div')
-  label.className = 'text-[9px] md:text-[10px] font-mono uppercase tracking-wider'
+  label.className = 'text-[9px] md:text-[10px] font-mono'
   label.style.color = 'var(--viz-text)'
   label.textContent = text
   return label

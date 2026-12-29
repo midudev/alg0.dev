@@ -22,7 +22,7 @@ function makeCell(
   wide = false,
 ) {
   const cell = document.createElement('div')
-  cell.className = `${wide ? 'w-16 md:w-18' : 'w-14 md:w-16'} h-12 rounded-lg border flex items-center justify-center font-mono text-sm md:text-base font-bold transition-all duration-300`
+  cell.className = `${wide ? 'w-16 md:w-18' : 'w-14 md:w-16'} h-12 rounded-lg border flex items-center justify-center font-mono text-sm md:text-base font-semibold transition-[color,background-color,border-color,opacity,transform] duration-300`
   applyStyles(cell, {
     backgroundColor: colors.bg,
     borderColor: colors.border,
@@ -61,7 +61,7 @@ export function renderPrefixSum(state: PrefixSumState): HTMLElement {
   wrap.className = 'flex-1 flex flex-col items-center justify-center gap-4 w-full'
 
   const title = document.createElement('div')
-  title.className = 'text-neutral-500 font-mono text-[11px] uppercase tracking-widest'
+  title.className = 'text-neutral-500 font-mono text-[11px]'
   title.textContent = 'Prefix Sum Array'
   wrap.append(title)
 
@@ -79,7 +79,7 @@ export function renderPrefixSum(state: PrefixSumState): HTMLElement {
   const arraySection = document.createElement('div')
   arraySection.className = 'flex flex-col items-center gap-1'
   const arrayLabel = document.createElement('div')
-  arrayLabel.className = 'text-[10px] font-mono uppercase tracking-[0.22em] text-neutral-500'
+  arrayLabel.className = 'text-[10px] font-mono tracking-[0.22em] text-neutral-500'
   arrayLabel.textContent = 'Original Array'
   arraySection.append(arrayLabel)
 
@@ -101,7 +101,7 @@ export function renderPrefixSum(state: PrefixSumState): HTMLElement {
   const prefixSection = document.createElement('div')
   prefixSection.className = 'flex flex-col items-center gap-1'
   const prefixLabel = document.createElement('div')
-  prefixLabel.className = 'text-[10px] font-mono uppercase tracking-[0.22em] text-neutral-500'
+  prefixLabel.className = 'text-[10px] font-mono tracking-[0.22em] text-neutral-500'
   prefixLabel.textContent = 'Prefix Array'
   prefixSection.append(prefixLabel)
 
@@ -126,7 +126,7 @@ export function renderPrefixSum(state: PrefixSumState): HTMLElement {
   ) {
     const formula = document.createElement('div')
     formula.className = 'font-mono text-xs text-neutral-400 text-center'
-    formula.innerHTML = `prefix[${currentIndex}] = prefix[${currentIndex - 1}] + arr[${currentIndex}] = <span class="text-amber-300">${prefix[currentIndex - 1]}</span> + <span class="text-blue-300">${array[currentIndex]}</span> = <span class="text-orange-300 font-bold">${prefix[currentIndex]}</span>`
+    formula.innerHTML = `prefix[${currentIndex}] = prefix[${currentIndex - 1}] + arr[${currentIndex}] = <span class="text-amber-300">${prefix[currentIndex - 1]}</span> + <span class="text-blue-300">${array[currentIndex]}</span> = <span class="text-orange-300 font-semibold">${prefix[currentIndex]}</span>`
     wrap.append(formula)
   }
 
@@ -134,11 +134,11 @@ export function renderPrefixSum(state: PrefixSumState): HTMLElement {
     const line = document.createElement('div')
     line.className = 'font-mono text-xs md:text-sm text-neutral-300 text-center'
     if (query.usesBaseCase) {
-      line.innerHTML = `sum(${query.left}, ${query.right}) = prefix[${query.right}] = <span class="text-orange-300 font-bold">${query.sum}</span>`
+      line.innerHTML = `sum(${query.left}, ${query.right}) = prefix[${query.right}] = <span class="text-orange-300 font-semibold">${query.sum}</span>`
     } else {
       const leftPrefix = prefix[query.left - 1]
       const rightPrefix = prefix[query.right]
-      line.innerHTML = `sum(${query.left}, ${query.right}) = prefix[${query.right}] - prefix[${query.left - 1}] = <span class="text-orange-300">${rightPrefix}</span> - <span class="text-amber-300">${leftPrefix}</span> = <span class="text-green-300 font-bold">${query.sum}</span>`
+      line.innerHTML = `sum(${query.left}, ${query.right}) = prefix[${query.right}] - prefix[${query.left - 1}] = <span class="text-orange-300">${rightPrefix}</span> - <span class="text-amber-300">${leftPrefix}</span> = <span class="text-green-300 font-semibold">${query.sum}</span>`
     }
     wrap.append(line)
   }

@@ -50,31 +50,31 @@ const bootstrapJson = JSON.stringify({ locale, algorithm, steps }).replace(/</g,
       <h1 class="sr-only" data-algo-sr-title>{pageTitle ?? algorithm.name}</h1>
 
       <section
-        class="shrink-0 flex flex-col h-[52%] min-h-[260px] max-h-[520px] overflow-hidden"
+        class="shrink-0 flex flex-col h-[52%] min-h-[260px] max-h-[520px] overflow-hidden bg-[var(--surface)]"
         aria-label={t.visualizationLabel}
         data-algorithm-demo
       >
-        <div class="flex-1 flex flex-col px-3 pt-2 pb-3 md:px-5 md:pt-3 md:pb-4 min-h-0 overflow-hidden">
+        <div class="flex-1 flex flex-col px-4 pt-4 pb-3 md:px-6 md:pt-4 md:pb-4 min-h-0 overflow-hidden">
           <div class="shrink-0 flex justify-end">
             <div
-              class="flex items-center rounded-md border border-white/8"
+              class="flex items-center rounded-lg border border-[var(--border)] bg-[var(--surface-card)]"
               role="group"
               aria-label={t.zoomControls}
               data-viz-zoom-controls
             >
               <button
                 type="button"
-                class="inline-flex items-center justify-center rounded-md text-neutral-500 hover:text-white hover:bg-white/6 transition-colors disabled:opacity-30 disabled:pointer-events-none size-6"
+                class="inline-flex items-center justify-center rounded-l-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--subtle-strong)] transition-colors duration-150 disabled:opacity-30 disabled:pointer-events-none size-7"
                 aria-label={t.zoomOut}
                 data-viz-zoom-out
               >
-                <svg class="size-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <svg class="size-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
                   <path stroke-linecap="round" d="M3.5 8h9"></path>
                 </svg>
               </button>
               <button
                 type="button"
-                class="inline-flex items-center justify-center rounded-md text-neutral-500 hover:text-white hover:bg-white/6 transition-colors disabled:opacity-30 disabled:pointer-events-none h-6 min-w-10 px-1 text-[10px] font-mono tabular-nums"
+                class="inline-flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--subtle-strong)] transition-colors duration-150 disabled:opacity-30 disabled:pointer-events-none h-7 min-w-12 px-2 text-xs font-mono tabular-nums"
                 aria-label={`100% (${t.resetZoom})`}
                 data-label={t.resetZoom}
                 data-viz-zoom-reset
@@ -83,11 +83,11 @@ const bootstrapJson = JSON.stringify({ locale, algorithm, steps }).replace(/</g,
               </button>
               <button
                 type="button"
-                class="inline-flex items-center justify-center rounded-md text-neutral-500 hover:text-white hover:bg-white/6 transition-colors disabled:opacity-30 disabled:pointer-events-none size-6"
+                class="inline-flex items-center justify-center rounded-r-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--subtle-strong)] transition-colors duration-150 disabled:opacity-30 disabled:pointer-events-none size-7"
                 aria-label={t.zoomIn}
                 data-viz-zoom-in
               >
-                <svg class="size-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <svg class="size-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
                   <path stroke-linecap="round" d="M8 3.5v9M3.5 8h9"></path>
                 </svg>
               </button>
@@ -104,7 +104,7 @@ const bootstrapJson = JSON.stringify({ locale, algorithm, steps }).replace(/</g,
         </div>
 
         <div
-          class="px-3 pb-3 md:px-5 md:pb-4 shrink-0"
+          class="px-4 pb-4 md:px-6 md:pb-4 shrink-0"
           aria-live="polite"
           aria-atomic="true"
           data-step-description-host
@@ -113,12 +113,12 @@ const bootstrapJson = JSON.stringify({ locale, algorithm, steps }).replace(/</g,
             first?.description ? (
               <div
                 data-step-description
-                class="text-xs md:text-sm text-neutral-300 bg-white/5 rounded-lg px-3 py-2 md:px-5 md:py-3 border border-white/12"
+                class="flex items-baseline gap-3 text-sm text-[var(--text-primary)] bg-[var(--surface-card)] rounded-lg px-4 py-3 border border-[var(--border)]"
               >
-                <span class="text-amber-300/90 font-medium mr-2" data-step-label>
+                <span class="text-[var(--warning)] font-mono text-xs font-medium shrink-0 tabular-nums" data-step-label>
                   {t.step.replace("{n}", "1")}
                 </span>
-                <span data-step-text>{first.description}</span>
+                <span class="text-[var(--text-secondary)]" data-step-text>{first.description}</span>
               </div>
             ) : null
           }
@@ -129,34 +129,34 @@ const bootstrapJson = JSON.stringify({ locale, algorithm, steps }).replace(/</g,
       {
         description ? (
           <section
-            class="flex-1 min-h-[160px] flex flex-col border-t border-white/8"
+            class="flex-1 min-h-[160px] flex flex-col border-t border-[var(--border)] bg-[var(--surface)]"
             aria-label={locale === "es" ? "Explicación" : "Explanation"}
             data-algorithm-explanation
           >
-            <header class="shrink-0 flex items-center gap-2.5 px-4 py-3 md:px-6 border-b border-white/8">
+            <header class="shrink-0 h-12 flex items-center gap-3 px-4 md:px-6 border-b border-[var(--border)]">
               <h2
-                class="min-w-0 truncate text-sm font-semibold text-white font-heading"
+                class="min-w-0 truncate text-sm font-normal text-[var(--text-primary)] font-heading"
                 data-algorithm-explanation-title
               >
                 {algorithm.name}
               </h2>
               <span
                 class:list={[
-                  "inline-flex shrink-0 items-center gap-1.5 px-2 py-0.5 text-[10px] font-semibold rounded-full border",
+                  "inline-flex shrink-0 items-center gap-2 px-2 h-6 text-xs font-medium rounded-md border",
                   difficulty.background,
                   difficulty.color,
                 ]}
                 data-algorithm-difficulty={algorithm.difficulty}
               >
                 <span
-                  class:list={["w-1.5 h-1.5 rounded-full", difficulty.dot]}
+                  class:list={["size-1.5 rounded-full", difficulty.dot]}
                   data-algorithm-difficulty-dot
                 />
                 <span data-algorithm-difficulty-label>{difficulty.label[locale]}</span>
               </span>
               <button
                 type="button"
-                class="ml-auto shrink-0 inline-flex size-7 items-center justify-center rounded-md text-neutral-500 hover:text-white hover:bg-white/6 transition-colors"
+                class="ml-auto shrink-0 inline-flex size-8 items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--subtle-strong)] transition-colors duration-150"
                 aria-expanded="true"
                 aria-controls="algorithm-explanation-body"
                 aria-label={locale === "es" ? "Minimizar explicación" : "Minimize explanation"}
@@ -165,7 +165,7 @@ const bootstrapJson = JSON.stringify({ locale, algorithm, steps }).replace(/</g,
                 data-algorithm-explanation-toggle
               >
                 <svg
-                  class="size-3.5"
+                  class="size-4"
                   viewBox="0 0 16 16"
                   fill="none"
                   stroke="currentColor"
@@ -189,7 +189,7 @@ const bootstrapJson = JSON.stringify({ locale, algorithm, steps }).replace(/</g,
               data-algorithm-explanation-scroll
             >
               <div
-                class="max-w-3xl px-4 py-5 md:px-6 md:py-6"
+                class="max-w-3xl px-4 py-6 md:px-6 md:py-6"
                 data-algorithm-explanation-content
               >
                 <AlgorithmDescription
@@ -211,20 +211,20 @@ const bootstrapJson = JSON.stringify({ locale, algorithm, steps }).replace(/</g,
   <!-- Reserve mobile controls before the playback script runs. -->
   <div
     data-mobile-transport
-    class="shrink-0 items-center justify-between px-3 py-2 border-t border-white/8 bg-black z-10 gap-2 flex md:hidden"
+    class="shrink-0 items-center justify-between px-4 py-2 border-t border-[var(--border)] bg-[var(--bg-deepest)] z-10 gap-2 flex md:hidden"
   >
     <button
       type="button"
       data-mobile-sidebar-open
-      class="w-8 h-8 flex items-center justify-center rounded-md hover:bg-white/6 text-neutral-400 hover:text-white transition-colors shrink-0"
+      class="size-8 flex items-center justify-center rounded-lg hover:bg-[var(--subtle-strong)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors duration-150 shrink-0"
       aria-label={t.openMenu}
     >
       <svg
-        class="w-4 h-4"
+        class="size-4"
         fill="none"
         viewBox="0 0 24 24"
         stroke="currentColor"
-        stroke-width="2"
+        stroke-width="1.5"
         aria-hidden="true"
       >
         <path
@@ -239,10 +239,10 @@ const bootstrapJson = JSON.stringify({ locale, algorithm, steps }).replace(/</g,
           type="button"
           data-mobile-step-back
           disabled
-          class="p-1.5 rounded-md hover:bg-white/8 disabled:opacity-20 text-neutral-500 hover:text-white transition-all active:scale-95"
+          class="size-8 flex items-center justify-center rounded-lg hover:bg-[var(--subtle-strong)] disabled:opacity-30 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-[color,background-color,transform] duration-150 active:scale-[0.97]"
           aria-label={t.stepBackward}
         >
-          <svg class="w-4 h-4" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <svg class="size-4" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
             <path
               fill-rule="evenodd"
               clip-rule="evenodd"
@@ -253,12 +253,12 @@ const bootstrapJson = JSON.stringify({ locale, algorithm, steps }).replace(/</g,
         <button
           type="button"
           data-mobile-play
-          class="w-8 h-8 rounded-full bg-white hover:bg-neutral-200 flex items-center justify-center transition-all active:scale-95"
+          class="size-8 rounded-full bg-[var(--controls-play-bg)] hover:bg-[var(--controls-play-hover)] text-[var(--controls-play-fg)] flex items-center justify-center transition-[background-color,transform] duration-150 active:scale-[0.97]"
           aria-label={t.playPause}
         >
           <svg
             data-mobile-icon-pause
-            class="w-3.5 h-3.5 text-black"
+            class="size-3.5"
             viewBox="0 0 24 24"
             fill="currentColor"
             aria-hidden="true"
@@ -269,7 +269,7 @@ const bootstrapJson = JSON.stringify({ locale, algorithm, steps }).replace(/</g,
           </svg>
           <svg
             data-mobile-icon-play
-            class="w-3 h-3 text-black"
+            class="size-3"
             viewBox="0 0 16 16"
             fill="currentColor"
             aria-hidden="true"
@@ -284,10 +284,10 @@ const bootstrapJson = JSON.stringify({ locale, algorithm, steps }).replace(/</g,
         <button
           type="button"
           data-mobile-step-forward
-          class="p-1.5 rounded-md hover:bg-white/8 disabled:opacity-20 text-neutral-500 hover:text-white transition-all active:scale-95"
+          class="size-8 flex items-center justify-center rounded-lg hover:bg-[var(--subtle-strong)] disabled:opacity-30 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-[color,background-color,transform] duration-150 active:scale-[0.97]"
           aria-label={t.stepForward}
         >
-          <svg class="w-4 h-4" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <svg class="size-4" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
             <path
               fill-rule="evenodd"
               clip-rule="evenodd"
@@ -296,22 +296,22 @@ const bootstrapJson = JSON.stringify({ locale, algorithm, steps }).replace(/</g,
           </svg>
         </button>
       </div>
-      <span class="text-[11px] text-neutral-600 font-mono tabular-nums ml-2" data-mobile-step-label
+      <span class="text-xs text-[var(--text-muted)] font-mono tabular-nums ml-2" data-mobile-step-label
         >1/{steps.length || "—"}</span
       >
     </div>
     <button
       type="button"
       data-mobile-code-open
-      class="w-8 h-8 flex items-center justify-center rounded-md hover:bg-white/6 text-neutral-400 hover:text-white transition-colors shrink-0"
+      class="size-8 flex items-center justify-center rounded-lg hover:bg-[var(--subtle-strong)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors duration-150 shrink-0"
       aria-label={t.viewCode}
     >
       <svg
-        class="w-4 h-4"
+        class="size-4"
         fill="none"
         viewBox="0 0 24 24"
         stroke="currentColor"
-        stroke-width="2"
+        stroke-width="1.5"
         aria-hidden="true"
       >
         <path

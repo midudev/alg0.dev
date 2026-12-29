@@ -44,7 +44,7 @@ export function renderBinaryTree(state: BinaryTreeState): HTMLElement {
   wrap.className = 'flex-1 flex flex-col items-center justify-center gap-3 w-full'
 
   const title = document.createElement('div')
-  title.className = 'text-neutral-500 font-mono text-[11px] uppercase tracking-widest'
+  title.className = 'text-neutral-500 font-mono text-[11px]'
   title.textContent = label
   wrap.append(title)
 
@@ -84,7 +84,7 @@ export function renderBinaryTree(state: BinaryTreeState): HTMLElement {
           stroke: 'var(--edge-3d)',
           strokeWidth: '2',
         })
-        line.classList.add('transition-all', 'duration-300')
+        line.classList.add('transition-opacity', 'duration-300')
         svg.append(line)
       }
     })
@@ -105,7 +105,7 @@ export function renderBinaryTree(state: BinaryTreeState): HTMLElement {
     arrayView.className = 'flex flex-col items-center gap-1 mt-1'
 
     const arrayLabel = document.createElement('div')
-    arrayLabel.className = 'text-[10px] font-mono text-neutral-500 uppercase tracking-wider'
+    arrayLabel.className = 'text-[10px] font-mono text-neutral-500'
     arrayLabel.textContent = 'array view'
     arrayView.append(arrayLabel)
 
@@ -120,7 +120,7 @@ export function renderBinaryTree(state: BinaryTreeState): HTMLElement {
 
       const box = document.createElement('div')
       box.className =
-        'w-9 h-9 rounded border flex items-center justify-center font-mono text-xs font-bold transition-all duration-300'
+        'w-9 h-9 rounded border flex items-center justify-center font-mono text-xs font-semibold transition-[color,background-color,border-color,opacity,transform] duration-300'
       applyStyles(box, {
         backgroundColor: colors.fill,
         borderColor: colors.stroke,

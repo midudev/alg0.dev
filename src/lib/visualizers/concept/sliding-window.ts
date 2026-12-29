@@ -21,7 +21,7 @@ export function renderSlidingWindow(state: SlidingWindowState): HTMLElement {
   wrap.className = 'flex-1 flex flex-col items-center justify-center gap-4 w-full'
 
   const title = document.createElement('div')
-  title.className = 'text-neutral-500 font-mono text-[11px] uppercase tracking-widest'
+  title.className = 'text-neutral-500 font-mono text-[11px]'
   title.textContent = 'Sliding Window'
   wrap.append(title)
 
@@ -44,7 +44,7 @@ export function renderSlidingWindow(state: SlidingWindowState): HTMLElement {
     const isWindowEdge = i === windowStart || i === windowEnd
     const cell = document.createElement('div')
     cell.className =
-      'w-10 h-12 rounded-md border flex items-center justify-center font-mono text-lg font-bold transition-all duration-300'
+      'w-10 h-12 rounded-md border flex items-center justify-center font-mono text-lg font-semibold transition-[color,background-color,border-color,opacity,transform] duration-300'
     applyStyles(cell, {
       backgroundColor: colors.bg,
       borderColor: colors.border,
@@ -76,7 +76,7 @@ export function renderSlidingWindow(state: SlidingWindowState): HTMLElement {
     range.textContent = `window [${windowStart}..${windowEnd}]`
 
     const str = document.createElement('span')
-    str.className = 'font-mono text-sm text-blue-300 font-bold'
+    str.className = 'font-mono text-sm text-blue-300 font-semibold'
     str.textContent = `"${windowStr}"`
 
     const len = document.createElement('span')
@@ -94,7 +94,7 @@ export function renderSlidingWindow(state: SlidingWindowState): HTMLElement {
     bestLine.className = 'font-mono text-xs text-neutral-400'
     bestLine.append(document.createTextNode('best = "'))
     const bestSpan = document.createElement('span')
-    bestSpan.className = 'text-amber-300 font-bold'
+    bestSpan.className = 'text-amber-300 font-semibold'
     bestSpan.textContent = bestStr
     bestLine.append(bestSpan)
     bestLine.append(document.createTextNode(`" (length ${bestStr.length})`))

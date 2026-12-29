@@ -176,20 +176,6 @@ export function renderBigO(state: BigOState): HTMLElement {
     const d = buildPath(fn)
     const g = svgEl('g')
 
-    if (curve.highlighted) {
-      const glow = svgEl('path', {
-        d,
-        fill: 'none',
-        stroke: curve.color,
-        strokeWidth: '6',
-        strokeLinecap: 'round',
-        strokeLinejoin: 'round',
-        opacity: '0.2',
-      })
-      glow.classList.add('transition-all', 'duration-500')
-      g.append(glow)
-    }
-
     const path = svgEl('path', {
       d,
       fill: 'none',
@@ -199,7 +185,7 @@ export function renderBigO(state: BigOState): HTMLElement {
       strokeLinejoin: 'round',
       opacity: curve.highlighted ? '1' : '0.5',
     })
-    path.classList.add('transition-all', 'duration-500')
+    path.classList.add('transition-opacity', 'duration-300')
     g.append(path)
 
     const dot = svgEl('circle', {
@@ -209,7 +195,7 @@ export function renderBigO(state: BigOState): HTMLElement {
       fill: curve.color,
       opacity: curve.highlighted ? '1' : '0.6',
     })
-    dot.classList.add('transition-all', 'duration-500')
+    dot.classList.add('transition-opacity', 'duration-300')
     g.append(dot)
 
     svg.append(g)
@@ -220,7 +206,7 @@ export function renderBigO(state: BigOState): HTMLElement {
 
   for (const curve of curves) {
     const item = document.createElement('div')
-    item.className = 'flex items-center gap-2 text-xs font-mono transition-all duration-300'
+    item.className = 'flex items-center gap-2 text-xs font-mono transition-[color,background-color,border-color,opacity,transform] duration-300'
     applyStyles(item, {
       opacity: curve.visible ? (curve.highlighted ? 1 : 0.5) : 0.2,
       transform: curve.highlighted ? 'scale(1.1)' : 'scale(1)',

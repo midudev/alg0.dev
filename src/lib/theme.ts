@@ -8,14 +8,18 @@ export function getTheme(): Theme {
 
 export function setTheme(theme: Theme): void {
   const root = document.documentElement
+  root.setAttribute('data-theme-switching', '')
   root.dataset.theme = theme
   root.style.colorScheme = theme
   document.cookie = `theme=${theme}; Path=/; Max-Age=31536000; SameSite=Lax`
   $<HTMLMetaElement>('meta[name="theme-color"]')?.setAttribute(
     'content',
-    theme === 'light' ? '#ffffff' : '#000000',
+    theme === 'light' ? '#fafafa' : '#141415',
   )
   window.dispatchEvent(new CustomEvent('themechange', { detail: theme }))
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => root.removeAttribute('data-theme-switching'))
+  })
 }
 
 export function toggleTheme(): Theme {

@@ -20,7 +20,7 @@ const {
   initialStep,
 } = Astro.props
 const t = translations[locale]
-const panelWidth = "420px"
+const panelWidth = "492px"
 ---
 
 <!-- Mobile backdrop -->
@@ -45,36 +45,36 @@ const panelWidth = "420px"
     tabindex="0"
   >
     <div
-      class="absolute inset-y-0 -right-0.5 w-[5px] z-20 hover:bg-white/10 transition-colors"
+      class="absolute inset-y-0 -right-1 w-2 z-20 hover:bg-[var(--subtle-strong)] transition-colors"
       data-code-panel-resize-hit
     >
     </div>
-    <div class="h-full bg-white/8"></div>
+    <div class="h-full bg-[var(--border)]"></div>
   </div>
 
   <aside
     data-code-panel-panel
-    class="site-code-panel-panel bg-black overflow-hidden flex flex-col min-h-0 h-full"
+    class="site-code-panel-panel overflow-hidden flex flex-col min-h-0 h-full"
     style={`width: ${panelWidth}`}
     aria-label={t.codePanelAriaLabel}
   >
     <!-- Mobile drawer chrome -->
     <div
-      class="flex md:hidden items-center justify-between px-4 py-3 border-b border-white/8 shrink-0"
+      class="flex md:hidden items-center justify-between px-4 h-14 border-b border-[var(--border)] shrink-0"
     >
-      <span class="text-sm font-semibold text-white font-heading">{t.tabCode}</span>
+      <span class="text-sm font-normal text-[var(--text-primary)] font-heading">{t.tabCode}</span>
       <button
         type="button"
         data-code-panel-close
-        class="w-7 h-7 flex items-center justify-center rounded-md hover:bg-white/6 text-neutral-400 hover:text-white transition-colors"
+        class="size-8 flex items-center justify-center rounded-lg hover:bg-[var(--subtle-strong)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
         aria-label={t.closePanel}
       >
         <svg
-          class="w-4 h-4"
+          class="size-4"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
-          stroke-width="2"
+          stroke-width="1.5"
           aria-hidden="true"
         >
           <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>

@@ -30,7 +30,7 @@ export function renderLzw(state: LzwState): HTMLElement {
   wrap.className = 'flex-1 flex flex-col items-center justify-center gap-4 w-full'
 
   wrap.append(
-    textEl('div', 'text-neutral-500 font-mono text-[11px] uppercase tracking-widest', 'LZW'),
+    textEl('div', 'text-neutral-500 font-mono text-[11px]', 'LZW'),
   )
 
   if (operation) {
@@ -53,7 +53,7 @@ export function renderLzw(state: LzwState): HTMLElement {
     const colors = CHAR_COLORS[st]
     const cell = document.createElement('div')
     cell.className =
-      'w-8 h-10 rounded-md border flex items-center justify-center font-mono text-sm font-bold transition-all duration-300'
+      'w-8 h-10 rounded-md border flex items-center justify-center font-mono text-sm font-semibold transition-[color,background-color,border-color,opacity,transform] duration-300'
     applyStyles(cell, {
       backgroundColor: colors.bg,
       borderColor: colors.border,
@@ -85,8 +85,8 @@ export function renderLzw(state: LzwState): HTMLElement {
   const wBox = document.createElement('div')
   wBox.className = 'flex items-center gap-2'
   wBox.append(
-    textEl('span', 'text-neutral-500 uppercase tracking-wider text-[10px]', 'w'),
-    textEl('span', 'text-blue-300 font-bold text-sm', current ? `"${current}"` : '∅'),
+    textEl('span', 'text-neutral-500 text-[10px]', 'w'),
+    textEl('span', 'text-blue-300 font-semibold text-sm', current ? `"${current}"` : '∅'),
   )
   phraseRow.append(wBox)
 
@@ -95,8 +95,8 @@ export function renderLzw(state: LzwState): HTMLElement {
     const cBox = document.createElement('div')
     cBox.className = 'flex items-center gap-2'
     cBox.append(
-      textEl('span', 'text-neutral-500 uppercase tracking-wider text-[10px]', 'w+c'),
-      textEl('span', 'text-amber-300 font-bold text-sm', `"${candidate}"`),
+      textEl('span', 'text-neutral-500 text-[10px]', 'w+c'),
+      textEl('span', 'text-amber-300 font-semibold text-sm', `"${candidate}"`),
     )
     phraseRow.append(cBox)
   }
@@ -114,7 +114,7 @@ export function renderLzw(state: LzwState): HTMLElement {
   dictPanel.append(
     textEl(
       'div',
-      'text-[10px] font-mono text-neutral-500 uppercase tracking-wider text-center',
+      'text-[10px] font-mono text-neutral-500 text-center',
       `Dictionary · ${dictionary.length}`,
     ),
   )
@@ -127,7 +127,7 @@ export function renderLzw(state: LzwState): HTMLElement {
   for (const row of dictionary) {
     const item = document.createElement('div')
     item.className =
-      'flex items-center justify-between gap-2 px-2 py-0.5 rounded font-mono text-[11px] transition-all duration-300'
+      'flex items-center justify-between gap-2 px-2 py-0.5 rounded font-mono text-[11px] transition-[color,background-color,border-color,opacity,transform] duration-300'
     applyStyles(item, {
       backgroundColor: row.isNew
         ? 'rgba(74,222,128,0.12)'
@@ -139,7 +139,7 @@ export function renderLzw(state: LzwState): HTMLElement {
     })
     item.append(
       textEl('span', 'tabular-nums text-neutral-500', String(row.code)),
-      textEl('span', 'font-bold truncate', row.entry),
+      textEl('span', 'font-semibold truncate', row.entry),
     )
     dictList.append(item)
   }
@@ -152,7 +152,7 @@ export function renderLzw(state: LzwState): HTMLElement {
   outPanel.append(
     textEl(
       'div',
-      'text-[10px] font-mono text-neutral-500 uppercase tracking-wider text-center',
+      'text-[10px] font-mono text-neutral-500 text-center',
       `Output · ${output.length}`,
     ),
   )
@@ -168,7 +168,7 @@ export function renderLzw(state: LzwState): HTMLElement {
   for (const item of output) {
     const chip = document.createElement('div')
     chip.className =
-      'font-mono text-[11px] px-1.5 py-0.5 rounded border tabular-nums transition-all duration-300'
+      'font-mono text-[11px] px-1.5 py-0.5 rounded border tabular-nums transition-[color,background-color,border-color,opacity,transform] duration-300'
     applyStyles(chip, {
       backgroundColor: item.active ? 'rgba(167,139,250,0.15)' : 'rgba(255,255,255,0.03)',
       borderColor: item.active ? 'rgba(167,139,250,0.4)' : 'rgba(255,255,255,0.08)',
@@ -191,7 +191,7 @@ export function renderLzw(state: LzwState): HTMLElement {
     summaryBox.append(
       textEl('span', 'text-neutral-500', `${summary.originalLen} chars`),
       textEl('span', 'text-neutral-600', '→'),
-      textEl('span', 'text-violet-400 font-bold', `${summary.codeCount} codes`),
+      textEl('span', 'text-violet-400 font-semibold', `${summary.codeCount} codes`),
       textEl('span', 'text-green-400', `dict ${summary.dictSize}`),
     )
     wrap.append(summaryBox)

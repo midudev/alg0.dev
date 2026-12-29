@@ -58,8 +58,8 @@ function codeViewerTransformer(
         'overflow-auto',
         'min-h-0',
         'font-mono',
-        'text-[13px]',
-        'leading-7',
+        'text-xs',
+        'leading-6',
       ])
       node.properties['data-code-viewer'] = ''
       node.properties['data-code-language-block'] = source.language

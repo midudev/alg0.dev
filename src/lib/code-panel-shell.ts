@@ -12,7 +12,7 @@ import {
 } from '@lib/side-panels'
 import type { CodeLanguage } from '@lib/types'
 
-const CODE_PANEL_DEFAULT_WIDTH = 420
+const CODE_PANEL_DEFAULT_WIDTH = 492
 const CODE_PANEL_MAX_WIDTH = 760
 const COLLAPSE_THRESHOLD = 100
 const COLLAPSE_FADE_START = 240
@@ -56,10 +56,10 @@ function setLoading(loading: boolean): void {
 }
 
 function variableColor(value: unknown): string {
-  if (typeof value === 'number') return 'text-amber-300/90'
-  if (typeof value === 'boolean') return value ? 'text-emerald-400/90' : 'text-red-400/90'
-  if (value === null) return 'text-neutral-600'
-  return 'text-sky-300/90'
+  if (typeof value === 'number') return 'text-[var(--warning)]'
+  if (typeof value === 'boolean') return value ? 'text-[var(--positive)]' : 'text-[var(--negative)]'
+  if (value === null) return 'text-[var(--text-muted)]'
+  return 'text-[var(--accent)]'
 }
 
 function renderVariables(variables: CodePanelState['variables']): void {
@@ -73,19 +73,19 @@ function renderVariables(variables: CodePanelState['variables']): void {
 
   for (const [name, value] of entries) {
     const item = document.createElement('div')
-    item.className = 'inline-flex items-center gap-1.5 text-[12px] font-mono'
+    item.className = 'inline-flex items-center gap-1 text-xs font-mono'
 
     const key = document.createElement('span')
-    key.className = 'text-neutral-300'
+    key.className = 'text-[var(--text-secondary)]'
     key.textContent = name
 
     const equals = document.createElement('span')
-    equals.className = 'text-neutral-600'
+    equals.className = 'text-[var(--text-muted)]'
     equals.textContent = '='
     equals.setAttribute('aria-hidden', 'true')
 
     const valueEl = document.createElement('span')
-    valueEl.className = `font-medium ${variableColor(value)}`
+    valueEl.className = `font-medium tabular-nums ${variableColor(value)}`
     valueEl.textContent = String(value)
 
     item.append(key, equals, valueEl)
@@ -104,17 +104,17 @@ function renderConsole(output: string[] | undefined): void {
   const values = output ?? []
   region.classList.toggle('hidden', values.length === 0)
   region.classList.toggle('flex', values.length > 0)
-  count.textContent = `(${values.length})`
+  count.textContent = String(values.length)
 
   const fragment = document.createDocumentFragment()
   values.forEach((value, index) => {
     const row = document.createElement('div')
-    row.className = `flex gap-2 text-[11px] font-mono leading-[18px] ${
-      index === values.length - 1 ? 'text-emerald-300/90' : 'text-neutral-500'
+    row.className = `flex gap-2 text-xs font-mono leading-5 ${
+      index === values.length - 1 ? 'text-[var(--positive)]' : 'text-[var(--text-secondary)]'
     }`
 
     const prompt = document.createElement('span')
-    prompt.className = 'text-neutral-600 select-none shrink-0'
+    prompt.className = 'text-[var(--text-muted)] select-none shrink-0'
     prompt.setAttribute('aria-hidden', 'true')
     prompt.textContent = '›'
 

@@ -31,7 +31,7 @@ export function renderRle(state: RleState): HTMLElement {
   wrap.append(
     textEl(
       'div',
-      'text-neutral-500 font-mono text-[11px] uppercase tracking-widest',
+      'text-neutral-500 font-mono text-[11px]',
       'Run-Length Encoding',
     ),
   )
@@ -58,7 +58,7 @@ export function renderRle(state: RleState): HTMLElement {
       runStart != null && runEnd != null && i >= runStart && i <= runEnd && st !== 'emitted'
     const cell = document.createElement('div')
     cell.className =
-      'w-8 h-10 rounded-md border flex items-center justify-center font-mono text-sm font-bold transition-all duration-300'
+      'w-8 h-10 rounded-md border flex items-center justify-center font-mono text-sm font-semibold transition-[color,background-color,border-color,opacity,transform] duration-300'
     applyStyles(cell, {
       backgroundColor: colors.bg,
       borderColor: colors.border,
@@ -98,7 +98,7 @@ export function renderRle(state: RleState): HTMLElement {
     tokenSection.append(
       textEl(
         'div',
-        'text-[10px] font-mono text-neutral-500 uppercase tracking-wider',
+        'text-[10px] font-mono text-neutral-500',
         'Tokens · (char, count)',
       ),
     )
@@ -109,7 +109,7 @@ export function renderRle(state: RleState): HTMLElement {
     for (const token of tokens) {
       const chip = document.createElement('div')
       chip.className =
-        'font-mono text-xs px-2.5 py-1.5 rounded-lg border flex items-center gap-1.5 transition-all duration-300'
+        'font-mono text-xs px-2.5 py-1.5 rounded-lg border flex items-center gap-1.5 transition-[color,background-color,border-color,opacity,transform] duration-300'
       applyStyles(chip, {
         backgroundColor: token.active ? 'rgba(163,230,53,0.12)' : 'rgba(255,255,255,0.03)',
         borderColor: token.active ? 'rgba(163,230,53,0.4)' : 'rgba(255,255,255,0.08)',
@@ -117,9 +117,9 @@ export function renderRle(state: RleState): HTMLElement {
         boxShadow: token.active ? '0 0 12px rgba(163,230,53,0.2)' : 'none',
       })
       chip.append(
-        textEl('span', 'font-bold text-neutral-200', `'${token.char}'`),
+        textEl('span', 'font-semibold text-neutral-200', `'${token.char}'`),
         textEl('span', 'text-neutral-600', '×'),
-        textEl('span', 'tabular-nums font-bold', String(token.count)),
+        textEl('span', 'tabular-nums font-semibold', String(token.count)),
       )
       row.append(chip)
     }
@@ -139,10 +139,10 @@ export function renderRle(state: RleState): HTMLElement {
     summaryBox.append(
       textEl('span', 'text-neutral-500', `${summary.originalLen} chars`),
       textEl('span', 'text-neutral-600', '→'),
-      textEl('span', 'text-lime-400 font-bold', `${summary.tokenCount} tokens`),
+      textEl('span', 'text-lime-400 font-semibold', `${summary.tokenCount} tokens`),
       textEl(
         'span',
-        'text-green-400 font-bold',
+        'text-green-400 font-semibold',
         summary.savingPct >= 0 ? `${summary.savingPct}% smaller` : 'expanded',
       ),
     )

@@ -28,21 +28,21 @@ function renderStack(
   wrap.className = 'flex-1 flex flex-col items-center justify-center gap-3 w-full'
 
   const title = document.createElement('div')
-  title.className = 'text-neutral-500 font-mono text-[11px] uppercase tracking-widest'
+  title.className = 'text-neutral-500 font-mono text-[11px]'
   title.textContent = 'Stack · LIFO'
   wrap.append(title)
 
   if (operation) {
     const badge = document.createElement('div')
     badge.className =
-      'font-mono text-xs px-3 py-1 rounded-full bg-white/5 border border-white/10 text-neutral-300 transition-all duration-300'
+      'font-mono text-xs px-3 py-1 rounded-full bg-white/5 border border-white/10 text-neutral-300 transition-[color,background-color,border-color,opacity,transform] duration-300'
     badge.textContent = operation
     wrap.append(badge)
   }
 
   if (removedValue != null) {
     const removed = document.createElement('div')
-    removed.className = 'font-mono text-sm text-red-400/70 animate-pulse'
+    removed.className = 'font-mono text-sm text-red-400/70'
     removed.textContent = `↑ ${removedValue} removed`
     wrap.append(removed)
   }
@@ -53,7 +53,7 @@ function renderStack(
   if (items.length > 0) {
     const topInd = document.createElement('div')
     topInd.className =
-      'absolute -left-12 md:-left-14 top-0 flex items-center h-9 text-[10px] font-mono text-neutral-400 uppercase tracking-wider'
+      'absolute -left-12 md:-left-14 top-0 flex items-center h-9 text-[10px] font-mono text-neutral-400'
     topInd.textContent = 'top →'
     topInd.style.top = `calc(100% * ${(MAX_SLOTS - items.length) / MAX_SLOTS})`
     container.append(topInd)
@@ -77,7 +77,7 @@ function renderStack(
     const colors = ITEM_COLORS[item.state] ?? ITEM_COLORS.normal
     const cell = document.createElement('div')
     cell.className =
-      'h-9 rounded-lg border flex items-center justify-center font-mono text-base md:text-lg font-semibold transition-all duration-400 ease-in-out relative'
+      'h-9 rounded-lg border flex items-center justify-center font-mono text-base md:text-lg font-semibold transition-[color,background-color,border-color,opacity,transform] duration-400 relative'
     applyStyles(cell, {
       backgroundColor: colors.bg,
       borderColor: colors.border,
@@ -106,21 +106,21 @@ function renderQueue(
   wrap.className = 'flex-1 flex flex-col items-center justify-center gap-3 w-full'
 
   const title = document.createElement('div')
-  title.className = 'text-neutral-500 font-mono text-[11px] uppercase tracking-widest'
+  title.className = 'text-neutral-500 font-mono text-[11px]'
   title.textContent = 'Queue · FIFO'
   wrap.append(title)
 
   if (operation) {
     const badge = document.createElement('div')
     badge.className =
-      'font-mono text-xs px-3 py-1 rounded-full bg-white/5 border border-white/10 text-neutral-300 transition-all duration-300'
+      'font-mono text-xs px-3 py-1 rounded-full bg-white/5 border border-white/10 text-neutral-300 transition-[color,background-color,border-color,opacity,transform] duration-300'
     badge.textContent = operation
     wrap.append(badge)
   }
 
   if (removedValue != null) {
     const removed = document.createElement('div')
-    removed.className = 'font-mono text-sm text-red-400/70 animate-pulse'
+    removed.className = 'font-mono text-sm text-red-400/70'
     removed.textContent = `← ${removedValue} removed`
     wrap.append(removed)
   }
@@ -132,10 +132,10 @@ function renderQueue(
   labels.className = 'flex justify-between mb-1 px-1'
   if (items.length > 0) {
     const front = document.createElement('span')
-    front.className = 'text-[10px] font-mono text-neutral-400 uppercase tracking-wider'
+    front.className = 'text-[10px] font-mono text-neutral-400'
     front.textContent = 'front'
     const back = document.createElement('span')
-    back.className = 'text-[10px] font-mono text-neutral-400 uppercase tracking-wider'
+    back.className = 'text-[10px] font-mono text-neutral-400'
     back.textContent = 'back'
     labels.append(front, back)
   }
@@ -150,7 +150,7 @@ function renderQueue(
     if (!item) {
       const empty = document.createElement('div')
       empty.className =
-        'w-16 h-16 md:w-20 md:h-20 rounded-lg border border-dashed border-white/5 bg-white/1 transition-all duration-300'
+        'w-16 h-16 md:w-20 md:h-20 rounded-lg border border-dashed border-white/5 bg-white/1 transition-[color,background-color,border-color,opacity,transform] duration-300'
       slots.append(empty)
       continue
     }
@@ -158,7 +158,7 @@ function renderQueue(
     const colors = ITEM_COLORS[item.state] ?? ITEM_COLORS.normal
     const cell = document.createElement('div')
     cell.className =
-      'w-16 h-16 md:w-20 md:h-20 rounded-lg border flex items-center justify-center font-mono text-lg md:text-xl font-semibold transition-all duration-400 ease-in-out relative'
+      'w-16 h-16 md:w-20 md:h-20 rounded-lg border flex items-center justify-center font-mono text-lg md:text-xl font-semibold transition-[color,background-color,border-color,opacity,transform] duration-400 relative'
     applyStyles(cell, {
       backgroundColor: colors.bg,
       borderColor: colors.border,

@@ -31,7 +31,7 @@ function makeCell(value: string, colors: { bg: string; border: string; text: str
   const cell = document.createElement('div')
   // The whole table, 12 cells, has to fit the width of the scene.
   cell.className =
-    'w-10 h-10 rounded-lg border flex items-center justify-center font-mono text-sm font-bold transition-all duration-300'
+    'w-10 h-10 rounded-lg border flex items-center justify-center font-mono text-sm font-semibold transition-[color,background-color,border-color,opacity,transform] duration-300'
   applyStyles(cell, {
     backgroundColor: colors.bg,
     borderColor: colors.border,
@@ -57,7 +57,7 @@ function makeIndexRow(length: number) {
 function makeCoin(value: number, colors: { bg: string; border: string; text: string }) {
   const coin = document.createElement('div')
   coin.className =
-    'w-10 h-10 rounded-full border flex items-center justify-center font-mono text-sm font-bold transition-all duration-300'
+    'w-10 h-10 rounded-full border flex items-center justify-center font-mono text-sm font-semibold transition-[color,background-color,border-color,opacity,transform] duration-300'
   applyStyles(coin, {
     backgroundColor: colors.bg,
     borderColor: colors.border,
@@ -91,7 +91,7 @@ export function renderCoinChangeDp(state: CoinChangeDpState): HTMLElement {
   wrap.className = 'flex-1 flex flex-col items-center justify-center gap-4 w-full'
 
   const title = document.createElement('div')
-  title.className = 'text-neutral-500 font-mono text-[11px] uppercase tracking-widest'
+  title.className = 'text-neutral-500 font-mono text-[11px]'
   title.textContent = 'Coin Change · Min Coins'
   wrap.append(title)
 
@@ -99,7 +99,7 @@ export function renderCoinChangeDp(state: CoinChangeDpState): HTMLElement {
   goal.className = 'font-mono text-sm text-neutral-400'
   goal.append(document.createTextNode('target = '))
   const goalVal = document.createElement('span')
-  goalVal.className = 'text-white font-bold text-lg'
+  goalVal.className = 'text-white font-semibold text-lg'
   goalVal.textContent = String(target)
   goal.append(goalVal)
   wrap.append(goal)
@@ -115,7 +115,7 @@ export function renderCoinChangeDp(state: CoinChangeDpState): HTMLElement {
   const coinsRow = document.createElement('div')
   coinsRow.className = 'flex items-center gap-2'
   const coinsLabel = document.createElement('span')
-  coinsLabel.className = 'text-[10px] font-mono text-neutral-500 uppercase'
+  coinsLabel.className = 'text-[10px] font-mono text-neutral-500'
   coinsLabel.textContent = 'coins:'
   const coinsList = document.createElement('div')
   coinsList.className = 'flex gap-1.5'
@@ -132,7 +132,7 @@ export function renderCoinChangeDp(state: CoinChangeDpState): HTMLElement {
   table.className = 'flex flex-col gap-1 items-center'
   const dpLabel = document.createElement('div')
   dpLabel.className =
-    'text-[10px] font-mono uppercase tracking-[0.22em] text-neutral-500 self-start'
+    'text-[10px] font-mono tracking-[0.22em] text-neutral-500 self-start'
   dpLabel.textContent = 'dp[a] = min coins'
   table.append(dpLabel)
 
@@ -182,7 +182,7 @@ export function renderCoinChangeDp(state: CoinChangeDpState): HTMLElement {
       top.className = 'font-mono text-[10px] text-neutral-500'
       top.textContent = `coin ${c} · dp[${src}]+1`
       const value = document.createElement('div')
-      value.className = 'font-mono text-sm font-bold'
+      value.className = 'font-mono text-sm font-semibold'
       applyStyles(value, {
         color: isBest ? CANDIDATE_COLORS.best.text : CANDIDATE_COLORS.idle.text,
       })
@@ -213,7 +213,7 @@ export function renderCoinChangeDp(state: CoinChangeDpState): HTMLElement {
     answer.className = 'font-mono text-sm text-neutral-300'
     answer.append(document.createTextNode('minimum coins = '))
     const answerVal = document.createElement('span')
-    answerVal.className = 'text-amber-300 font-bold text-2xl'
+    answerVal.className = 'text-amber-300 font-semibold text-2xl'
     answerVal.textContent = String(result)
     answer.append(answerVal)
     summary.append(answer)
@@ -222,7 +222,7 @@ export function renderCoinChangeDp(state: CoinChangeDpState): HTMLElement {
       const pickedRow = document.createElement('div')
       pickedRow.className = 'flex items-center gap-1.5'
       const pickedLabel = document.createElement('span')
-      pickedLabel.className = 'text-[10px] font-mono text-neutral-500 uppercase'
+      pickedLabel.className = 'text-[10px] font-mono text-neutral-500'
       pickedLabel.textContent = 'picked:'
       pickedRow.append(pickedLabel)
       selected.forEach((c) => pickedRow.append(makeCoin(c, COIN_COLORS.used)))

@@ -18,7 +18,7 @@ export function renderLinkedList(state: LinkedListState): HTMLElement {
   wrap.className = 'flex-1 flex flex-col items-center justify-center gap-4 w-full'
 
   const title = document.createElement('div')
-  title.className = 'text-neutral-500 font-mono text-[11px] uppercase tracking-widest'
+  title.className = 'text-neutral-500 font-mono text-[11px]'
   title.textContent = 'Linked List'
   wrap.append(title)
 
@@ -42,7 +42,7 @@ export function renderLinkedList(state: LinkedListState): HTMLElement {
     const headLabel = document.createElement('div')
     headLabel.className = 'flex flex-col items-center mr-1 shrink-0'
     const headText = document.createElement('span')
-    headText.className = 'text-[9px] font-mono text-neutral-400 uppercase tracking-wider mb-1'
+    headText.className = 'text-[9px] font-mono text-neutral-400 mb-1'
     headText.textContent = 'head'
     const headSvg = svgEl('svg', { width: '16', height: '12', viewBox: '0 0 16 12' })
     headSvg.classList.add('text-neutral-400')
@@ -66,7 +66,7 @@ export function renderLinkedList(state: LinkedListState): HTMLElement {
 
       const box = document.createElement('div')
       box.className =
-        'w-14 h-14 md:w-16 md:h-16 rounded-lg border flex flex-col items-center justify-center font-mono transition-all duration-300 relative'
+        'w-14 h-14 md:w-16 md:h-16 rounded-lg border flex flex-col items-center justify-center font-mono transition-[color,background-color,border-color,opacity,transform] duration-300 relative'
       applyStyles(box, {
         backgroundColor: colors.bg,
         borderColor: colors.border,
@@ -74,7 +74,7 @@ export function renderLinkedList(state: LinkedListState): HTMLElement {
         boxShadow: node.state !== 'normal' ? `0 0 16px ${colors.border}` : 'none',
       })
       const val = document.createElement('span')
-      val.className = 'text-base md:text-lg font-bold'
+      val.className = 'text-base md:text-lg font-semibold'
       val.textContent = String(node.value)
       box.append(val)
 
@@ -107,7 +107,7 @@ export function renderLinkedList(state: LinkedListState): HTMLElement {
     const tail = document.createElement('div')
     tail.className = 'flex items-center gap-2 -mt-2'
     const tailSpan = document.createElement('span')
-    tailSpan.className = 'text-[9px] font-mono text-neutral-500 uppercase tracking-wider'
+    tailSpan.className = 'text-[9px] font-mono text-neutral-500'
     tailSpan.textContent = `tail = ${nodes[nodes.length - 1].value}`
     tail.append(tailSpan)
     wrap.append(tail)
